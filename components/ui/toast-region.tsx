@@ -2,10 +2,12 @@
 
 import { useEffect } from "react";
 import { Check, CircleAlert, Info, X } from "lucide-react";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { useUiStore, type Toast } from "@/store/ui";
 import { cn } from "@/lib/utils";
 
 function ToastItem({ toast }: { toast: Toast }) {
+  const { dict } = useI18n();
   const dismiss = useUiStore((state) => state.dismissToast);
 
   useEffect(() => {
@@ -22,25 +24,32 @@ function ToastItem({ toast }: { toast: Toast }) {
 
   return (
     <div
+      role={toast.variant === "error" ? "alert" : "status"}
       className={cn(
-        "pointer-events-auto flex w-full max-w-sm items-start gap-3 border bg-parchment p-4 shadow-[0_18px_50px_-24px_rgba(34,30,25,0.5)] animate-fade-in",
-        toast.variant === "error" ? "border-[#c08a73]" : "border-line",
+        "pointer-events-auto flex w-full max-w-sm items-start gap-3 border bg-bg-elevated p-4 shadow-[var(--shadow-elevated)] animate-fade-in",
+        toast.variant === "error"
+          ? "border-status-error-border"
+          : toast.variant === "success"
+            ? "border-status-success-border"
+            : "border-border-default",
       )}
     >
       <span
         className={cn(
-          "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+          "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border",
           toast.variant === "error"
-            ? "bg-[#f3ddd3] text-[#8f4a33]"
-            : "bg-shell text-bronze",
+            ? "border-status-error-border bg-status-error-bg text-status-error-fg"
+            : toast.variant === "success"
+              ? "border-status-success-border bg-status-success-bg text-status-success-fg"
+              : "border-status-info-border bg-status-info-bg text-status-info-fg",
         )}
       >
-        <Icon size={13} strokeWidth={1.8} />
+        <Icon size={13} strokeWidth={1.8} aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium text-ink">{toast.title}</p>
+        <p className="text-[13px] font-medium text-fg-primary">{toast.title}</p>
         {toast.description ? (
-          <p className="mt-1 text-[12px] leading-relaxed text-muted">
+          <p className="mt-1 text-[12px] leading-relaxed text-fg-secondary">
             {toast.description}
           </p>
         ) : null}
@@ -48,10 +57,10 @@ function ToastItem({ toast }: { toast: Toast }) {
       <button
         type="button"
         onClick={() => dismiss(toast.id)}
-        className="text-muted transition-colors hover:text-ink"
-        aria-label="Dismiss notification"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-fg-muted transition-colors hover:bg-bg-hover hover:text-fg-primary"
+        aria-label={dict.common.dismissNotification}
       >
-        <X size={14} strokeWidth={1.5} />
+        <X size={14} strokeWidth={1.5} aria-hidden="true" />
       </button>
     </div>
   );

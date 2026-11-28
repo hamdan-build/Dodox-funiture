@@ -1,26 +1,32 @@
 import type { Metadata } from "next";
+import { WishlistView } from "@/components/catalog/wishlist-view";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ServiceStrip } from "@/components/layout/service-strip";
-import { WishlistView } from "@/components/catalog/wishlist-view";
+import { getServerI18n } from "@/lib/i18n/server";
 import { getPublishedProductsFromDb } from "@/lib/server/services/catalogue.service";
 import { buildMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Wishlist",
-  description:
-    "Your saved DODOX pieces, kept on this device. Add pieces to your bag or begin a bespoke commission.",
-  path: "/wishlist",
-  noIndex: true,
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getServerI18n();
+  return buildMetadata({
+    title: dict.nav.wishlist,
+    description: dict.catalog.wishlistEmptyDesc,
+    path: "/wishlist",
+    noIndex: true,
+  });
+}
 
 export default async function WishlistPage() {
-  const products = await getPublishedProductsFromDb();
+  const [{ dict }, products] = await Promise.all([
+    getServerI18n(),
+    getPublishedProductsFromDb(),
+  ]);
   return (
     <>
       <div className="container-shell pt-5">
-        <Breadcrumbs items={[{ label: "Wishlist" }]} />
+        <Breadcrumbs items={[{ label: dict.nav.wishlist }]} />
       </div>
       <WishlistView products={products} />
       <ServiceStrip />

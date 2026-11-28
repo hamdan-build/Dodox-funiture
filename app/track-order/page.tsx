@@ -1,37 +1,42 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { TrackOrderForm } from "@/components/forms/track-order-form";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ServiceStrip } from "@/components/layout/service-strip";
-import { TrackOrderForm } from "@/components/forms/track-order-form";
 import { PageLoading } from "@/components/ui/skeleton";
+import { getServerI18n } from "@/lib/i18n/server";
 import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Track an order request",
-  description:
-    "Look up a DODOX order request using your reference and verified contact details.",
-  path: "/track-order",
-  noIndex: true,
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getServerI18n();
+  return buildMetadata({
+    title: dict.forms.trackOrder.breadcrumb,
+    description: dict.forms.trackOrder.pageDesc,
+    path: "/track-order",
+    noIndex: true,
+  });
+}
 
-export default function TrackOrderPage() {
+export default async function TrackOrderPage() {
+  const { dict } = await getServerI18n();
+  const tr = dict.forms.trackOrder;
+
   return (
     <>
       <div className="container-shell pt-5">
-        <Breadcrumbs items={[{ label: "Track an order" }]} />
+        <Breadcrumbs items={[{ label: tr.breadcrumb }]} />
       </div>
 
       <section className="container-shell pb-10 pt-6 sm:pt-8">
-        <p className="eyebrow">Atelier order tracking</p>
-        <h1 className="mt-2 display-title">Follow your commission.</h1>
-        <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-ink-soft/85">
-          Enter the reference from your order confirmation to see where the request
-          sits in the atelier process.
+        <p className="eyebrow">{tr.eyebrow}</p>
+        <h1 className="mt-2 display-title">{tr.pageTitle}</h1>
+        <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-fg-secondary">
+          {tr.pageDesc}
         </p>
       </section>
 
       <section className="container-shell pb-16">
-        <Suspense fallback={<PageLoading label="Preparing order tracking" />}>
+        <Suspense fallback={<PageLoading label={tr.preparing} />}>
           <TrackOrderForm />
         </Suspense>
       </section>

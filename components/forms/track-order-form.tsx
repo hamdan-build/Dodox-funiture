@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -16,58 +16,51 @@ import {
   XCircle,
 } from "lucide-react";
 import { TextField } from "@/components/forms/field";
+import { buttonStyles } from "@/components/ui/button";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { translateStatus } from "@/lib/i18n";
 import { fetchVerifiedOrder } from "@/lib/orders";
-import { trackOrderSchema, type TrackOrderInput } from "@/lib/validation";
-import { formatDate, formatRwf } from "@/lib/utils";
+import { createTrackOrderSchema, type TrackOrderInput } from "@/lib/validation";
 import type { OrderRecord } from "@/types";
 
-const stages = [
-  {
-    keys: ["received"],
-    title: "Order request received",
-    description: "Logged with DODOX Kigali and awaiting concierge review.",
-    icon: ClipboardCheck,
-  },
-  {
-    keys: ["under_review", "confirmed"],
-    title: "Atelier review & confirmation",
-    description:
-      "Configuration, lead time, showroom stock, and offline payment arrangements confirmed.",
-    icon: CircleDot,
-  },
-  {
-    keys: ["in_production", "ready"],
-    title: "Atelier production & finishing",
-    description:
-      "Kiln-dried timber and upholstery crafted and inspected in our Kigali workshop.",
-    icon: Hammer,
-  },
-  {
-    keys: ["out_for_delivery", "delivered"],
-    title: "White-glove delivery & placement",
-    description:
-      "Room-of-choice placement, assembly, and packaging removal by the DODOX team.",
-    icon: Truck,
-  },
-];
-
-const statusBadgeLabels: Record<string, string> = {
-  received: "Received",
-  under_review: "Under Review",
-  confirmed: "Confirmed",
-  in_production: "In Production",
-  ready: "Ready for Delivery",
-  out_for_delivery: "Out for Delivery",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
-  rejected: "Declined",
-};
-
 export function TrackOrderForm() {
+  const { dict, f, formatRwf, formatDate } = useI18n();
   const searchParams = useSearchParams();
   const [order, setOrder] = useState<OrderRecord | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+
+  const schema = useMemo(
+    () => createTrackOrderSchema(dict.forms.validation),
+    [dict.forms.validation],
+  );
+
+  const stages = [
+    {
+      keys: ["received"],
+      title: dict.forms.trackOrder.stage1Title,
+      description: dict.forms.trackOrder.stage1Desc,
+      icon: ClipboardCheck,
+    },
+    {
+      keys: ["under_review", "confirmed"],
+      title: dict.forms.trackOrder.stage2Title,
+      description: dict.forms.trackOrder.stage2Desc,
+      icon: CircleDot,
+    },
+    {
+      keys: ["in_production", "ready"],
+      title: dict.forms.trackOrder.stage3Title,
+      description: dict.forms.trackOrder.stage3Desc,
+      icon: Hammer,
+    },
+    {
+      keys: ["out_for_delivery", "delivered"],
+      title: dict.forms.trackOrder.stage4Title,
+      description: dict.forms.trackOrder.stage4Desc,
+      icon: Truck,
+    },
+  ];
 
   const {
     register,
@@ -75,7 +68,7 @@ export function TrackOrderForm() {
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<TrackOrderInput>({
-    resolver: zodResolver(trackOrderSchema),
+    resolver: zodResolver(schema),
     defaultValues: { reference: "", contact: "" },
   });
 
@@ -110,24 +103,25 @@ export function TrackOrderForm() {
         <form
           onSubmit={handleSubmit(onSubmit)}
           noValidate
-          className="border border-line/60 bg-parchment p-5 sm:p-6"
+          className="border border-border-default bg-bg-card p-5 sm:p-6"
         >
-          <h2 className="font-display text-2xl text-ink">Find your request</h2>
-          <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
-            Enter your DODOX order reference along with the email address or
-            telephone number used when placing the request.
+          <h2 className="font-display text-2xl text-fg-primary">
+            {dict.forms.trackOrder.findHeading}
+          </h2>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-fg-muted">
+            {dict.forms.trackOrder.findDesc}
           </p>
           <div className="mt-4 space-y-3">
             <TextField
-              label="Order reference"
-              placeholder="DODOX-2026-000001"
+              label={dict.forms.trackOrder.refLabel}
+              placeholder={dict.forms.trackOrder.refPlaceholder}
               autoComplete="off"
               error={errors.reference?.message}
               {...register("reference")}
             />
             <TextField
-              label="Email or telephone"
-              placeholder="you@example.com or +250 …"
+              label={dict.forms.trackOrder.contactLabel}
+              placeholder={dict.forms.trackOrder.contactPlaceholder}
               autoComplete="email"
               error={errors.contact?.message}
               {...register("contact")}
@@ -136,34 +130,38 @@ export function TrackOrderForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-4 flex h-11 w-full items-center justify-center gap-2 bg-bronze text-[10px] uppercase tracking-[0.16em] text-ivory transition-colors hover:bg-bronze-dark disabled:opacity-60"
+            className={buttonStyles({ size: "md", className: "mt-4 w-full" })}
           >
             {isSubmitting ? (
               <>
-                <Loader2 size={13} className="animate-spin" />
-                Verifying…
+                <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                {dict.forms.trackOrder.verifying}
               </>
             ) : (
-              "Track request"
+              dict.forms.trackOrder.submitBtn
             )}
           </button>
-          <div className="mt-4 border border-line/70 bg-ivory/60 p-3.5">
-            <p className="text-[10px] leading-relaxed text-muted">
-              <strong className="font-medium text-ink">Verified lookup:</strong>{" "}
-              for client privacy, order status is disclosed only when both your
-              reference and contact details match our Kigali atelier records.
+          <div className="mt-4 border border-border-default bg-bg-input p-3.5">
+            <p className="text-[10px] leading-relaxed text-fg-muted">
+              <strong className="font-medium text-fg-primary">
+                {dict.forms.trackOrder.verifiedLookupStrong}
+              </strong>{" "}
+              {dict.forms.trackOrder.verifiedLookupBody}
             </p>
           </div>
         </form>
 
-        <div className="mt-3 border border-line/70 bg-shell/45 p-4">
-          <p className="text-[9px] uppercase tracking-[0.14em] text-muted">
-            Need help?
+        <div className="mt-3 border border-border-default bg-bg-raised/60 p-4">
+          <p className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+            {dict.forms.trackOrder.needHelp}
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-ink-soft/80">
-            The atelier can assist directly if you misplaced your reference.{" "}
-            <Link href="/contact" className="text-bronze underline decoration-line underline-offset-4">
-              Contact the concierge
+          <p className="mt-1 text-[11px] leading-relaxed text-fg-secondary">
+            {dict.forms.trackOrder.needHelpBody}{" "}
+            <Link
+              href="/contact"
+              className="text-accent underline decoration-border-default underline-offset-4"
+            >
+              {dict.forms.trackOrder.contactConcierge}
             </Link>
             .
           </p>
@@ -172,43 +170,55 @@ export function TrackOrderForm() {
 
       <div>
         {!hasSearched ? (
-          <div className="flex h-full min-h-[320px] flex-col items-center justify-center border border-dashed border-line bg-parchment p-6 text-center">
-            <PackageCheck size={22} strokeWidth={1.3} className="text-bronze" />
-            <p className="mt-4 font-display text-xl text-ink">
-              Your request timeline will appear here
+          <div className="flex h-full min-h-[320px] flex-col items-center justify-center border border-dashed border-border-default bg-bg-card p-6 text-center">
+            <PackageCheck
+              size={22}
+              strokeWidth={1.3}
+              className="text-accent"
+              aria-hidden="true"
+            />
+            <p className="mt-4 font-display text-xl text-fg-primary">
+              {dict.forms.trackOrder.emptyTimelineTitle}
             </p>
-            <p className="mt-2 max-w-sm text-[11.5px] leading-relaxed text-muted">
-              Follow your commission from concierge review through atelier
-              craftsmanship and Kigali white-glove placement.
+            <p className="mt-2 max-w-sm text-[11.5px] leading-relaxed text-fg-muted">
+              {dict.forms.trackOrder.emptyTimelineDesc}
             </p>
           </div>
         ) : order ? (
-          <div className="border border-line/60 bg-parchment p-5 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line/70 pb-4">
+          <div className="border border-border-default bg-bg-card p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border-default pb-4">
               <div>
-                <p className="eyebrow">Verified request</p>
-                <p className="mt-1 font-display text-2xl tracking-[0.04em] text-ink">
+                <p className="eyebrow">{dict.forms.trackOrder.verifiedEyebrow}</p>
+                <p className="mt-1 font-display text-2xl tracking-[0.04em] text-fg-primary">
                   {order.reference}
                 </p>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.1em] text-muted">
-                  Placed {formatDate(order.createdAt)} ·{" "}
-                  {order.customer.firstName} {order.customer.lastName}
+                <p className="mt-1 text-[10px] uppercase tracking-[0.1em] text-fg-muted">
+                  {f(dict.forms.trackOrder.placedBy, {
+                    date: formatDate(order.createdAt),
+                    name: `${order.customer.firstName} ${order.customer.lastName}`,
+                  })}
                 </p>
               </div>
               <span className="bg-peach px-2.5 py-1 text-[9px] uppercase tracking-[0.12em] text-peach-ink">
-                {statusBadgeLabels[order.status] ?? order.status}
+                {translateStatus(dict, order.status)}
               </span>
             </div>
 
             {isTerminalCancelled ? (
-              <div className="mt-5 flex items-start gap-3 border border-line bg-ivory p-4">
-                <XCircle size={16} className="mt-0.5 shrink-0 text-[#8b3528]" />
+              <div className="mt-5 flex items-start gap-3 border border-status-error-border bg-status-error-bg p-4">
+                <XCircle
+                  size={16}
+                  className="mt-0.5 shrink-0 text-status-error-fg"
+                  aria-hidden="true"
+                />
                 <div>
-                  <p className="text-xs font-medium text-ink">
-                    This order request is marked {statusBadgeLabels[order.status]?.toLowerCase()}.
+                  <p className="text-xs font-medium text-fg-primary">
+                    {f(dict.forms.trackOrder.markedStatus, {
+                      status: translateStatus(dict, order.status).toLowerCase(),
+                    })}
                   </p>
-                  <p className="mt-1 text-[11px] text-muted">
-                    Contact our Kigali concierge if you would like to reopen or revise this commission.
+                  <p className="mt-1 text-[11px] text-fg-secondary">
+                    {dict.forms.trackOrder.reopenNote}
                   </p>
                 </div>
               </div>
@@ -221,25 +231,29 @@ export function TrackOrderForm() {
                       <span
                         className={`flex h-8 w-8 shrink-0 items-center justify-center border ${
                           complete
-                            ? "border-bronze bg-bronze text-ivory"
-                            : "border-line bg-ivory text-muted"
+                            ? "border-accent bg-accent text-fg-on-accent"
+                            : "border-border-default bg-bg-input text-fg-muted"
                         }`}
                       >
                         {complete ? (
-                          <Check size={13} strokeWidth={2} />
+                          <Check size={13} strokeWidth={2.2} aria-hidden="true" />
                         ) : (
-                          <stage.icon size={13} strokeWidth={1.4} />
+                          <stage.icon
+                            size={13}
+                            strokeWidth={1.4}
+                            aria-hidden="true"
+                          />
                         )}
                       </span>
                       <div className="pb-1">
                         <p
                           className={`text-[12px] font-medium ${
-                            complete ? "text-ink" : "text-muted"
+                            complete ? "text-fg-primary" : "text-fg-muted"
                           }`}
                         >
                           {stage.title}
                         </p>
-                        <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted">
+                        <p className="mt-0.5 text-[10.5px] leading-relaxed text-fg-muted">
                           {stage.description}
                         </p>
                       </div>
@@ -250,15 +264,18 @@ export function TrackOrderForm() {
             )}
 
             {order.statusHistory && order.statusHistory.length > 0 ? (
-              <div className="mt-5 border-t border-line/70 pt-4">
-                <p className="text-[9px] uppercase tracking-[0.14em] text-muted">
-                  Concierge updates
+              <div className="mt-5 border-t border-border-default pt-4">
+                <p className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.forms.trackOrder.conciergeUpdates}
                 </p>
                 <ul className="mt-2.5 space-y-2">
                   {order.statusHistory.map((ev, idx) => (
-                    <li key={idx} className="border-l border-bronze/50 pl-3 text-[11px]">
-                      <p className="text-ink-soft">{ev.note}</p>
-                      <p className="text-[9.5px] text-muted">
+                    <li
+                      key={idx}
+                      className="border-l border-accent/55 pl-3 text-[11px]"
+                    >
+                      <p className="text-fg-secondary">{ev.note}</p>
+                      <p className="text-[9.5px] text-fg-muted">
                         {formatDate(ev.createdAt)}
                       </p>
                     </li>
@@ -267,9 +284,9 @@ export function TrackOrderForm() {
               </div>
             ) : null}
 
-            <div className="mt-4 border-t border-line/70 pt-4">
-              <p className="text-[9px] uppercase tracking-[0.14em] text-muted">
-                Request summary
+            <div className="mt-4 border-t border-border-default pt-4">
+              <p className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.forms.trackOrder.requestSummary}
               </p>
               <ul className="mt-2 space-y-1.5">
                 {order.lines.map((line) => (
@@ -277,37 +294,39 @@ export function TrackOrderForm() {
                     key={line.slug + line.variantSummary}
                     className="flex justify-between gap-3 text-[11px]"
                   >
-                    <span className="text-ink-soft">
-                      {line.name} <span className="text-muted">× {line.quantity}</span>
+                    <span className="text-fg-secondary">
+                      {line.name}{" "}
+                      <span className="text-fg-muted">× {line.quantity}</span>
                     </span>
-                    <span className="text-ink-soft">
+                    <span className="tabular-nums text-fg-secondary">
                       {formatRwf(line.unitPrice * line.quantity)}
                     </span>
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 flex items-center justify-between border-t border-line/60 pt-2.5">
-                <span className="text-[9px] uppercase tracking-[0.12em] text-muted">
-                  Total request
+              <div className="mt-3 flex items-center justify-between border-t border-border-default pt-2.5">
+                <span className="text-[9px] uppercase tracking-[0.12em] text-fg-muted">
+                  {dict.forms.trackOrder.totalRequest}
                 </span>
-                <span className="font-display text-xl text-ink">
+                <span className="font-display text-xl tabular-nums text-fg-primary">
                   {formatRwf(order.totals.total)}
                 </span>
               </div>
             </div>
           </div>
         ) : notFound ? (
-          <div className="flex h-full min-h-[320px] flex-col items-center justify-center border border-line bg-parchment p-6 text-center">
-            <p className="font-display text-2xl text-ink">No matching request</p>
-            <p className="mt-2 max-w-sm text-[11.5px] leading-relaxed text-muted">
-              Verify your DODOX reference and ensure you entered the same email
-              address or telephone number used at checkout.
+          <div className="flex h-full min-h-[320px] flex-col items-center justify-center border border-border-default bg-bg-card p-6 text-center">
+            <p className="font-display text-2xl text-fg-primary">
+              {dict.forms.trackOrder.notFoundTitle}
+            </p>
+            <p className="mt-2 max-w-sm text-[11.5px] leading-relaxed text-fg-muted">
+              {dict.forms.trackOrder.notFoundDesc}
             </p>
             <Link
               href="/contact"
-              className="mt-4 text-[10px] uppercase tracking-[0.14em] text-bronze underline decoration-line underline-offset-4"
+              className="mt-4 text-[10px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
             >
-              Ask the concierge
+              {dict.forms.trackOrder.askConcierge}
             </Link>
           </div>
         ) : null}

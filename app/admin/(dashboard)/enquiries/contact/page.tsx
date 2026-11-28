@@ -4,18 +4,20 @@ import { useCallback, useEffect, useState } from "react";
 import { Mail, MessageSquare, Search } from "lucide-react";
 import { adminFetch, ClientApiError } from "@/components/admin/api-client";
 import {
-  AdminEmptyState,
-  AdminModal,
-  AdminPageHeader,
   adminCompactBtn,
   adminDarkBtn,
+  AdminEmptyState,
   adminFilterPillClass,
+  AdminModal,
+  AdminPageHeader,
   adminSearchInputClass,
   adminSecondaryBtn,
   adminSelectClass,
   adminTextareaClass,
   StatusBadge,
 } from "@/components/admin/ui";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { translateStatus } from "@/lib/i18n";
 import { useUiStore } from "@/store/ui";
 
 interface ContactRow {
@@ -33,6 +35,8 @@ interface ContactRow {
 }
 
 export default function AdminContactMessagesPage() {
+  const { dict, formatDate } = useI18n();
+  const cm = dict.admin.contactMessages;
   const pushToast = useUiStore((s) => s.pushToast);
   const [items, setItems] = useState<ContactRow[]>([]);
   const [statusFilter, setStatusFilter] = useState("all");
@@ -56,15 +60,17 @@ export default function AdminContactMessagesPage() {
       setItems(res.items);
     } catch (err) {
       pushToast({
-        title: "Could not load messages",
+        title: cm.toastLoadError,
         description:
-          err instanceof ClientApiError ? err.message : "Network error",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, query, pushToast]);
+  }, [statusFilter, query, pushToast, cm.toastLoadError, dict.checkout.toastErrorFallback]);
 
   useEffect(() => {
     void load();
@@ -91,7 +97,7 @@ export default function AdminContactMessagesPage() {
         }),
       });
       pushToast({
-        title: "Message updated",
+        title: cm.toastUpdated,
         description: selected.reference,
         variant: "success",
       });
@@ -99,9 +105,11 @@ export default function AdminContactMessagesPage() {
       await load();
     } catch (err) {
       pushToast({
-        title: "Save failed",
+        title: dict.admin.productEditor.toastSaveFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Could not save",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -112,26 +120,31 @@ export default function AdminContactMessagesPage() {
   return (
     <div>
       <AdminPageHeader
-        eyebrow="Module 9 · Concierge Desk"
-        title="Contact Messages"
-        description="Respond to showroom appointment requests, trade interior enquiries, and piece availability questions."
+        eyebrow={cm.eyebrow}
+        title={cm.title}
+        description={cm.desc}
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-sm flex-1">
           <Search
             size={14}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted"
+            aria-hidden="true"
           />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search sender, subject, or reference..."
+            placeholder={cm.searchPlaceholder}
             className={adminSearchInputClass}
           />
         </div>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Message status filters">
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="group"
+          aria-label={cm.title}
+        >
           {["all", "new", "open", "replied", "archived"].map((st) => (
             <button
               key={st}
@@ -140,36 +153,39 @@ export default function AdminContactMessagesPage() {
               onClick={() => setStatusFilter(st)}
               className={adminFilterPillClass(statusFilter === st)}
             >
-              {st}
+              {st === "all" ? dict.common.all : translateStatus(dict, st)}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="overflow-x-auto border border-line bg-parchment">
+      <div className="overflow-x-auto border border-border-default bg-bg-card">
         <table className="w-full border-collapse text-left text-[12px]">
           <thead>
-            <tr className="border-b border-line bg-shell/60 text-[9.5px] uppercase tracking-[0.16em] text-muted">
-              <th className="px-4 py-3">Reference</th>
-              <th className="px-4 py-3">Sender</th>
-              <th className="px-4 py-3">Subject & Excerpt</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3 text-right">Action</th>
+            <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+              <th className="px-4 py-3">{dict.admin.dashboard.colReference}</th>
+              <th className="px-4 py-3">{cm.colSender}</th>
+              <th className="px-4 py-3">{cm.colSubjectExcerpt}</th>
+              <th className="px-4 py-3">{dict.common.status}</th>
+              <th className="px-4 py-3 text-right">{dict.common.actions}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line/70">
+          <tbody className="divide-y divide-border-subtle">
             {loading ? (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-muted">
-                  Loading concierge inbox...
+                <td
+                  colSpan={5}
+                  className="px-4 py-10 text-center text-fg-muted"
+                >
+                  {dict.common.loading}
                 </td>
               </tr>
             ) : !items.length ? (
               <tr>
                 <td colSpan={5} className="p-4">
                   <AdminEmptyState
-                    title="Inbox is clear"
-                    description="Messages submitted on /contact appear here immediately."
+                    title={cm.emptyTitle}
+                    description={cm.emptyDesc}
                   />
                 </td>
               </tr>
@@ -177,21 +193,21 @@ export default function AdminContactMessagesPage() {
               items.map((row) => (
                 <tr
                   key={row.id}
-                  className={`hover:bg-shell/35 ${!row.isRead ? "bg-peach/15" : ""}`}
+                  className={`hover:bg-bg-hover/65 ${!row.isRead ? "bg-bg-selected/60" : ""}`}
                 >
-                  <td className="px-4 py-3 font-mono text-[11px] text-bronze">
+                  <td className="px-4 py-3 font-mono text-[11px] text-accent">
                     {row.reference}
-                    <span className="block font-sans text-[10px] text-muted">
-                      {new Date(row.createdAt).toLocaleDateString()}
+                    <span className="block font-sans text-[10px] text-fg-muted">
+                      {formatDate(row.createdAt)}
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{row.name}</p>
-                    <p className="text-[11px] text-muted">{row.email}</p>
+                    <p className="font-medium text-fg-primary">{row.name}</p>
+                    <p className="text-[11px] text-fg-muted">{row.email}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{row.subject}</p>
-                    <p className="line-clamp-1 max-w-md text-[11.5px] text-muted">
+                    <p className="font-medium text-fg-primary">{row.subject}</p>
+                    <p className="line-clamp-1 max-w-md text-[11.5px] text-fg-muted">
                       {row.message}
                     </p>
                   </td>
@@ -204,7 +220,8 @@ export default function AdminContactMessagesPage() {
                       onClick={() => openMessage(row)}
                       className={adminCompactBtn}
                     >
-                      <MessageSquare size={11} /> View
+                      <MessageSquare size={11} aria-hidden="true" />{" "}
+                      {dict.common.view}
                     </button>
                   </td>
                 </tr>
@@ -216,47 +233,51 @@ export default function AdminContactMessagesPage() {
 
       <AdminModal
         open={Boolean(selected)}
-        title={selected ? selected.subject : "Message"}
+        title={selected ? selected.subject : cm.title}
         subtitle={selected ? `${selected.name} (${selected.email})` : ""}
         onClose={() => setSelected(null)}
       >
         {selected ? (
           <form onSubmit={handleSave} className="space-y-4">
-            <div className="whitespace-pre-wrap border border-line/70 bg-ivory p-4 text-[12.5px] leading-relaxed text-ink">
+            <div className="whitespace-pre-wrap border border-border-default bg-bg-input p-4 text-[12.5px] leading-relaxed text-fg-primary">
               {selected.message}
             </div>
 
-            <div className="flex items-center justify-between border border-line bg-shell/40 px-3.5 py-2.5 text-[11.5px]">
-              <span>
-                Tel: <strong>{selected.phone || "Not provided"}</strong>
+            <div className="flex items-center justify-between border border-border-default bg-bg-raised/60 px-3.5 py-2.5 text-[11.5px]">
+              <span className="text-fg-secondary">
+                Tel: <strong>{selected.phone || "—"}</strong>
               </span>
               <a
                 href={`mailto:${selected.email}?subject=Re: ${encodeURIComponent(selected.subject)} (${selected.reference})`}
-                className="inline-flex items-center gap-1.5 text-bronze hover:underline"
+                className="inline-flex items-center gap-1.5 text-accent hover:underline"
               >
-                <Mail size={13} /> Reply via Email
+                <Mail size={13} aria-hidden="true" /> {cm.replyViaEmail}
               </a>
             </div>
 
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Status
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.common.status}
               </span>
               <select
                 value={nextStatus}
                 onChange={(e) => setNextStatus(e.target.value)}
                 className={`mt-1 ${adminSelectClass}`}
               >
-                <option value="new">New</option>
-                <option value="open">Open / In Progress</option>
-                <option value="replied">Replied</option>
-                <option value="archived">Archived</option>
+                <option value="new">{translateStatus(dict, "new")}</option>
+                <option value="open">{translateStatus(dict, "open")}</option>
+                <option value="replied">
+                  {translateStatus(dict, "replied")}
+                </option>
+                <option value="archived">
+                  {translateStatus(dict, "archived")}
+                </option>
               </select>
             </label>
 
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Concierge Resolution Notes
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {cm.resolutionNotes}
               </span>
               <textarea
                 rows={3}
@@ -266,20 +287,16 @@ export default function AdminContactMessagesPage() {
               />
             </label>
 
-            <div className="flex justify-end gap-2 border-t border-line pt-4">
+            <div className="flex justify-end gap-2 border-t border-border-default pt-4">
               <button
                 type="button"
                 onClick={() => setSelected(null)}
                 className={adminSecondaryBtn}
               >
-                Close
+                {dict.common.close}
               </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className={adminDarkBtn}
-              >
-                Save Update
+              <button type="submit" disabled={saving} className={adminDarkBtn}>
+                {cm.saveUpdate}
               </button>
             </div>
           </form>

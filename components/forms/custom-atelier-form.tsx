@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -19,53 +19,10 @@ import {
   TextAreaField,
   TextField,
 } from "@/components/forms/field";
-import { atelierSchema, type AtelierInput } from "@/lib/validation";
-import { cn } from "@/lib/utils";
+import { buttonStyles } from "@/components/ui/button";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { createAtelierSchema, type AtelierInput } from "@/lib/validation";
 import { useUiStore } from "@/store/ui";
-
-const furnitureTypes = [
-  "Sofa or sectional",
-  "Lounge or dining chair",
-  "Dining table",
-  "Bed or headboard",
-  "Wardrobe or storage",
-  "Desk or shelving",
-  "Console or side table",
-  "Full room commission",
-  "Something else",
-];
-
-const materialOptions = [
-  "Solid oak",
-  "Solid teak",
-  "Walnut",
-  "Mahogany",
-  "Ash",
-  "Rattan & cane",
-  "Bouclé or linen upholstery",
-  "Leather",
-  "Stone or travertine",
-  "Guidance needed",
-];
-
-const finishOptions = [
-  "Natural oil (matte)",
-  "Smoked / fumed",
-  "Chalk or pale wash",
-  "Warm sand tone",
-  "Dark walnut tone",
-  "Brass or metal detailing",
-  "Undecided — advise me",
-];
-
-const budgetOptions = [
-  "Under 500,000 RWF",
-  "500,000 – 1,500,000 RWF",
-  "1,500,000 – 3,000,000 RWF",
-  "3,000,000 – 6,000,000 RWF",
-  "Above 6,000,000 RWF",
-  "A full-room budget — discuss with atelier",
-];
 
 interface Attachment {
   id: string;
@@ -75,11 +32,17 @@ interface Attachment {
 }
 
 export function CustomAtelierForm() {
+  const { dict, f } = useI18n();
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [submitted, setSubmitted] = useState<AtelierInput | null>(null);
   const [reference, setReference] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pushToast = useUiStore((state) => state.pushToast);
+
+  const schema = useMemo(
+    () => createAtelierSchema(dict.forms.validation),
+    [dict.forms.validation],
+  );
 
   const {
     register,
@@ -87,7 +50,7 @@ export function CustomAtelierForm() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<AtelierInput>({
-    resolver: zodResolver(atelierSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       name: "",
       email: "",
@@ -110,8 +73,8 @@ export function CustomAtelierForm() {
       .slice(0, 3 - attachments.length);
     if (incoming.length === 0) {
       pushToast({
-        title: "Images only",
-        description: "Please attach JPG, PNG or WebP reference images.",
+        title: dict.forms.atelier.imagesOnlyTitle,
+        description: dict.forms.atelier.imagesOnlyDesc,
         variant: "info",
       });
       return;
@@ -176,9 +139,7 @@ export function CustomAtelierForm() {
         error?: { message?: string };
       };
       if (!res.ok || !json.data?.reference) {
-        throw new Error(
-          json.error?.message ?? "Unable to submit Atelier enquiry right now.",
-        );
+        throw new Error(json.error?.message ?? dict.forms.atelier.toastError);
       }
 
       setReference(json.data.reference);
@@ -186,15 +147,19 @@ export function CustomAtelierForm() {
       reset();
       setAttachments([]);
       pushToast({
-        title: "Atelier enquiry received",
-        description: `Reference ${json.data.reference} logged with our Kigali designers.`,
+        title: dict.forms.atelier.toastReceived,
+        description: f(dict.forms.atelier.toastReceivedDesc, {
+          reference: json.data.reference,
+        }),
         variant: "success",
       });
     } catch (err) {
       pushToast({
-        title: "Could not submit enquiry",
+        title: dict.forms.atelier.toastError,
         description:
-          err instanceof Error ? err.message : "Please try again shortly.",
+          err instanceof Error
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     }
@@ -202,43 +167,44 @@ export function CustomAtelierForm() {
 
   if (submitted) {
     return (
-      <div className="border border-line/60 bg-parchment p-6 sm:p-10">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-bronze/40 bg-ivory text-bronze">
-          <Check size={20} strokeWidth={1.6} />
+      <div className="border border-border-default bg-bg-card p-6 sm:p-10">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-accent/45 bg-bg-app text-accent">
+          <Check size={20} strokeWidth={1.6} aria-hidden="true" />
         </span>
-        <p className="eyebrow mt-5">Enquiry received</p>
-        <h2 className="mt-2 font-display text-3xl leading-tight text-ink sm:text-4xl">
-          Thank you, {submitted.name.split(" ")[0]}.
+        <p className="eyebrow mt-5">{dict.forms.atelier.receivedEyebrow}</p>
+        <h2 className="mt-2 font-display text-3xl leading-tight text-fg-primary sm:text-4xl">
+          {f(dict.forms.atelier.thankYou, {
+            name: submitted.name.split(" ")[0],
+          })}
         </h2>
-        <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-muted">
-          Your commission outline is recorded under reference{" "}
-          <span className="font-medium text-ink">{reference}</span>. A DODOX
-          designer would normally review it and reply within one working day.
+        <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-fg-muted">
+          {f(dict.forms.atelier.receivedBody, { reference })}
         </p>
 
-        <dl className="mt-6 grid gap-3 border-y border-line/70 py-5 sm:grid-cols-2">
+        <dl className="mt-6 grid gap-3 border-y border-border-default py-5 sm:grid-cols-2">
           {[
-            ["Piece", submitted.furnitureType],
-            ["Approximate size", submitted.dimensions],
-            ["Preferred material", submitted.materials],
-            ["Finish", submitted.finish],
-            ["Budget", submitted.budget],
-            ["Preferred contact", submitted.contactPreference],
+            [dict.forms.atelier.summaryPiece, submitted.furnitureType],
+            [dict.forms.atelier.summarySize, submitted.dimensions],
+            [dict.forms.atelier.summaryMaterial, submitted.materials],
+            [dict.forms.atelier.summaryFinish, submitted.finish],
+            [dict.forms.atelier.summaryBudget, submitted.budget],
+            [dict.forms.atelier.summaryContact, submitted.contactPreference],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="text-[9px] uppercase tracking-[0.14em] text-muted">
+              <dt className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
                 {label}
               </dt>
-              <dd className="mt-1 text-[12px] text-ink">{value}</dd>
+              <dd className="mt-1 text-[12px] text-fg-primary">{value}</dd>
             </div>
           ))}
         </dl>
 
-        <div className="mt-5 border border-line/70 bg-ivory/60 p-4">
-          <p className="text-[10.5px] leading-relaxed text-muted">
-            <strong className="font-medium text-ink">Concierge workflow:</strong>{" "}
-            your brief and reference measurements have been stored for our Kigali
-            atelier team. No deposit is collected online prior to design review.
+        <div className="mt-5 border border-border-default bg-bg-input p-4">
+          <p className="text-[10.5px] leading-relaxed text-fg-muted">
+            <strong className="font-medium text-fg-primary">
+              {dict.forms.atelier.workflowStrong}
+            </strong>{" "}
+            {dict.forms.atelier.workflowBody}
           </p>
         </div>
 
@@ -249,15 +215,12 @@ export function CustomAtelierForm() {
               setSubmitted(null);
               setReference("");
             }}
-            className="bg-bronze px-5 py-3 text-[10px] uppercase tracking-[0.16em] text-ivory transition-colors hover:bg-bronze-dark"
+            className={buttonStyles()}
           >
-            Submit another enquiry
+            {dict.forms.atelier.submitAnother}
           </button>
-          <Link
-            href="/shop"
-            className="border border-line bg-ivory px-5 py-3 text-[10px] uppercase tracking-[0.16em] text-ink transition-colors hover:bg-shell"
-          >
-            Browse the collection
+          <Link href="/shop" className={buttonStyles({ variant: "light" })}>
+            {dict.forms.atelier.browseCollection}
           </Link>
         </div>
       </div>
@@ -268,31 +231,33 @@ export function CustomAtelierForm() {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="border border-line/60 bg-parchment p-5 sm:p-7"
+      className="border border-border-default bg-bg-card p-5 sm:p-7"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-line/70 pb-4">
-        <h2 className="font-display text-2xl text-ink">Commission brief</h2>
-        <span className="text-[9px] uppercase tracking-[0.14em] text-muted">
-          Step 1 of 1
+      <div className="flex items-center justify-between gap-3 border-b border-border-default pb-4">
+        <h2 className="font-display text-2xl text-fg-primary">
+          {dict.forms.atelier.briefHeading}
+        </h2>
+        <span className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+          {dict.forms.atelier.stepLabel}
         </span>
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <TextField
-          label="Your name"
+          label={dict.forms.atelier.yourName}
           autoComplete="name"
           error={errors.name?.message}
           {...register("name")}
         />
         <TextField
-          label="Email address"
+          label={dict.forms.atelier.emailAddress}
           type="email"
           autoComplete="email"
           error={errors.email?.message}
           {...register("email")}
         />
         <TextField
-          label="Telephone / WhatsApp"
+          label={dict.forms.atelier.phoneWhatsapp}
           type="tel"
           autoComplete="tel"
           placeholder="+250 7xx xxx xxx"
@@ -300,54 +265,54 @@ export function CustomAtelierForm() {
           {...register("phone")}
         />
         <SelectField
-          label="Piece type"
+          label={dict.forms.atelier.pieceType}
           error={errors.furnitureType?.message}
           {...register("furnitureType")}
         >
-          <option value="">Select a piece</option>
-          {furnitureTypes.map((type) => (
+          <option value="">{dict.forms.atelier.selectPiece}</option>
+          {dict.forms.atelier.furnitureTypes.map((type) => (
             <option key={type} value={type}>
               {type}
             </option>
           ))}
         </SelectField>
         <TextField
-          label="Approximate dimensions"
-          placeholder="e.g. 240 × 96 × 78 cm, or room 4 × 5 m"
+          label={dict.forms.atelier.approxDimensions}
+          placeholder={dict.forms.atelier.dimPlaceholder}
           error={errors.dimensions?.message}
           {...register("dimensions")}
         />
         <SelectField
-          label="Preferred material"
+          label={dict.forms.atelier.preferredMaterial}
           error={errors.materials?.message}
           {...register("materials")}
         >
-          <option value="">Select a material</option>
-          {materialOptions.map((material) => (
+          <option value="">{dict.forms.atelier.selectMaterial}</option>
+          {dict.forms.atelier.materialOptions.map((material) => (
             <option key={material} value={material}>
               {material}
             </option>
           ))}
         </SelectField>
         <SelectField
-          label="Finish & colour preference"
+          label={dict.forms.atelier.finishPref}
           error={errors.finish?.message}
           {...register("finish")}
         >
-          <option value="">Select a finish</option>
-          {finishOptions.map((finish) => (
+          <option value="">{dict.forms.atelier.selectFinish}</option>
+          {dict.forms.atelier.finishOptions.map((finish) => (
             <option key={finish} value={finish}>
               {finish}
             </option>
           ))}
         </SelectField>
         <SelectField
-          label="Indicative budget"
+          label={dict.forms.atelier.budgetLabel}
           error={errors.budget?.message}
           {...register("budget")}
         >
-          <option value="">Select a range</option>
-          {budgetOptions.map((budget) => (
+          <option value="">{dict.forms.atelier.selectBudget}</option>
+          {dict.forms.atelier.budgetOptions.map((budget) => (
             <option key={budget} value={budget}>
               {budget}
             </option>
@@ -356,21 +321,21 @@ export function CustomAtelierForm() {
       </div>
 
       <TextAreaField
-        label="Project description"
+        label={dict.forms.atelier.projectDesc}
         className="mt-3"
         rows={4}
-        placeholder="Tell us about the room, how the piece will be used, and any references you love."
+        placeholder={dict.forms.atelier.projectDescPlaceholder}
         error={errors.description?.message}
         {...register("description")}
       />
 
       <div className="mt-4">
-        <p className="field-label">Reference images (optional)</p>
+        <p className="field-label">{dict.forms.atelier.refImages}</p>
         <div className="flex flex-wrap items-center gap-2">
           {attachments.map((attachment) => (
             <div
               key={attachment.id}
-              className="relative h-20 w-20 overflow-hidden border border-line bg-shell"
+              className="relative h-20 w-20 overflow-hidden border border-border-default bg-bg-raised"
             >
               <Image
                 src={attachment.url}
@@ -383,10 +348,12 @@ export function CustomAtelierForm() {
               <button
                 type="button"
                 onClick={() => removeAttachment(attachment.id)}
-                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink/75 text-ivory"
-                aria-label={`Remove ${attachment.name}`}
+                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-espresso/85 text-cream"
+                aria-label={f(dict.forms.atelier.removeImageAria, {
+                  name: attachment.name,
+                })}
               >
-                <X size={10} strokeWidth={1.8} />
+                <X size={10} strokeWidth={1.8} aria-hidden="true" />
               </button>
             </div>
           ))}
@@ -394,10 +361,12 @@ export function CustomAtelierForm() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex h-20 w-20 flex-col items-center justify-center gap-1 border border-dashed border-taupe bg-ivory/60 text-muted transition-colors hover:border-bronze hover:text-bronze"
+              className="flex h-20 w-20 flex-col items-center justify-center gap-1 border border-dashed border-border-strong bg-bg-input text-fg-muted transition-colors hover:border-accent hover:text-accent"
             >
-              <ImagePlus size={16} strokeWidth={1.4} />
-              <span className="text-[8px] uppercase tracking-[0.08em]">Add image</span>
+              <ImagePlus size={16} strokeWidth={1.4} aria-hidden="true" />
+              <span className="text-[8px] uppercase tracking-[0.08em]">
+                {dict.forms.atelier.addImage}
+              </span>
             </button>
           ) : null}
           <input
@@ -409,23 +378,25 @@ export function CustomAtelierForm() {
             onChange={(event) => handleFiles(event.target.files)}
           />
         </div>
-        <p className="mt-1.5 flex items-center gap-1.5 text-[10px] text-muted">
-          <Paperclip size={10} strokeWidth={1.5} />
-          Up to 3 images. Previews are local only — files are not uploaded.
+        <p className="mt-1.5 flex items-center gap-1.5 text-[10px] text-fg-muted">
+          <Paperclip size={10} strokeWidth={1.5} aria-hidden="true" />
+          {dict.forms.atelier.refImagesHint}
         </p>
       </div>
 
       <fieldset className="mt-5">
-        <legend className="field-label">Preferred contact</legend>
+        <legend className="field-label">
+          {dict.forms.atelier.preferredContact}
+        </legend>
         <div className="flex flex-wrap gap-2">
           {[
-            { value: "email", label: "Email" },
-            { value: "phone", label: "Telephone" },
-            { value: "whatsapp", label: "WhatsApp" },
+            { value: "email", label: dict.forms.atelier.contactEmail },
+            { value: "phone", label: dict.forms.atelier.contactPhone },
+            { value: "whatsapp", label: dict.forms.atelier.contactWhatsapp },
           ].map((option) => (
             <label
               key={option.value}
-              className="flex cursor-pointer items-center gap-2 border border-line bg-ivory px-3.5 py-2.5 text-[11px] text-ink-soft transition-colors has-[:checked]:border-bronze has-[:checked]:bg-shell"
+              className="flex cursor-pointer items-center gap-2 border border-border-default bg-bg-input px-3.5 py-2.5 text-[11px] text-fg-secondary transition-colors hover:border-border-strong has-[:checked]:border-accent has-[:checked]:bg-bg-selected has-[:checked]:text-fg-primary"
             >
               <input
                 type="radio"
@@ -441,12 +412,7 @@ export function CustomAtelierForm() {
 
       <div className="mt-5">
         <CheckboxField
-          label={
-            <>
-              I agree to be contacted by the DODOX atelier about this enquiry. This
-              is a demonstration form and no data leaves this device.
-            </>
-          }
+          label={dict.forms.atelier.consentLabel}
           error={errors.consent?.message}
           {...register("consent")}
         />
@@ -455,25 +421,22 @@ export function CustomAtelierForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className={cn(
-          "mt-5 flex h-[52px] w-full items-center justify-center gap-2 bg-bronze text-[10px] font-medium uppercase tracking-[0.18em] text-ivory transition-colors hover:bg-bronze-dark disabled:opacity-60",
-        )}
+        className={buttonStyles({ size: "lg", className: "mt-5 w-full" })}
       >
         {isSubmitting ? (
           <>
-            <Loader2 size={14} className="animate-spin" />
-            Sending enquiry…
+            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+            {dict.forms.atelier.sendingEnquiry}
           </>
         ) : (
           <>
-            Request quotation
-            <ArrowRight size={13} strokeWidth={1.5} />
+            {dict.forms.atelier.requestQuotation}
+            <ArrowRight size={13} strokeWidth={1.5} aria-hidden="true" />
           </>
         )}
       </button>
-      <p className="mt-2.5 text-center text-[9.5px] leading-relaxed text-muted">
-        Frontend demonstration · your brief is validated locally and not sent to a
-        server.
+      <p className="mt-2.5 text-center text-[9.5px] leading-relaxed text-fg-muted">
+        {dict.forms.atelier.footerNote}
       </p>
     </form>
   );

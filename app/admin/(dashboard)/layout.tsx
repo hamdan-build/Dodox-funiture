@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { getServerI18n } from "@/lib/i18n/server";
 import { getAuthenticatedAdmin } from "@/lib/server/auth/session";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Atelier Operations · DODOX Admin",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getServerI18n();
+  return {
+    title: `${dict.admin.shell.subtitle} · DODOX Admin`,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function ProtectedAdminLayout({
   children,

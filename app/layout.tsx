@@ -10,8 +10,15 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { StorefrontChrome } from "@/components/layout/storefront-chrome";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { ToastRegion } from "@/components/ui/toast-region";
+import { ThemeProvider } from "@/components/providers/theme-provider";
+import { I18nProvider } from "@/components/providers/i18n-provider";
 import { siteConfig } from "@/data/site";
+import { LOCALE_DEFINITIONS } from "@/lib/i18n";
+import { getRequestLocale } from "@/lib/i18n/server";
 import { organizationJsonLd } from "@/lib/seo";
+import { THEME_INIT_SCRIPT } from "@/lib/theme/config";
+import { getRequestThemePreference } from "@/lib/theme/server";
+import { cn } from "@/lib/utils";
 
 const inter = localFont({
   src: "../public/fonts/inter-var.woff2",
@@ -100,41 +107,69 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f2e8",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f2e8" },
+    { media: "(prefers-color-scheme: dark)", color: "#171512" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const [locale, themePreference] = await Promise.all([
+    getRequestLocale(),
+    getRequestThemePreference(),
+  ]);
+  const htmlLang = LOCALE_DEFINITIONS[locale].htmlLang;
+
   return (
-    <html lang="en-RW" className={`${inter.variable} ${cormorant.variable}`}>
+    <html
+      lang={htmlLang}
+      data-theme={themePreference}
+      className={cn(
+        themePreference === "dark" && "dark",
+        inter.variable,
+        cormorant.variable,
+      )}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          id="dodox-theme-init"
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
+      </head>
       <body>
-        <StorefrontChrome
-          announcement={<AnnouncementBar />}
-          header={<SiteHeader />}
-          footer={<SiteFooter />}
-          overlays={
-            <>
-              <MobileTabBar />
-              <CartDrawer />
-              <SearchOverlay />
-              <MobileNav />
-            </>
-          }
-          jsonLdScript={
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{
-                __html: JSON.stringify(organizationJsonLd),
-              }}
-            />
-          }
-        >
-          {children}
-        </StorefrontChrome>
-        <ToastRegion />
+        <ThemeProvider initialTheme={themePreference}>
+          <I18nProvider initialLocale={locale}>
+            <StorefrontChrome
+              announcement={<AnnouncementBar />}
+              header={<SiteHeader />}
+              footer={<SiteFooter />}
+              overlays={
+                <>
+                  <MobileTabBar />
+                  <CartDrawer />
+                  <SearchOverlay />
+                  <MobileNav />
+                </>
+              }
+              jsonLdScript={
+                <script
+                  type="application/ld+json"
+                  dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(organizationJsonLd),
+                  }}
+                />
+              }
+            >
+              {children}
+            </StorefrontChrome>
+            <ToastRegion />
+          </I18nProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

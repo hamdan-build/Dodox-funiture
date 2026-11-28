@@ -1,46 +1,85 @@
 "use client";
 
-import { AlertTriangle, X } from "lucide-react";
+import { useEffect } from "react";
+import { AlertTriangle, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { translateStatus } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const STATUS_STYLES: Record<string, string> = {
+type SemanticTone = "success" | "warning" | "info" | "error" | "accent" | "neutral";
+
+const STATUS_TONE_MAP: Record<string, SemanticTone> = {
   // Orders
-  received: "bg-peach text-peach-ink border-peach-ink/20",
-  under_review: "bg-[#efe6d2] text-[#785c2a] border-[#785c2a]/20",
-  confirmed: "bg-[#dfeadf] text-[#2e5732] border-[#2e5732]/20",
-  in_production: "bg-[#dfe7f0] text-[#2b4c6f] border-[#2b4c6f]/20",
-  ready: "bg-[#d8ece6] text-[#21594b] border-[#21594b]/20",
-  out_for_delivery: "bg-[#e3e0f3] text-[#453a7a] border-[#453a7a]/20",
-  delivered: "bg-[#d7ead9] text-[#235328] border-[#235328]/25",
-  cancelled: "bg-shell text-muted border-line",
-  rejected: "bg-[#f5deda] text-[#8b3528] border-[#8b3528]/20",
+  received: "accent",
+  under_review: "warning",
+  confirmed: "success",
+  in_production: "info",
+  ready: "info",
+  out_for_delivery: "info",
+  delivered: "success",
+  cancelled: "neutral",
+  rejected: "error",
 
   // Products & Content
-  published: "bg-[#dfeadf] text-[#2e5732] border-[#2e5732]/20",
-  active: "bg-[#dfeadf] text-[#2e5732] border-[#2e5732]/20",
-  draft: "bg-shell text-ink-soft border-line",
-  archived: "bg-shell text-muted border-line",
-  inactive: "bg-shell text-muted border-line",
-  unsubscribed: "bg-shell text-muted border-line",
+  published: "success",
+  active: "success",
+  subscribed: "success",
+  draft: "neutral",
+  archived: "neutral",
+  inactive: "neutral",
+  unsubscribed: "neutral",
 
-  // Availability
-  "in-stock": "bg-[#dfeadf] text-[#2e5732] border-[#2e5732]/20",
-  "made-to-order": "bg-peach text-peach-ink border-peach-ink/20",
-  "pre-order": "bg-[#dfe7f0] text-[#2b4c6f] border-[#2b4c6f]/20",
-  "out-of-stock": "bg-[#f5deda] text-[#8b3528] border-[#8b3528]/20",
+  // Availability & stock
+  "in-stock": "success",
+  in_stock: "success",
+  healthy: "success",
+  "made-to-order": "accent",
+  "pre-order": "info",
+  low_stock: "warning",
+  "out-of-stock": "error",
+  out_of_stock: "error",
 
-  // Enquiries & POs
-  new: "bg-peach text-peach-ink border-peach-ink/20",
-  open: "bg-[#efe6d2] text-[#785c2a] border-[#785c2a]/20",
-  reviewing: "bg-[#efe6d2] text-[#785c2a] border-[#785c2a]/20",
-  quotation_prepared: "bg-[#dfe7f0] text-[#2b4c6f] border-[#2b4c6f]/20",
-  awaiting_customer: "bg-[#e3e0f3] text-[#453a7a] border-[#453a7a]/20",
-  accepted: "bg-[#dfeadf] text-[#2e5732] border-[#2e5732]/20",
-  completed: "bg-[#d7ead9] text-[#235328] border-[#235328]/25",
-  replied: "bg-[#d7ead9] text-[#235328] border-[#235328]/25",
-  ordered: "bg-[#dfe7f0] text-[#2b4c6f] border-[#2b4c6f]/20",
-  partially_received: "bg-[#efe6d2] text-[#785c2a] border-[#785c2a]/20",
-  unpaid_request: "bg-shell text-ink-soft border-line",
+  // Enquiries, payments & POs
+  new: "accent",
+  open: "warning",
+  in_review: "warning",
+  reviewing: "warning",
+  quoted: "info",
+  quotation_prepared: "info",
+  awaiting_customer: "warning",
+  awaiting_transfer: "warning",
+  pending: "warning",
+  partially_paid: "warning",
+  paid: "success",
+  accepted: "success",
+  converted: "success",
+  completed: "success",
+  replied: "success",
+  closed: "neutral",
+  refunded: "neutral",
+  ordered: "info",
+  partially_received: "warning",
+  unpaid_request: "neutral",
+};
+
+const TONE_CLASSES: Record<SemanticTone, string> = {
+  success:
+    "border-status-success-border bg-status-success-bg text-status-success-fg",
+  warning:
+    "border-status-warning-border bg-status-warning-bg text-status-warning-fg",
+  info: "border-status-info-border bg-status-info-bg text-status-info-fg",
+  error: "border-status-error-border bg-status-error-bg text-status-error-fg",
+  accent: "border-border-strong bg-peach text-peach-ink",
+  neutral: "border-border-default bg-bg-raised text-fg-secondary",
+};
+
+const TONE_DOT_CLASSES: Record<SemanticTone, string> = {
+  success: "bg-status-success-fg",
+  warning: "bg-status-warning-fg",
+  info: "bg-status-info-fg",
+  error: "bg-status-error-fg",
+  accent: "bg-accent",
+  neutral: "bg-fg-muted",
 };
 
 export function formatStatusLabel(status: string): string {
@@ -56,17 +95,24 @@ export function StatusBadge({
   label?: string;
   className?: string;
 }) {
-  const tone =
-    STATUS_STYLES[status] ?? "bg-shell text-ink-soft border-line";
+  const { dict } = useI18n();
+  const key = status.trim().toLowerCase();
+  const tone: SemanticTone = STATUS_TONE_MAP[key] ?? "neutral";
+  const resolvedLabel = label ?? translateStatus(dict, status);
+
   return (
     <span
       className={cn(
-        "inline-flex items-center border px-2 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.12em]",
-        tone,
+        "inline-flex items-center gap-1.5 border px-2 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.12em]",
+        TONE_CLASSES[tone],
         className,
       )}
     >
-      {label ?? formatStatusLabel(status)}
+      <span
+        aria-hidden="true"
+        className={cn("h-1.5 w-1.5 shrink-0 rounded-full", TONE_DOT_CLASSES[tone])}
+      />
+      <span>{resolvedLabel}</span>
     </span>
   );
 }
@@ -87,25 +133,39 @@ export function MetricCard({
   return (
     <div
       className={cn(
-        "border bg-parchment p-4 sm:p-5",
+        "border bg-bg-card p-4 shadow-[var(--shadow-card)] sm:p-5",
         accent === "bronze"
-          ? "border-bronze/40"
+          ? "border-accent/45"
           : accent === "warning"
-            ? "border-[#b66a3c]/40"
-            : "border-line/80",
+            ? "border-status-warning-border"
+            : accent === "forest"
+              ? "border-status-success-border"
+              : "border-border-default",
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted">
+        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-fg-muted">
           {label}
         </p>
-        {icon ? <span className="text-bronze">{icon}</span> : null}
+        {icon ? (
+          <span
+            className={cn(
+              accent === "warning"
+                ? "text-status-warning-fg"
+                : accent === "forest"
+                  ? "text-status-success-fg"
+                  : "text-accent",
+            )}
+          >
+            {icon}
+          </span>
+        ) : null}
       </div>
-      <p className="mt-2.5 font-display text-[28px] leading-none tabular-nums text-ink sm:text-[32px]">
+      <p className="mt-2.5 font-display text-[28px] leading-none tabular-nums text-fg-primary sm:text-[32px]">
         {value}
       </p>
       {subtext ? (
-        <p className="mt-2 text-[11px] leading-snug text-muted">{subtext}</p>
+        <p className="mt-2 text-[11px] leading-snug text-fg-muted">{subtext}</p>
       ) : null}
     </div>
   );
@@ -123,18 +183,18 @@ export function AdminPageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 border-b border-line/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 border-b border-border-default pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow ? (
-          <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-bronze">
+          <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-accent">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="mt-1 font-display text-[28px] leading-tight text-ink sm:text-[34px]">
+        <h1 className="mt-1 font-display text-[28px] leading-tight text-fg-primary sm:text-[34px]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-muted">
+          <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-fg-muted">
             {description}
           </p>
         ) : null}
@@ -156,9 +216,9 @@ export function AdminEmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center border border-dashed border-line bg-parchment/70 px-6 py-12 text-center">
-      <p className="font-display text-2xl text-ink">{title}</p>
-      <p className="mt-2 max-w-md text-[12px] leading-relaxed text-muted">
+    <div className="flex flex-col items-center justify-center border border-dashed border-border-default bg-bg-card/80 px-6 py-12 text-center">
+      <p className="font-display text-2xl text-fg-primary">{title}</p>
+      <p className="mt-2 max-w-md text-[12px] leading-relaxed text-fg-muted">
         {description}
       </p>
       {action ? <div className="mt-5">{action}</div> : null}
@@ -181,34 +241,49 @@ export function AdminModal({
   children: React.ReactNode;
   maxWidth?: string;
 }) {
+  const { dict } = useI18n();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
+
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/55 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-overlay p-4 backdrop-blur-[2px] animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label={title}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
       <div
         className={cn(
-          "max-h-[90vh] w-full overflow-y-auto border border-line bg-parchment shadow-2xl",
+          "max-h-[90vh] w-full overflow-y-auto border border-border-default bg-bg-card shadow-[var(--shadow-modal)]",
           maxWidth,
         )}
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-parchment px-5 py-4">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border-default bg-bg-card px-5 py-4">
           <div>
-            <h2 className="font-display text-2xl text-ink">{title}</h2>
+            <h2 className="font-display text-2xl text-fg-primary">{title}</h2>
             {subtitle ? (
-              <p className="mt-0.5 text-[11.5px] text-muted">{subtitle}</p>
+              <p className="mt-0.5 text-[11.5px] text-fg-muted">{subtitle}</p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center border border-line bg-ivory text-muted transition-colors duration-200 hover:border-bronze hover:bg-shell hover:text-ink active:bg-sand active:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
-            aria-label="Close dialog"
+            className="flex h-8 w-8 items-center justify-center border border-border-default bg-bg-input text-fg-muted transition-colors duration-200 hover:border-accent hover:bg-bg-hover hover:text-fg-primary active:bg-bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            aria-label={dict.common.closeDialog}
           >
-            <X size={15} />
+            <X size={15} aria-hidden="true" />
           </button>
         </div>
         <div className="p-5">{children}</div>
@@ -221,7 +296,7 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "Confirm",
+  confirmLabel,
   destructive = false,
   loading = false,
   onConfirm,
@@ -236,91 +311,145 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const { dict } = useI18n();
   if (!open) return null;
+
   return (
     <AdminModal open={open} title={title} onClose={onCancel} maxWidth="max-w-md">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center border border-line bg-ivory text-bronze">
-          <AlertTriangle size={16} />
+        <span
+          className={cn(
+            "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center border",
+            destructive
+              ? "border-status-error-border bg-status-error-bg text-status-error-fg"
+              : "border-border-default bg-bg-raised text-accent",
+          )}
+        >
+          <AlertTriangle size={16} aria-hidden="true" />
         </span>
-        <p className="text-[12.5px] leading-relaxed text-ink-soft">
+        <p className="text-[12.5px] leading-relaxed text-fg-secondary">
           {description}
         </p>
       </div>
-      <div className="mt-6 flex justify-end gap-2 border-t border-line/70 pt-4">
+      <div className="mt-6 flex justify-end gap-2 border-t border-border-default pt-4">
         <button
           type="button"
           onClick={onCancel}
           disabled={loading}
-          className="inline-flex h-9 items-center justify-center border border-line bg-ivory px-4 text-[10px] font-medium uppercase tracking-[0.14em] text-ink transition-colors duration-200 hover:border-bronze hover:bg-shell hover:text-ink active:bg-sand active:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze disabled:pointer-events-none disabled:opacity-55"
+          className={adminSecondaryBtn}
         >
-          Cancel
+          {dict.common.cancel}
         </button>
         <button
           type="button"
           onClick={onConfirm}
           disabled={loading}
           className={cn(
-            "inline-flex h-9 items-center justify-center px-4 text-[10px] font-medium uppercase tracking-[0.14em] text-ivory transition-colors duration-200 hover:text-ivory active:text-ivory focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-60",
+            "inline-flex h-9 items-center justify-center px-4 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-60",
             destructive
-              ? "bg-[#8b3528] hover:bg-[#70291e] active:bg-[#5e2118] focus-visible:outline-[#8b3528]"
-              : "bg-bronze hover:bg-bronze-dark active:bg-ink focus-visible:outline-bronze",
+              ? "border border-status-error-border bg-status-error-bg text-status-error-fg hover:opacity-90 focus-visible:outline-status-error-fg"
+              : "bg-accent text-fg-on-accent hover:bg-accent-hover active:bg-accent-active focus-visible:outline-focus-ring",
           )}
         >
-          {loading ? "Processing…" : confirmLabel}
+          {loading
+            ? dict.common.submitting
+            : confirmLabel ?? dict.common.confirm}
         </button>
       </div>
     </AdminModal>
   );
 }
 
+export function AdminPagination({
+  page,
+  totalPages,
+  total,
+  onPageChange,
+}: {
+  page: number;
+  totalPages: number;
+  total: number;
+  onPageChange: (nextPage: number) => void;
+}) {
+  const { dict, f } = useI18n();
+  if (totalPages <= 1) return null;
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-default pt-4 text-[11px] text-fg-muted">
+      <span>
+        {f(dict.common.pageOf, { page, totalPages, total })}
+      </span>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          disabled={page <= 1}
+          onClick={() => onPageChange(page - 1)}
+          className={adminCompactBtn}
+        >
+          <ChevronLeft size={12} aria-hidden="true" />
+          {dict.common.previous}
+        </button>
+        <button
+          type="button"
+          disabled={page >= totalPages}
+          onClick={() => onPageChange(page + 1)}
+          className={adminCompactBtn}
+        >
+          {dict.common.next}
+          <ChevronRight size={12} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export const adminInputClass =
-  "h-10 w-full border border-line bg-ivory px-3 text-[12.5px] text-ink placeholder:text-muted/60 transition-colors duration-150 hover:border-taupe focus:border-bronze focus:bg-parchment focus:outline-none";
+  "h-10 w-full border border-border-input bg-bg-input px-3 text-[12.5px] text-fg-primary placeholder:text-fg-muted/70 transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-card focus:outline-none disabled:cursor-not-allowed disabled:bg-bg-disabled disabled:text-fg-disabled disabled:opacity-70";
 
 export const adminSelectClass =
-  "h-10 w-full border border-line bg-ivory px-3 text-[12.5px] text-ink transition-colors duration-150 hover:border-taupe focus:border-bronze focus:bg-parchment focus:outline-none";
+  "h-10 w-full border border-border-input bg-bg-input px-3 text-[12.5px] text-fg-primary transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-card focus:outline-none disabled:cursor-not-allowed disabled:bg-bg-disabled disabled:text-fg-disabled disabled:opacity-70";
 
 export const adminTextareaClass =
-  "w-full border border-line bg-ivory p-3 text-[12.5px] leading-relaxed text-ink placeholder:text-muted/60 transition-colors duration-150 hover:border-taupe focus:border-bronze focus:bg-parchment focus:outline-none";
+  "w-full border border-border-input bg-bg-input p-3 text-[12.5px] leading-relaxed text-fg-primary placeholder:text-fg-muted/70 transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-card focus:outline-none disabled:cursor-not-allowed disabled:bg-bg-disabled disabled:text-fg-disabled disabled:opacity-70";
 
 export const adminSearchInputClass =
-  "h-9 w-full border border-line bg-parchment pl-9 pr-3 text-[12px] text-ink placeholder:text-muted/65 transition-colors duration-150 hover:border-taupe focus:border-bronze focus:bg-ivory focus:outline-none";
+  "h-9 w-full border border-border-input bg-bg-card pl-9 pr-3 text-[12px] text-fg-primary placeholder:text-fg-muted/70 transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-input focus:outline-none";
 
 export const adminPrimaryBtn =
-  "inline-flex h-9 items-center justify-center gap-1.5 bg-bronze px-4 text-[10.5px] font-medium uppercase tracking-[0.15em] text-ivory transition-colors duration-200 hover:bg-bronze-dark hover:text-ivory active:bg-ink active:text-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze disabled:pointer-events-none disabled:opacity-55";
+  "inline-flex h-9 items-center justify-center gap-1.5 bg-accent px-4 text-[10.5px] font-medium uppercase tracking-[0.15em] text-fg-on-accent transition-colors duration-200 hover:bg-accent-hover active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-55";
 
 export const adminDarkBtn =
-  "inline-flex h-9 items-center justify-center gap-1.5 bg-ink px-4 text-[10.5px] font-medium uppercase tracking-[0.15em] text-ivory transition-colors duration-200 hover:bg-bronze hover:text-ivory active:bg-bronze-dark active:text-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze disabled:pointer-events-none disabled:opacity-55";
+  "inline-flex h-9 items-center justify-center gap-1.5 bg-fg-primary px-4 text-[10.5px] font-medium uppercase tracking-[0.15em] text-fg-inverse transition-colors duration-200 hover:bg-accent hover:text-fg-on-accent active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-55";
 
 export const adminSecondaryBtn =
-  "inline-flex h-9 items-center justify-center gap-1.5 border border-line bg-parchment px-3.5 text-[10.5px] font-medium uppercase tracking-[0.14em] text-ink transition-colors duration-200 hover:border-bronze hover:bg-shell hover:text-ink active:bg-sand active:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze disabled:pointer-events-none disabled:opacity-55";
+  "inline-flex h-9 items-center justify-center gap-1.5 border border-border-default bg-bg-card px-3.5 text-[10.5px] font-medium uppercase tracking-[0.14em] text-fg-primary transition-colors duration-200 hover:border-accent hover:bg-bg-hover active:bg-bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-55";
 
 export const adminCompactBtn =
-  "inline-flex h-7 items-center justify-center gap-1 border border-line bg-ivory px-2.5 text-[10px] font-medium uppercase tracking-[0.13em] text-ink transition-colors duration-200 hover:border-bronze hover:bg-shell hover:text-ink active:bg-sand active:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-7 items-center justify-center gap-1 border border-border-default bg-bg-input px-2.5 text-[10px] font-medium uppercase tracking-[0.13em] text-fg-primary transition-colors duration-200 hover:border-accent hover:bg-bg-hover active:bg-bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-50";
 
 export const adminCompactDarkBtn =
-  "inline-flex h-7 items-center justify-center gap-1 bg-ink px-2.5 text-[10px] font-medium uppercase tracking-[0.13em] text-ivory transition-colors duration-200 hover:bg-bronze hover:text-ivory active:bg-bronze-dark active:text-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-7 items-center justify-center gap-1 bg-fg-primary px-2.5 text-[10px] font-medium uppercase tracking-[0.13em] text-fg-inverse transition-colors duration-200 hover:bg-accent hover:text-fg-on-accent active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-50";
 
 export const adminIconBtn =
-  "inline-flex h-7 w-7 items-center justify-center border border-line/85 bg-ivory text-muted transition-colors duration-200 hover:border-bronze hover:bg-shell hover:text-ink active:bg-sand active:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex h-7 w-7 items-center justify-center border border-border-default bg-bg-input text-fg-muted transition-colors duration-200 hover:border-accent hover:bg-bg-hover hover:text-fg-primary active:bg-bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-40";
 
 export const adminDangerIconBtn =
-  "inline-flex h-7 w-7 items-center justify-center border border-line/85 bg-ivory text-muted transition-colors duration-200 hover:border-[#8b3528]/50 hover:bg-[#f5deda]/70 hover:text-[#8b3528] active:bg-[#f5deda] active:text-[#8b3528] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b3528] disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex h-7 w-7 items-center justify-center border border-border-default bg-bg-input text-fg-muted transition-colors duration-200 hover:border-status-error-border hover:bg-status-error-bg hover:text-status-error-fg active:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-status-error-fg disabled:pointer-events-none disabled:opacity-40";
 
 export function adminTabClass(active: boolean): string {
   return cn(
-    "inline-flex h-8 items-center justify-center gap-1.5 border px-3.5 text-[10.5px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze",
+    "inline-flex h-8 items-center justify-center gap-1.5 border px-3.5 text-[10.5px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
     active
-      ? "border-ink bg-ink text-ivory hover:border-bronze-dark hover:bg-bronze-dark hover:text-ivory active:bg-ink active:text-ivory"
-      : "border-line bg-parchment text-ink-soft hover:border-bronze/60 hover:bg-shell hover:text-ink active:bg-sand active:text-ink",
+      ? "border-accent bg-accent text-fg-on-accent hover:bg-accent-hover"
+      : "border-border-default bg-bg-card text-fg-secondary hover:border-border-strong hover:bg-bg-hover hover:text-fg-primary active:bg-bg-active",
   );
 }
 
 export function adminFilterPillClass(active: boolean): string {
   return cn(
-    "inline-flex h-8 items-center justify-center border px-3 text-[10px] font-medium uppercase tracking-[0.13em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze",
+    "inline-flex h-8 items-center justify-center border px-3 text-[10px] font-medium uppercase tracking-[0.13em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
     active
-      ? "border-bronze bg-bronze text-ivory hover:border-bronze-dark hover:bg-bronze-dark hover:text-ivory active:bg-ink active:text-ivory"
-      : "border-line bg-parchment text-muted hover:border-bronze/60 hover:bg-shell hover:text-ink active:bg-sand active:text-ink",
+      ? "border-accent bg-accent text-fg-on-accent hover:bg-accent-hover"
+      : "border-border-default bg-bg-card text-fg-muted hover:border-border-strong hover:bg-bg-hover hover:text-fg-primary active:bg-bg-active",
   );
 }

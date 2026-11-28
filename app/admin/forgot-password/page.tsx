@@ -5,8 +5,12 @@ import { useState } from "react";
 import { MailCheck } from "lucide-react";
 import { apiRequest } from "@/components/admin/api-client";
 import { adminInputClass, adminPrimaryBtn } from "@/components/admin/ui";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { ThemeSwitcher } from "@/components/ui/theme-switcher";
 
 export default function ForgotPasswordPage() {
+  const { dict, f } = useI18n();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
@@ -23,44 +27,53 @@ export default function ForgotPasswordPage() {
       });
       setSubmitted(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Request failed.");
+      setError(
+        err instanceof Error ? err.message : dict.checkout.toastErrorFallback,
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f4efe5] px-4 py-12">
-      <div className="w-full max-w-md border border-line bg-parchment p-7 sm:p-9">
-        <p className="text-[10px] uppercase tracking-[0.24em] text-bronze">
-          Account Recovery
+    <div className="flex min-h-screen flex-col justify-between bg-bg-app px-4 py-8 text-fg-primary">
+      <div className="mx-auto flex w-full max-w-md items-center justify-end gap-2">
+        <LanguageSwitcher variant="popover" />
+        <ThemeSwitcher variant="popover" />
+      </div>
+
+      <div className="mx-auto my-8 w-full max-w-md border border-border-default bg-bg-card p-7 sm:p-9">
+        <p className="text-[10px] uppercase tracking-[0.24em] text-accent">
+          {dict.admin.auth.recoveryEyebrow}
         </p>
-        <h1 className="mt-1 font-display text-3xl text-ink">
-          Reset Staff Password
+        <h1 className="mt-1 font-display text-3xl text-fg-primary">
+          {dict.admin.auth.recoveryTitle}
         </h1>
 
         {submitted ? (
           <div className="mt-5 space-y-4">
-            <div className="flex items-start gap-3 border border-line bg-ivory p-4">
-              <MailCheck size={18} className="mt-0.5 shrink-0 text-bronze" />
-              <p className="text-[12px] leading-relaxed text-ink-soft">
-                If an active staff account exists for <strong>{email}</strong>, a
-                30-minute reset link has been dispatched.
+            <div className="flex items-start gap-3 border border-border-default bg-bg-input p-4">
+              <MailCheck
+                size={18}
+                className="mt-0.5 shrink-0 text-accent"
+                aria-hidden="true"
+              />
+              <p className="text-[12px] leading-relaxed text-fg-secondary">
+                {f(dict.admin.auth.recoverySentBody, { email })}
               </p>
             </div>
             <Link href="/admin/login" className={`${adminPrimaryBtn} w-full`}>
-              Return to Sign In
+              {dict.admin.auth.returnSignIn}
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-            <p className="text-[12px] leading-relaxed text-muted">
-              Enter your DODOX staff email address to receive a one-time password
-              reset link.
+            <p className="text-[12px] leading-relaxed text-fg-muted">
+              {dict.admin.auth.recoveryDesc}
             </p>
             <div>
-              <label className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.16em] text-ink/70">
-                Staff Email
+              <label className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.16em] text-fg-secondary">
+                {dict.admin.auth.staffEmail}
               </label>
               <input
                 type="email"
@@ -71,7 +84,10 @@ export default function ForgotPasswordPage() {
               />
             </div>
             {error ? (
-              <p className="border border-[#8b3528]/30 bg-[#f5deda] px-3 py-2 text-[11.5px] text-[#8b3528]">
+              <p
+                role="alert"
+                className="border border-status-error-border bg-status-error-bg px-3 py-2 text-[11.5px] text-status-error-fg"
+              >
                 {error}
               </p>
             ) : null}
@@ -80,19 +96,23 @@ export default function ForgotPasswordPage() {
               disabled={loading}
               className={`${adminPrimaryBtn} w-full`}
             >
-              {loading ? "Sending…" : "Send Reset Link"}
+              {loading
+                ? dict.admin.auth.sendingLink
+                : dict.admin.auth.sendResetLink}
             </button>
             <div className="text-center">
               <Link
                 href="/admin/login"
-                className="text-[10px] uppercase tracking-[0.14em] text-muted hover:text-bronze"
+                className="text-[10px] uppercase tracking-[0.14em] text-fg-muted hover:text-accent"
               >
-                Back to Sign In
+                {dict.admin.auth.backToSignIn}
               </Link>
             </div>
           </form>
         )}
       </div>
+
+      <div aria-hidden="true" />
     </div>
   );
 }

@@ -20,7 +20,9 @@ export default function AdminNewProductPage() {
   }, []);
 
   if (!meta) {
-    return <div className="h-80 animate-pulse border border-line bg-parchment" />;
+    return (
+      <div className="h-80 animate-pulse border border-border-default bg-bg-card" />
+    );
   }
 
   return (

@@ -6,13 +6,15 @@ import { ShoppingBag } from "lucide-react";
 import { Drawer } from "@/components/ui/drawer";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { buttonStyles } from "@/components/ui/button";
-import { formatRwf, isDynamicMediaSrc } from "@/lib/utils";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { isDynamicMediaSrc } from "@/lib/utils";
 import { computeTotals, variantSummary } from "@/lib/pricing";
 import { useMounted } from "@/hooks/use-mounted";
 import { useCartStore } from "@/store/cart";
 import { useUiStore } from "@/store/ui";
 
 export function CartDrawer() {
+  const { dict, f, formatRwf } = useI18n();
   const open = useUiStore((state) => state.cartOpen);
   const setOpen = useUiStore((state) => state.setCartOpen);
 
@@ -35,45 +37,51 @@ export function CartDrawer() {
     <Drawer
       open={open}
       onClose={() => setOpen(false)}
-      title="Your Shopping Bag"
+      title={dict.cart.drawerTitle}
       widthClass="max-w-[420px]"
       footer={
         visibleItems.length > 0 ? (
           <div className="space-y-3">
             <div className="flex items-center justify-between text-[13px]">
-              <span className="text-muted">Subtotal</span>
-              <span className="text-ink">{formatRwf(totals.subtotal)}</span>
+              <span className="text-fg-muted">{dict.common.subtotal}</span>
+              <span className="tabular-nums text-fg-primary">
+                {formatRwf(totals.subtotal)}
+              </span>
             </div>
             {totals.discount > 0 ? (
-              <div className="flex items-center justify-between text-[13px] text-bronze">
-                <span>Privilege {promoCode}</span>
-                <span>-{formatRwf(totals.discount)}</span>
+              <div className="flex items-center justify-between text-[13px] text-accent">
+                <span>
+                  {f(dict.cart.drawerPrivilege, { code: promoCode ?? "" })}
+                </span>
+                <span className="tabular-nums">
+                  −{formatRwf(totals.discount)}
+                </span>
               </div>
             ) : null}
-            <div className="flex items-center justify-between border-t border-line pt-3">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-muted">
-                Total
+            <div className="flex items-center justify-between border-t border-border-default pt-3">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.common.total}
               </span>
-              <span className="font-display text-2xl text-ink">
+              <span className="font-display text-2xl tabular-nums text-fg-primary">
                 {formatRwf(totals.total)}
               </span>
             </div>
-            <p className="text-[10px] text-muted">
-              VAT included · White-glove Kigali delivery complimentary
+            <p className="text-[10px] text-fg-muted">
+              {dict.cart.drawerVatNote}
             </p>
             <Link
               href="/cart"
               onClick={() => setOpen(false)}
               className={buttonStyles({ className: "w-full" })}
             >
-              View Shopping Bag
+              {dict.cart.drawerViewBag}
             </Link>
             <Link
               href="/checkout"
               onClick={() => setOpen(false)}
               className={buttonStyles({ variant: "outline", className: "w-full" })}
             >
-              Proceed to Order Request
+              {dict.cart.drawerProceed}
             </Link>
           </div>
         ) : null
@@ -81,35 +89,40 @@ export function CartDrawer() {
     >
       {visibleItems.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center px-8 py-16 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-line text-bronze">
-            <ShoppingBag size={20} strokeWidth={1.3} />
+          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-border-default text-accent">
+            <ShoppingBag size={20} strokeWidth={1.3} aria-hidden="true" />
           </span>
-          <p className="mt-6 font-display text-2xl text-ink">Your bag is empty</p>
-          <p className="mt-2 text-[13px] leading-relaxed text-muted">
-            Begin with a signature piece, or let the atelier guide you through the
-            collection.
+          <p className="mt-6 font-display text-2xl text-fg-primary">
+            {dict.cart.drawerEmptyTitle}
+          </p>
+          <p className="mt-2 text-[13px] leading-relaxed text-fg-muted">
+            {dict.cart.drawerEmptyDesc}
           </p>
           <Link
             href="/shop"
             onClick={() => setOpen(false)}
             className={buttonStyles({ className: "mt-6" })}
           >
-            Explore the collection
+            {dict.cart.drawerExplore}
           </Link>
         </div>
       ) : (
         <div className="px-5 py-5">
           <p className="eyebrow mb-4">
-            {totals.itemCount} item{totals.itemCount === 1 ? "" : "s"} reserved for
-            your review
+            {f(
+              totals.itemCount === 1
+                ? dict.cart.drawerReservedSingular
+                : dict.cart.drawerReservedPlural,
+              { count: totals.itemCount },
+            )}
           </p>
-          <ul className="divide-y divide-line/70">
+          <ul className="divide-y divide-border-default">
             {visibleItems.map((item) => (
               <li key={item.key} className="flex gap-4 py-4">
                 <Link
                   href={`/shop/${item.slug}`}
                   onClick={() => setOpen(false)}
-                  className="relative h-24 w-20 shrink-0 overflow-hidden bg-shell"
+                  className="relative h-24 w-20 shrink-0 overflow-hidden bg-bg-raised"
                 >
                   <Image
                     src={item.image}
@@ -125,20 +138,22 @@ export function CartDrawer() {
                     <Link
                       href={`/shop/${item.slug}`}
                       onClick={() => setOpen(false)}
-                      className="font-display text-[16px] leading-snug text-ink hover:text-bronze"
+                      className="font-display text-[16px] leading-snug text-fg-primary hover:text-accent"
                     >
                       {item.name}
                     </Link>
                     <button
                       type="button"
                       onClick={() => removeItem(item.key)}
-                      className="text-[9px] uppercase tracking-[0.12em] text-muted transition-colors hover:text-bronze"
-                      aria-label={`Remove ${item.name} from bag`}
+                      className="text-[9px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-accent"
+                      aria-label={f(dict.cart.drawerRemoveAria, {
+                        name: item.name,
+                      })}
                     >
-                      Remove
+                      {dict.common.remove}
                     </button>
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-muted">
+                  <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-fg-muted">
                     {variantSummary(item.selections) || item.name}
                   </p>
                   <div className="mt-2 flex items-center justify-between gap-2">
@@ -146,16 +161,17 @@ export function CartDrawer() {
                       value={item.quantity}
                       onChange={(value) => {
                         if (value <= 0) removeItem(item.key);
-                        else useCartStore.getState().setQuantity(item.key, value);
+                        else
+                          useCartStore.getState().setQuantity(item.key, value);
                       }}
                       size="sm"
                       min={0}
                     />
-                    <span className="text-[12px] text-ink">
+                    <span className="text-[12px] tabular-nums text-fg-primary">
                       {formatRwf(item.unitPrice * item.quantity)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[9px] uppercase tracking-[0.1em] text-muted/80">
+                  <p className="mt-1.5 text-[9px] uppercase tracking-[0.1em] text-fg-muted">
                     {item.leadTime}
                   </p>
                 </div>

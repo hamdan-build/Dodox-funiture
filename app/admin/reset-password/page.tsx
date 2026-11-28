@@ -6,8 +6,12 @@ import { Suspense, useState } from "react";
 import { Check } from "lucide-react";
 import { apiRequest } from "@/components/admin/api-client";
 import { adminInputClass, adminPrimaryBtn } from "@/components/admin/ui";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { ThemeSwitcher } from "@/components/ui/theme-switcher";
 
 function ResetPasswordForm() {
+  const { dict } = useI18n();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
   const [newPassword, setNewPassword] = useState("");
@@ -26,7 +30,9 @@ function ResetPasswordForm() {
       });
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Reset failed.");
+      setError(
+        err instanceof Error ? err.message : dict.checkout.toastErrorFallback,
+      );
     } finally {
       setLoading(false);
     }
@@ -35,14 +41,14 @@ function ResetPasswordForm() {
   if (done) {
     return (
       <div className="mt-5 space-y-4">
-        <div className="flex items-start gap-3 border border-line bg-ivory p-4">
-          <Check size={18} className="mt-0.5 text-bronze" />
-          <p className="text-[12px] leading-relaxed text-ink-soft">
-            Your password has been updated and prior sessions have been revoked.
+        <div className="flex items-start gap-3 border border-border-default bg-bg-input p-4">
+          <Check size={18} className="mt-0.5 text-accent" aria-hidden="true" />
+          <p className="text-[12px] leading-relaxed text-fg-secondary">
+            {dict.admin.auth.resetSuccessBody}
           </p>
         </div>
         <Link href="/admin/login" className={`${adminPrimaryBtn} w-full`}>
-          Sign In with New Password
+          {dict.admin.auth.signInWithNew}
         </Link>
       </div>
     );
@@ -51,8 +57,8 @@ function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="mt-5 space-y-4">
       <div>
-        <label className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.16em] text-ink/70">
-          New Password (min 12 characters)
+        <label className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.16em] text-fg-secondary">
+          {dict.admin.auth.newPasswordLabel}
         </label>
         <input
           type="password"
@@ -64,7 +70,10 @@ function ResetPasswordForm() {
         />
       </div>
       {error ? (
-        <p className="border border-[#8b3528]/30 bg-[#f5deda] px-3 py-2 text-[11.5px] text-[#8b3528]">
+        <p
+          role="alert"
+          className="border border-status-error-border bg-status-error-bg px-3 py-2 text-[11.5px] text-status-error-fg"
+        >
           {error}
         </p>
       ) : null}
@@ -73,26 +82,42 @@ function ResetPasswordForm() {
         disabled={loading || !token}
         className={`${adminPrimaryBtn} w-full`}
       >
-        {loading ? "Updating…" : "Update Password"}
+        {loading
+          ? dict.admin.auth.updatingPassword
+          : dict.admin.auth.updatePasswordBtn}
       </button>
     </form>
   );
 }
 
 export default function ResetPasswordPage() {
+  const { dict } = useI18n();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f4efe5] px-4 py-12">
-      <div className="w-full max-w-md border border-line bg-parchment p-7 sm:p-9">
-        <p className="text-[10px] uppercase tracking-[0.24em] text-bronze">
-          Security Update
+    <div className="flex min-h-screen flex-col justify-between bg-bg-app px-4 py-8 text-fg-primary">
+      <div className="mx-auto flex w-full max-w-md items-center justify-end gap-2">
+        <LanguageSwitcher variant="popover" />
+        <ThemeSwitcher variant="popover" />
+      </div>
+
+      <div className="mx-auto my-8 w-full max-w-md border border-border-default bg-bg-card p-7 sm:p-9">
+        <p className="text-[10px] uppercase tracking-[0.24em] text-accent">
+          {dict.admin.auth.resetEyebrow}
         </p>
-        <h1 className="mt-1 font-display text-3xl text-ink">
-          Choose New Password
+        <h1 className="mt-1 font-display text-3xl text-fg-primary">
+          {dict.admin.auth.resetTitle}
         </h1>
-        <Suspense fallback={<p className="mt-4 text-[12px] text-muted">Loading…</p>}>
+        <Suspense
+          fallback={
+            <p className="mt-4 text-[12px] text-fg-muted">
+              {dict.common.loading}
+            </p>
+          }
+        >
           <ResetPasswordForm />
         </Suspense>
       </div>
+
+      <div aria-hidden="true" />
     </div>
   );
 }

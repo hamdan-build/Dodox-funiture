@@ -2,13 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Archive,
-  ExternalLink,
-  Pencil,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { Archive, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { adminFetch } from "@/components/admin/api-client";
 import {
   adminDangerIconBtn,
@@ -21,7 +15,12 @@ import {
   ConfirmDialog,
   StatusBadge,
 } from "@/components/admin/ui";
-import { formatRwf } from "@/lib/utils";
+import { useI18n } from "@/components/providers/i18n-provider";
+import {
+  translateAvailability,
+  translateRoomShortName,
+  translateStatus,
+} from "@/lib/i18n";
 import { useUiStore } from "@/store/ui";
 import type { Product } from "@/types";
 
@@ -32,6 +31,8 @@ interface CategoryRow {
 }
 
 export default function AdminProductsPage() {
+  const { dict, f, formatRwf } = useI18n();
+  const p = dict.admin.products;
   const pushToast = useUiStore((s) => s.pushToast);
   const addToast = useCallback(
     (t: { title: string; description?: string; tone?: "error" | "success" }) =>
@@ -75,14 +76,21 @@ export default function AdminProductsPage() {
       setCategories(res.categories);
     } catch (err) {
       addToast({
-        title: "Failed to load products",
+        title: p.toastLoadError,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, categoryFilter, availabilityFilter, query, addToast]);
+  }, [
+    statusFilter,
+    categoryFilter,
+    availabilityFilter,
+    query,
+    addToast,
+    p.toastLoadError,
+  ]);
 
   useEffect(() => {
     loadData();
@@ -97,11 +105,16 @@ export default function AdminProductsPage() {
         method: "PATCH",
         body: JSON.stringify({ quickStatusOnly: true, status: nextStatus }),
       });
-      addToast({ title: `"${product.name}" set to ${nextStatus}` });
+      addToast({
+        title: f(p.toastStatusUpdated, {
+          name: product.name,
+          status: translateStatus(dict, nextStatus),
+        }),
+      });
       await loadData();
     } catch (err) {
       addToast({
-        title: "Status update failed",
+        title: p.toastStatusFailed,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
@@ -119,14 +132,14 @@ export default function AdminProductsPage() {
       addToast({
         title:
           res.action === "deleted"
-            ? `"${res.name}" deleted`
-            : `"${res.name}" archived safely`,
+            ? f(p.toastDeleted, { name: res.name })
+            : f(p.toastArchived, { name: res.name }),
       });
       setConfirmTarget(null);
       await loadData();
     } catch (err) {
       addToast({
-        title: "Operation failed",
+        title: p.toastOpFailed,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
@@ -138,27 +151,24 @@ export default function AdminProductsPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        eyebrow="Module 2 · Catalogue"
-        title="Products & Atelier Pieces"
-        description="Manage published pieces, RWF pricing, variant configurations, availability states, galleries, and dimensions in Cloudflare D1."
+        eyebrow={p.eyebrow}
+        title={p.title}
+        description={p.desc}
         actions={
-          <Link
-            href="/admin/products/new"
-            className={adminDarkBtn}
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add Piece
+          <Link href="/admin/products/new" className={adminDarkBtn}>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            {p.addPiece}
           </Link>
         }
       />
 
       {/* Filter Bar */}
-      <div className="grid gap-3 border border-line bg-parchment p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 border border-border-default bg-bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search name, SKU, or slug…"
+          placeholder={p.searchPlaceholder}
           className={adminInputClass}
         />
         <select
@@ -166,10 +176,10 @@ export default function AdminProductsPage() {
           onChange={(e) => setCategoryFilter(e.target.value)}
           className={adminSelectClass}
         >
-          <option value="all">All Categories</option>
+          <option value="all">{p.allCategories}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.slug}>
-              {c.name}
+              {translateRoomShortName(dict, c.slug, c.name)}
             </option>
           ))}
         </select>
@@ -178,74 +188,82 @@ export default function AdminProductsPage() {
           onChange={(e) => setAvailabilityFilter(e.target.value)}
           className={adminSelectClass}
         >
-          <option value="all">All Availability States</option>
-          <option value="in-stock">In Stock</option>
-          <option value="made-to-order">Made to Order</option>
-          <option value="pre-order">Pre-Order</option>
-          <option value="out-of-stock">Out of Stock</option>
+          <option value="all">{p.allAvailability}</option>
+          <option value="in-stock">
+            {translateAvailability(dict, "in-stock")}
+          </option>
+          <option value="made-to-order">
+            {translateAvailability(dict, "made-to-order")}
+          </option>
+          <option value="pre-order">
+            {translateAvailability(dict, "pre-order")}
+          </option>
+          <option value="out-of-stock">
+            {translateAvailability(dict, "out-of-stock")}
+          </option>
         </select>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className={adminSelectClass}
         >
-          <option value="all">All Publish States</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
-          <option value="archived">Archived</option>
+          <option value="all">{p.allPublishStates}</option>
+          <option value="published">{translateStatus(dict, "published")}</option>
+          <option value="draft">{translateStatus(dict, "draft")}</option>
+          <option value="archived">{translateStatus(dict, "archived")}</option>
         </select>
       </div>
 
       {loading ? (
-        <div className="h-72 animate-pulse border border-line bg-parchment" />
+        <div className="h-72 animate-pulse border border-border-default bg-bg-card" />
       ) : products.length === 0 ? (
         <AdminEmptyState
-          title="No products match these filters"
-          description="Adjust your search criteria or create a new furniture piece."
+          title={p.emptyTitle}
+          description={p.emptyDesc}
           action={
-            <Link
-              href="/admin/products/new"
-              className={adminDarkBtn}
-            >
-              Add First Piece
+            <Link href="/admin/products/new" className={adminDarkBtn}>
+              {p.addFirstPiece}
             </Link>
           }
         />
       ) : (
-        <div className="overflow-x-auto border border-line bg-parchment">
+        <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-line bg-shell/60 text-[10px] uppercase tracking-[0.16em] text-muted">
+            <thead className="border-b border-border-default bg-bg-raised/60 text-[10px] uppercase tracking-[0.16em] text-fg-muted">
               <tr>
-                <th className="px-4 py-3">Piece</th>
-                <th className="px-4 py-3">SKU & Category</th>
-                <th className="px-4 py-3">Price (RWF)</th>
-                <th className="px-4 py-3">Availability & Stock</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-4 py-3">{p.colPiece}</th>
+                <th className="px-4 py-3">{p.colSku}</th>
+                <th className="px-4 py-3">{p.colPrice}</th>
+                <th className="px-4 py-3">{p.colAvailability}</th>
+                <th className="px-4 py-3">{dict.common.status}</th>
+                <th className="px-4 py-3 text-right">{dict.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line/70">
+            <tbody className="divide-y divide-border-subtle">
               {products.map((product) => (
-                <tr key={product.id} className="transition-colors hover:bg-shell/35">
+                <tr
+                  key={product.id}
+                  className="transition-colors hover:bg-bg-hover/65"
+                >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={product.images[0]?.src}
                         alt={product.name}
-                        className="h-12 w-14 shrink-0 border border-line object-cover"
+                        className="h-12 w-14 shrink-0 border border-border-default object-cover"
                       />
                       <div>
                         <Link
                           href={`/admin/products/${product.id}`}
-                          className="font-medium text-ink transition-colors hover:text-bronze hover:underline"
+                          className="font-medium text-fg-primary transition-colors hover:text-accent hover:underline"
                         >
                           {product.name}
                         </Link>
-                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted">
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-fg-muted">
                           {product.featured && (
-                            <span className="border border-bronze/30 bg-shell px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-ink">
-                              Featured
+                            <span className="border border-accent/35 bg-bg-raised px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-fg-primary">
+                              {p.featuredBadge}
                             </span>
                           )}
                           {product.collection && (
@@ -256,27 +274,32 @@ export default function AdminProductsPage() {
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-mono text-ink">{product.sku}</p>
-                    <p className="capitalize text-muted">
-                      {product.category.replace(/-/g, " ")}
+                    <p className="font-mono text-fg-primary">{product.sku}</p>
+                    <p className="capitalize text-fg-muted">
+                      {translateRoomShortName(
+                        dict,
+                        product.category,
+                        product.category.replace(/-/g, " "),
+                      )}
                     </p>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-ink">
+                    <p className="font-medium text-fg-primary">
                       {formatRwf(product.price)}
                     </p>
                     {product.compareAtPrice && (
-                      <p className="text-[11px] text-muted line-through">
+                      <p className="text-[11px] text-fg-muted line-through">
                         {formatRwf(product.compareAtPrice)}
                       </p>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={product.availability} />
-                    <p className="mt-1 text-[11px] text-muted">
-                      {product.stockQuantity ?? 0} available ·{" "}
-                      {product.variants.length} option group
-                      {product.variants.length === 1 ? "" : "s"}
+                    <p className="mt-1 text-[11px] text-fg-muted">
+                      {f(p.availStockSummary, {
+                        stock: product.stockQuantity ?? 0,
+                        groups: product.variants.length,
+                      })}
                     </p>
                   </td>
                   <td className="px-4 py-3">
@@ -288,56 +311,62 @@ export default function AdminProductsPage() {
                           e.target.value as "draft" | "published" | "archived",
                         )
                       }
-                      aria-label={`Change status for ${product.name}`}
-                      className="border border-line bg-ivory px-2 py-1 text-[11px] capitalize text-ink transition-colors hover:border-taupe focus:border-bronze focus:outline-none"
+                      aria-label={`${dict.common.status}: ${product.name}`}
+                      className="border border-border-input bg-bg-input px-2 py-1 text-[11px] text-fg-primary transition-colors hover:border-border-strong focus:border-border-focus focus:outline-none"
                     >
-                      <option value="published">Published</option>
-                      <option value="draft">Draft</option>
-                      <option value="archived">Archived</option>
+                      <option value="published">
+                        {translateStatus(dict, "published")}
+                      </option>
+                      <option value="draft">
+                        {translateStatus(dict, "draft")}
+                      </option>
+                      <option value="archived">
+                        {translateStatus(dict, "archived")}
+                      </option>
                     </select>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex items-center gap-1.5">
                       {product.status === "published" && (
                         <Link
-                          href={`/product/${product.slug}`}
+                          href={`/shop/${product.slug}`}
                           target="_blank"
-                          title="View on storefront"
-                          aria-label={`View ${product.name} on storefront`}
+                          title={p.viewOnStorefront}
+                          aria-label={`${p.viewOnStorefront}: ${product.name}`}
                           className={adminIconBtn}
                         >
-                          <ExternalLink className="h-3.5 w-3.5" />
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       )}
                       <Link
                         href={`/admin/products/${product.id}`}
-                        title="Edit piece"
-                        aria-label={`Edit ${product.name}`}
+                        title={p.editPiece}
+                        aria-label={`${p.editPiece}: ${product.name}`}
                         className={adminIconBtn}
                       >
-                        <Pencil className="h-3.5 w-3.5" />
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                       <button
                         type="button"
                         onClick={() =>
                           setConfirmTarget({ product, mode: "archive" })
                         }
-                        title="Archive piece"
-                        aria-label={`Archive ${product.name}`}
+                        title={p.archivePiece}
+                        aria-label={`${p.archivePiece}: ${product.name}`}
                         className={adminIconBtn}
                       >
-                        <Archive className="h-3.5 w-3.5" />
+                        <Archive className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={() =>
                           setConfirmTarget({ product, mode: "delete" })
                         }
-                        title="Delete piece"
-                        aria-label={`Delete ${product.name}`}
+                        title={p.deletePiece}
+                        aria-label={`${p.deletePiece}: ${product.name}`}
                         className={adminDangerIconBtn}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </td>
@@ -351,19 +380,19 @@ export default function AdminProductsPage() {
       <ConfirmDialog
         open={Boolean(confirmTarget)}
         title={
-          confirmTarget?.mode === "delete"
-            ? "Delete Product Piece?"
-            : "Archive Product Piece?"
+          confirmTarget?.mode === "delete" ? p.deleteTitle : p.archiveTitle
         }
         description={
           confirmTarget
             ? confirmTarget.mode === "delete"
-              ? `Permanently delete "${confirmTarget.product.name}"? (If orders reference this item, DODOX will automatically archive it instead to preserve historical financial records.)`
-              : `Archive "${confirmTarget.product.name}" and hide it from the public storefront?`
+              ? f(p.deleteDesc, { name: confirmTarget.product.name })
+              : f(p.archiveDesc, { name: confirmTarget.product.name })
             : ""
         }
         confirmLabel={
-          confirmTarget?.mode === "delete" ? "Delete / Archive" : "Archive"
+          confirmTarget?.mode === "delete"
+            ? p.deleteArchiveBtn
+            : dict.common.archive
         }
         destructive={confirmTarget?.mode === "delete"}
         loading={busyAction}

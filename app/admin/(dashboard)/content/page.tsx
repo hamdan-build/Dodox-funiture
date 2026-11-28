@@ -5,20 +5,22 @@ import { useCallback, useEffect, useState } from "react";
 import { Edit2, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { adminFetch, ClientApiError } from "@/components/admin/api-client";
 import {
-  AdminEmptyState,
-  AdminModal,
-  AdminPageHeader,
   adminCompactBtn,
   adminDangerIconBtn,
   adminDarkBtn,
+  AdminEmptyState,
   adminIconBtn,
   adminInputClass,
+  AdminModal,
+  AdminPageHeader,
   adminSecondaryBtn,
   adminSelectClass,
   adminTabClass,
   adminTextareaClass,
   StatusBadge,
 } from "@/components/admin/ui";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { translateStatus } from "@/lib/i18n";
 import { useUiStore } from "@/store/ui";
 
 interface JournalRow {
@@ -54,8 +56,12 @@ interface FaqRow {
 }
 
 export default function AdminContentPage() {
+  const { dict, f } = useI18n();
+  const cms = dict.admin.content;
   const pushToast = useUiStore((s) => s.pushToast);
-  const [tab, setTab] = useState<"journal" | "testimonials" | "faqs">("journal");
+  const [tab, setTab] = useState<"journal" | "testimonials" | "faqs">(
+    "journal",
+  );
   const [journal, setJournal] = useState<JournalRow[]>([]);
   const [testimonials, setTestimonials] = useState<TestimonialRow[]>([]);
   const [faqs, setFaqs] = useState<FaqRow[]>([]);
@@ -99,15 +105,17 @@ export default function AdminContentPage() {
       setFaqs(res.faqs);
     } catch (err) {
       pushToast({
-        title: "Failed to load CMS content",
+        title: cms.toastLoadError,
         description:
-          err instanceof ClientApiError ? err.message : "Network error",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [pushToast]);
+  }, [pushToast, cms.toastLoadError, dict.checkout.toastErrorFallback]);
 
   useEffect(() => {
     void load();
@@ -169,7 +177,7 @@ export default function AdminContentPage() {
         }),
       });
       pushToast({
-        title: editId ? "Article updated" : "Article published",
+        title: editId ? cms.toastArticleSaved : cms.toastArticlePublished,
         description: title,
         variant: "success",
       });
@@ -177,9 +185,11 @@ export default function AdminContentPage() {
       await load();
     } catch (err) {
       pushToast({
-        title: "Save failed",
+        title: dict.admin.productEditor.toastSaveFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Check article fields",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -202,7 +212,7 @@ export default function AdminContentPage() {
           isPublished: true,
         }),
       });
-      pushToast({ title: "Collector story added", variant: "success" });
+      pushToast({ title: cms.toastStoryAdded, variant: "success" });
       setTestModal(false);
       setQuote("");
       setAuthor("");
@@ -210,8 +220,11 @@ export default function AdminContentPage() {
       await load();
     } catch (err) {
       pushToast({
-        title: "Could not save testimonial",
-        description: err instanceof ClientApiError ? err.message : "Error",
+        title: dict.admin.productEditor.toastSaveFailed,
+        description:
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -232,15 +245,18 @@ export default function AdminContentPage() {
           isPublished: true,
         }),
       });
-      pushToast({ title: "FAQ published", variant: "success" });
+      pushToast({ title: cms.toastFaqAdded, variant: "success" });
       setFaqModal(false);
       setQuestion("");
       setAnswer("");
       await load();
     } catch (err) {
       pushToast({
-        title: "Could not save FAQ",
-        description: err instanceof ClientApiError ? err.message : "Error",
+        title: dict.admin.productEditor.toastSaveFailed,
+        description:
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -252,16 +268,16 @@ export default function AdminContentPage() {
     await adminFetch(`/api/admin/content?entity=${entity}&id=${id}`, {
       method: "DELETE",
     });
-    pushToast({ title: "Item removed", variant: "info" });
+    pushToast({ title: cms.toastRemoved, variant: "info" });
     await load();
   };
 
   return (
     <div>
       <AdminPageHeader
-        eyebrow="Module 11 · Editorial & Storefront CMS"
-        title="Journal & Site Content"
-        description="Publish DODOX Journal stories, collector testimonials, and showroom FAQs hydrated live on the storefront."
+        eyebrow={cms.eyebrow}
+        title={cms.title}
+        description={cms.desc}
         actions={
           tab === "journal" ? (
             <button
@@ -269,7 +285,7 @@ export default function AdminContentPage() {
               onClick={openNewJournal}
               className={adminDarkBtn}
             >
-              <Plus size={13} /> New Journal Story
+              <Plus size={13} aria-hidden="true" /> {cms.newJournal}
             </button>
           ) : tab === "testimonials" ? (
             <button
@@ -277,7 +293,7 @@ export default function AdminContentPage() {
               onClick={() => setTestModal(true)}
               className={adminDarkBtn}
             >
-              <Plus size={13} /> Add Testimonial
+              <Plus size={13} aria-hidden="true" /> {cms.addTestimonial}
             </button>
           ) : (
             <button
@@ -285,18 +301,25 @@ export default function AdminContentPage() {
               onClick={() => setFaqModal(true)}
               className={adminDarkBtn}
             >
-              <Plus size={13} /> Add FAQ
+              <Plus size={13} aria-hidden="true" /> {cms.addFaq}
             </button>
           )
         }
       />
 
-      <div className="mb-5 flex flex-wrap gap-1.5 border-b border-line pb-3" role="tablist" aria-label="Editorial content sections">
+      <div
+        className="mb-5 flex flex-wrap gap-1.5 border-b border-border-default pb-3"
+        role="tablist"
+        aria-label={cms.title}
+      >
         {(
           [
-            ["journal", `Journal Articles (${journal.length})`],
-            ["testimonials", `Collector Stories (${testimonials.length})`],
-            ["faqs", `FAQs (${faqs.length})`],
+            ["journal", f(cms.tabJournal, { count: journal.length })],
+            [
+              "testimonials",
+              f(cms.tabTestimonials, { count: testimonials.length }),
+            ],
+            ["faqs", f(cms.tabFaqs, { count: faqs.length })],
           ] as const
         ).map(([k, label]) => (
           <button
@@ -313,36 +336,36 @@ export default function AdminContentPage() {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-[13px] text-muted">
-          Loading editorial archive...
+        <div className="py-12 text-center text-[13px] text-fg-muted">
+          {dict.common.loading}
         </div>
       ) : null}
 
       {!loading && tab === "journal" ? (
-        <div className="overflow-x-auto border border-line bg-parchment">
+        <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-line bg-shell/60 text-[9.5px] uppercase tracking-[0.16em] text-muted">
-                <th className="px-4 py-3">Story</th>
-                <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+                <th className="px-4 py-3">{cms.colStory}</th>
+                <th className="px-4 py-3">{cms.colCategory}</th>
+                <th className="px-4 py-3">{cms.colDate}</th>
+                <th className="px-4 py-3">{dict.common.status}</th>
+                <th className="px-4 py-3 text-right">{dict.common.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line/70">
+            <tbody className="divide-y divide-border-subtle">
               {journal.map((post) => (
-                <tr key={post.id} className="hover:bg-shell/35">
+                <tr key={post.id} className="hover:bg-bg-hover/65">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{post.title}</p>
-                    <p className="line-clamp-1 max-w-md text-[11px] text-muted">
+                    <p className="font-medium text-fg-primary">{post.title}</p>
+                    <p className="line-clamp-1 max-w-md text-[11px] text-fg-muted">
                       {post.excerpt}
                     </p>
                   </td>
-                  <td className="px-4 py-3 text-[11.5px] text-bronze">
+                  <td className="px-4 py-3 text-[11.5px] text-accent">
                     {post.category}
                   </td>
-                  <td className="px-4 py-3 text-[11.5px] text-muted">
+                  <td className="px-4 py-3 text-[11.5px] text-fg-muted">
                     {post.publishedDate}
                   </td>
                   <td className="px-4 py-3">
@@ -353,25 +376,26 @@ export default function AdminContentPage() {
                       <Link
                         href={`/journal/${post.slug}`}
                         target="_blank"
-                        aria-label={`Open ${post.title}`}
+                        aria-label={post.title}
                         className={adminIconBtn}
                       >
-                        <ExternalLink size={11} />
+                        <ExternalLink size={11} aria-hidden="true" />
                       </Link>
                       <button
                         type="button"
                         onClick={() => openEditJournal(post)}
                         className={adminCompactBtn}
                       >
-                        <Edit2 size={11} /> Edit
+                        <Edit2 size={11} aria-hidden="true" />{" "}
+                        {dict.common.edit}
                       </button>
                       <button
                         type="button"
-                        aria-label={`Delete ${post.title}`}
+                        aria-label={`${dict.common.delete}: ${post.title}`}
                         onClick={() => void handleDelete("journal", post.id)}
                         className={adminDangerIconBtn}
                       >
-                        <Trash2 size={12} />
+                        <Trash2 size={12} aria-hidden="true" />
                       </button>
                     </div>
                   </td>
@@ -385,22 +409,25 @@ export default function AdminContentPage() {
       {!loading && tab === "testimonials" ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {testimonials.map((t) => (
-            <div key={t.id} className="border border-line bg-parchment p-5">
-              <p className="font-display text-lg leading-snug text-ink">
+            <div
+              key={t.id}
+              className="border border-border-default bg-bg-card p-5"
+            >
+              <p className="font-display text-lg leading-snug text-fg-primary">
                 “{t.quote}”
               </p>
-              <div className="mt-4 flex items-center justify-between border-t border-line/70 pt-3 text-[11px] text-muted">
+              <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3 text-[11px] text-fg-muted">
                 <span>
-                  <strong className="text-ink">{t.author}</strong> ·{" "}
+                  <strong className="text-fg-primary">{t.author}</strong> ·{" "}
                   {t.location} ({t.pieceName})
                 </span>
                 <button
                   type="button"
-                  aria-label={`Remove collector story from ${t.author}`}
+                  aria-label={`${dict.common.remove}: ${t.author}`}
                   onClick={() => void handleDelete("testimonial", t.id)}
                   className={adminDangerIconBtn}
                 >
-                  <Trash2 size={13} />
+                  <Trash2 size={13} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -411,27 +438,24 @@ export default function AdminContentPage() {
       {!loading && tab === "faqs" ? (
         <div className="space-y-3">
           {!faqs.length ? (
-            <AdminEmptyState
-              title="No FAQs published yet"
-              description="Add showroom delivery, timber care, and commission FAQs."
-            />
+            <AdminEmptyState title={dict.common.noResults} description={cms.addFaq} />
           ) : (
-            faqs.map((f) => (
+            faqs.map((faq) => (
               <div
-                key={f.id}
-                className="flex items-start justify-between gap-4 border border-line bg-parchment p-4"
+                key={faq.id}
+                className="flex items-start justify-between gap-4 border border-border-default bg-bg-card p-4"
               >
                 <div>
-                  <p className="font-medium text-ink">{f.question}</p>
-                  <p className="mt-1 text-[12px] text-muted">{f.answer}</p>
+                  <p className="font-medium text-fg-primary">{faq.question}</p>
+                  <p className="mt-1 text-[12px] text-fg-muted">{faq.answer}</p>
                 </div>
                 <button
                   type="button"
-                  aria-label={`Delete FAQ: ${f.question}`}
-                  onClick={() => void handleDelete("faq", f.id)}
+                  aria-label={`${dict.common.delete}: ${faq.question}`}
+                  onClick={() => void handleDelete("faq", faq.id)}
                   className={`${adminDangerIconBtn} shrink-0`}
                 >
-                  <Trash2 size={13} />
+                  <Trash2 size={13} aria-hidden="true" />
                 </button>
               </div>
             ))
@@ -442,15 +466,14 @@ export default function AdminContentPage() {
       {/* Journal Modal */}
       <AdminModal
         open={journalModal}
-        title={editId ? "Edit Journal Entry" : "Publish Journal Entry"}
-        subtitle="Use blank lines between paragraphs, '## ' for headings, and '> ' for pull quotes."
+        title={editId ? cms.editJournalTitle : cms.publishJournalTitle}
         onClose={() => setJournalModal(false)}
         maxWidth="max-w-2xl"
       >
         <form onSubmit={handleSaveJournal} className="space-y-3.5">
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              Headline *
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {cms.headline} *
             </span>
             <input
               type="text"
@@ -462,8 +485,8 @@ export default function AdminContentPage() {
           </label>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Category
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {cms.colCategory}
               </span>
               <input
                 type="text"
@@ -473,8 +496,8 @@ export default function AdminContentPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Read Time
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {cms.readTime}
               </span>
               <input
                 type="text"
@@ -484,8 +507,8 @@ export default function AdminContentPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Status
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.common.status}
               </span>
               <select
                 value={status}
@@ -494,14 +517,16 @@ export default function AdminContentPage() {
                 }
                 className={`mt-1 ${adminSelectClass}`}
               >
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
+                <option value="published">
+                  {translateStatus(dict, "published")}
+                </option>
+                <option value="draft">{translateStatus(dict, "draft")}</option>
               </select>
             </label>
           </div>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              Cover Image URL (R2 Media Library or /images/...)
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {cms.coverUrl}
             </span>
             <input
               type="text"
@@ -512,8 +537,8 @@ export default function AdminContentPage() {
             />
           </label>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              Editorial Excerpt *
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {cms.excerpt} *
             </span>
             <textarea
               rows={2}
@@ -524,8 +549,8 @@ export default function AdminContentPage() {
             />
           </label>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              Article Body
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {cms.articleBody}
             </span>
             <textarea
               rows={7}
@@ -534,29 +559,25 @@ export default function AdminContentPage() {
               className={`mt-1 ${adminTextareaClass}`}
             />
           </label>
-          <label className="flex items-center gap-2 text-[12px] text-ink">
+          <label className="flex items-center gap-2 text-[12px] text-fg-primary">
             <input
               type="checkbox"
               checked={featured}
               onChange={(e) => setFeatured(e.target.checked)}
-              className="accent-bronze"
+              className="accent-accent"
             />
-            Feature at top of /journal
+            {cms.featureJournal}
           </label>
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <div className="flex justify-end gap-2 border-t border-border-default pt-4">
             <button
               type="button"
               onClick={() => setJournalModal(false)}
               className={adminSecondaryBtn}
             >
-              Cancel
+              {dict.common.cancel}
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className={adminDarkBtn}
-            >
-              {saving ? "Saving..." : "Save Entry"}
+            <button type="submit" disabled={saving} className={adminDarkBtn}>
+              {saving ? dict.common.saving : cms.saveEntry}
             </button>
           </div>
         </form>
@@ -565,13 +586,13 @@ export default function AdminContentPage() {
       {/* Testimonial Modal */}
       <AdminModal
         open={testModal}
-        title="Add Collector Story"
+        title={cms.addTestimonial}
         onClose={() => setTestModal(false)}
       >
         <form onSubmit={handleSaveTestimonial} className="space-y-3.5">
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              Quote *
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {cms.quoteLabel} *
             </span>
             <textarea
               rows={3}
@@ -583,8 +604,8 @@ export default function AdminContentPage() {
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Collector Name *
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {cms.collectorName} *
               </span>
               <input
                 type="text"
@@ -595,8 +616,8 @@ export default function AdminContentPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Neighbourhood / City *
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {cms.cityLabel} *
               </span>
               <input
                 type="text"
@@ -608,8 +629,8 @@ export default function AdminContentPage() {
             </label>
           </div>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              Piece Collected *
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {cms.pieceCollected} *
             </span>
             <input
               type="text"
@@ -620,20 +641,16 @@ export default function AdminContentPage() {
               className={`mt-1 ${adminInputClass}`}
             />
           </label>
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <div className="flex justify-end gap-2 border-t border-border-default pt-4">
             <button
               type="button"
               onClick={() => setTestModal(false)}
               className={adminSecondaryBtn}
             >
-              Cancel
+              {dict.common.cancel}
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className={adminDarkBtn}
-            >
-              Publish Story
+            <button type="submit" disabled={saving} className={adminDarkBtn}>
+              {cms.publishStory}
             </button>
           </div>
         </form>
@@ -642,13 +659,13 @@ export default function AdminContentPage() {
       {/* FAQ Modal */}
       <AdminModal
         open={faqModal}
-        title="Add Showroom FAQ"
+        title={cms.addFaq}
         onClose={() => setFaqModal(false)}
       >
         <form onSubmit={handleSaveFaq} className="space-y-3.5">
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              Question *
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {cms.questionLabel} *
             </span>
             <input
               type="text"
@@ -659,8 +676,8 @@ export default function AdminContentPage() {
             />
           </label>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              Answer *
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {cms.answerLabel} *
             </span>
             <textarea
               rows={4}
@@ -670,20 +687,16 @@ export default function AdminContentPage() {
               className={`mt-1 ${adminTextareaClass}`}
             />
           </label>
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <div className="flex justify-end gap-2 border-t border-border-default pt-4">
             <button
               type="button"
               onClick={() => setFaqModal(false)}
               className={adminSecondaryBtn}
             >
-              Cancel
+              {dict.common.cancel}
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className={adminDarkBtn}
-            >
-              Publish FAQ
+            <button type="submit" disabled={saving} className={adminDarkBtn}>
+              {cms.publishFaq}
             </button>
           </div>
         </form>

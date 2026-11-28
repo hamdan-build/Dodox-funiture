@@ -8,6 +8,7 @@ import {
   adminInputClass,
   AdminPageHeader,
 } from "@/components/admin/ui";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { useUiStore } from "@/store/ui";
 
 interface SettingEntry {
@@ -19,7 +20,9 @@ interface SettingEntry {
 }
 
 export default function AdminSettingsPage() {
-  const pushToast = useUiStore((s) => s.pushToast);
+  const { dict } = useI18n();
+  const s = dict.admin.settings;
+  const pushToast = useUiStore((st) => st.pushToast);
   const [items, setItems] = useState<SettingEntry[]>([]);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
@@ -33,22 +36,26 @@ export default function AdminSettingsPage() {
       );
       setItems(res.items);
       const map: Record<string, string> = {};
-      for (const s of res.items) {
-        map[s.key] =
-          typeof s.value === "string" ? s.value : JSON.stringify(s.value);
+      for (const entry of res.items) {
+        map[entry.key] =
+          typeof entry.value === "string"
+            ? entry.value
+            : JSON.stringify(entry.value);
       }
       setDraft(map);
     } catch (err) {
       pushToast({
-        title: "Failed to load settings",
+        title: s.toastLoadError,
         description:
-          err instanceof ClientApiError ? err.message : "Network error",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [pushToast]);
+  }, [pushToast, s.toastLoadError, dict.checkout.toastErrorFallback]);
 
   useEffect(() => {
     void load();
@@ -82,16 +89,18 @@ export default function AdminSettingsPage() {
       });
 
       pushToast({
-        title: "Website settings saved",
-        description: "Server pricing, VAT, and showroom configuration updated.",
+        title: s.toastSaved,
+        description: s.toastSavedDesc,
         variant: "success",
       });
       await load();
     } catch (err) {
       pushToast({
-        title: "Could not save settings",
+        title: dict.admin.productEditor.toastSaveFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Check permissions",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -103,21 +112,17 @@ export default function AdminSettingsPage() {
 
   return (
     <div>
-      <AdminPageHeader
-        eyebrow="Module 14 · Business & Pricing Rules"
-        title="Website Settings"
-        description="Configure Kigali showroom details, VAT basis points (1800 = 18%), Care & Protection fee (RWF), and concierge contact endpoints."
-      />
+      <AdminPageHeader eyebrow={s.eyebrow} title={s.title} description={s.desc} />
 
       {loading ? (
-        <div className="py-12 text-center text-[13px] text-muted">
-          Loading configuration...
+        <div className="py-12 text-center text-[13px] text-fg-muted">
+          {s.loadingConfig}
         </div>
       ) : (
         <form onSubmit={handleSave} className="space-y-6">
           {groups.map((grp) => (
-            <div key={grp} className="border border-line bg-parchment p-5">
-              <h2 className="font-display text-2xl capitalize text-ink">
+            <div key={grp} className="border border-border-default bg-bg-card p-5">
+              <h2 className="font-display text-2xl capitalize text-fg-primary">
                 {grp.replace(/_/g, " ")}
               </h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -125,14 +130,16 @@ export default function AdminSettingsPage() {
                   .filter((i) => i.groupName === grp)
                   .map((setting) => (
                     <label key={setting.key} className="block">
-                      <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
+                      <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
                         {setting.label}{" "}
-                        <span className="font-mono text-[9.5px] text-bronze">
+                        <span className="font-mono text-[9.5px] text-accent">
                           ({setting.key})
                         </span>
                       </span>
                       <input
-                        type={typeof setting.value === "number" ? "number" : "text"}
+                        type={
+                          typeof setting.value === "number" ? "number" : "text"
+                        }
                         value={draft[setting.key] ?? ""}
                         onChange={(e) =>
                           setDraft((prev) => ({
@@ -154,8 +161,8 @@ export default function AdminSettingsPage() {
               disabled={saving}
               className={`${adminDarkBtn} h-10 px-6`}
             >
-              <Save size={14} />
-              {saving ? "Saving Configuration..." : "Save Website Settings"}
+              <Save size={14} aria-hidden="true" />
+              {saving ? s.savingBtn : s.saveBtn}
             </button>
           </div>
         </form>

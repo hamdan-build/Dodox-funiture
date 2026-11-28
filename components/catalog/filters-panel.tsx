@@ -2,12 +2,11 @@
 
 import { useMemo } from "react";
 import { Check, SlidersHorizontal, X } from "lucide-react";
-import {
-  availabilityOptions,
-  type CatalogFilters,
-} from "@/lib/catalog";
-import { cn, formatRwf } from "@/lib/utils";
-import type { Category, Product } from "@/types";
+import { useI18n } from "@/components/providers/i18n-provider";
+import type { CatalogFilters } from "@/lib/catalog";
+import { translateRoomShortName } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+import type { Availability, Category, Product } from "@/types";
 
 interface CollectionFacet {
   slug: string;
@@ -26,7 +25,7 @@ interface FiltersPanelProps {
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mb-3 text-[9px] font-medium uppercase tracking-[0.2em] text-ink/70">
+    <h3 className="mb-3 text-[9px] font-medium uppercase tracking-[0.2em] text-fg-secondary">
       {children}
     </h3>
   );
@@ -44,16 +43,18 @@ function CheckRow({
   onChange: () => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-2 py-1.5 text-[12px] text-ink-soft transition-colors hover:text-ink">
+    <label className="flex cursor-pointer items-center justify-between gap-2 py-1.5 text-[12px] text-fg-secondary transition-colors hover:text-fg-primary">
       <span className="flex items-center gap-2.5">
         <span
           className={cn(
             "flex h-4 w-4 items-center justify-center border transition-colors",
-            checked ? "border-bronze bg-bronze text-ivory" : "border-line bg-parchment",
+            checked
+              ? "border-accent bg-accent text-fg-on-accent"
+              : "border-border-input bg-bg-input",
           )}
           aria-hidden="true"
         >
-          {checked ? <Check size={10} strokeWidth={2.4} /> : null}
+          {checked ? <Check size={10} strokeWidth={2.6} /> : null}
         </span>
         {label}
       </span>
@@ -64,7 +65,7 @@ function CheckRow({
         className="sr-only"
       />
       {typeof count === "number" ? (
-        <span className="text-[10px] tabular-nums text-muted">{count}</span>
+        <span className="text-[10px] tabular-nums text-fg-muted">{count}</span>
       ) : null}
     </label>
   );
@@ -79,6 +80,8 @@ export function FiltersPanel({
   onClear,
   resultCount,
 }: FiltersPanelProps) {
+  const { dict, f, formatRwf } = useI18n();
+
   const toggleList = (
     value: string,
     list: string[],
@@ -119,6 +122,13 @@ export function FiltersPanel({
       .slice(0, 10);
   }, [products]);
 
+  const availabilityFacets: { value: Availability; label: string }[] = [
+    { value: "in-stock", label: dict.catalog.availInStockFacet },
+    { value: "made-to-order", label: dict.catalog.availMadeToOrderFacet },
+    { value: "pre-order", label: dict.catalog.availPreOrderFacet },
+    { value: "out-of-stock", label: dict.catalog.availOutOfStockFacet },
+  ];
+
   const seatingCounts = [2, 3, 6].map((seats) => ({
     seats,
     count: products.filter((product) => product.seating === seats).length,
@@ -126,22 +136,29 @@ export function FiltersPanel({
 
   return (
     <div>
-      <div className="flex items-center justify-between border-b border-line pb-4">
+      <div className="flex items-center justify-between border-b border-border-default pb-4">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal size={14} strokeWidth={1.4} className="text-bronze" />
-          <h2 className="font-display text-xl text-ink">Refine By</h2>
+          <SlidersHorizontal
+            size={14}
+            strokeWidth={1.4}
+            className="text-accent"
+            aria-hidden="true"
+          />
+          <h2 className="font-display text-xl text-fg-primary">
+            {dict.catalog.refineBy}
+          </h2>
         </div>
         <button
           type="button"
           onClick={onClear}
-          className="text-[9px] uppercase tracking-[0.14em] text-muted underline decoration-line underline-offset-4 transition-colors hover:text-bronze"
+          className="text-[9px] uppercase tracking-[0.14em] text-fg-muted underline decoration-border-default underline-offset-4 transition-colors hover:text-accent"
         >
-          Clear all
+          {dict.common.clearAll}
         </button>
       </div>
 
-      <div className="border-b border-line/70 py-4">
-        <SectionTitle>Furniture category</SectionTitle>
+      <div className="border-b border-border-default/80 py-4">
+        <SectionTitle>{dict.catalog.filterCategory}</SectionTitle>
         <div>
           {categories.map((category) => {
             const count = products.filter(
@@ -151,7 +168,11 @@ export function FiltersPanel({
               <CheckRow
                 key={category.slug}
                 checked={filters.category === category.slug}
-                label={category.name}
+                label={translateRoomShortName(
+                  dict,
+                  category.slug,
+                  category.name,
+                )}
                 count={count}
                 onChange={() =>
                   onChange({
@@ -166,12 +187,13 @@ export function FiltersPanel({
       </div>
 
       {collections.length > 0 ? (
-        <div className="border-b border-line/70 py-4">
-          <SectionTitle>Curated collection</SectionTitle>
+        <div className="border-b border-border-default/80 py-4">
+          <SectionTitle>{dict.catalog.filterCollection}</SectionTitle>
           <div>
             {collections.map((col) => {
               const count = products.filter(
-                (p) => p.collectionSlug === col.slug || p.collection === col.name,
+                (p) =>
+                  p.collectionSlug === col.slug || p.collection === col.name,
               ).length;
               if (count === 0) return null;
               return (
@@ -193,9 +215,9 @@ export function FiltersPanel({
         </div>
       ) : null}
 
-      <div className="border-b border-line/70 py-4">
+      <div className="border-b border-border-default/80 py-4">
         <div className="mb-3 flex items-baseline justify-between">
-          <SectionTitle>Price range (RWF)</SectionTitle>
+          <SectionTitle>{dict.catalog.filterPriceRange}</SectionTitle>
         </div>
         <input
           type="range"
@@ -204,12 +226,14 @@ export function FiltersPanel({
           step={50000}
           value={filters.maxPrice || priceBounds.max}
           onChange={(event) => onChange({ maxPrice: Number(event.target.value) })}
-          className="w-full accent-bronze"
-          aria-label="Maximum price"
+          className="w-full accent-[var(--accent-primary)]"
+          aria-label={dict.catalog.filterMaxPriceAria}
         />
         <div className="mt-3 grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="text-[9px] uppercase tracking-[0.1em] text-muted">Min</span>
+            <span className="text-[9px] uppercase tracking-[0.1em] text-fg-muted">
+              {dict.catalog.filterMin}
+            </span>
             <input
               type="number"
               min={0}
@@ -219,11 +243,13 @@ export function FiltersPanel({
               onChange={(event) =>
                 onChange({ minPrice: Number(event.target.value) || 0 })
               }
-              className="mt-1 w-full border border-line bg-parchment px-2.5 py-2 text-[11px] text-ink focus:border-bronze focus:outline-none"
+              className="mt-1 w-full border border-border-input bg-bg-input px-2.5 py-2 text-[11px] text-fg-primary focus:border-border-focus focus:outline-none"
             />
           </label>
           <label className="block">
-            <span className="text-[9px] uppercase tracking-[0.1em] text-muted">Max</span>
+            <span className="text-[9px] uppercase tracking-[0.1em] text-fg-muted">
+              {dict.catalog.filterMax}
+            </span>
             <input
               type="number"
               min={0}
@@ -233,18 +259,18 @@ export function FiltersPanel({
               onChange={(event) =>
                 onChange({ maxPrice: Number(event.target.value) || 0 })
               }
-              className="mt-1 w-full border border-line bg-parchment px-2.5 py-2 text-[11px] text-ink focus:border-bronze focus:outline-none"
+              className="mt-1 w-full border border-border-input bg-bg-input px-2.5 py-2 text-[11px] text-fg-primary focus:border-border-focus focus:outline-none"
             />
           </label>
         </div>
-        <p className="mt-2 text-[10px] tabular-nums text-muted">
+        <p className="mt-2 text-[10px] tabular-nums text-fg-muted">
           {formatRwf(filters.minPrice)} –{" "}
           {formatRwf(filters.maxPrice || priceBounds.max)}
         </p>
       </div>
 
-      <div className="border-b border-line/70 py-4">
-        <SectionTitle>Artisanal materials</SectionTitle>
+      <div className="border-b border-border-default/80 py-4">
+        <SectionTitle>{dict.catalog.filterMaterials}</SectionTitle>
         <div className="flex flex-wrap gap-1.5">
           {materialFacets.map((material) => {
             const active = filters.materials.includes(material);
@@ -258,13 +284,15 @@ export function FiltersPanel({
                 className={cn(
                   "border px-2.5 py-1.5 text-[10px] tracking-[0.02em] transition-colors",
                   active
-                    ? "border-peach-ink/30 bg-peach text-peach-ink"
-                    : "border-line bg-parchment text-ink-soft hover:border-taupe",
+                    ? "border-border-strong bg-peach text-peach-ink"
+                    : "border-border-default bg-bg-input text-fg-secondary hover:border-border-strong hover:bg-bg-hover",
                 )}
                 aria-pressed={active}
               >
                 {material}
-                {active ? <X size={9} className="ml-1.5 inline" /> : null}
+                {active ? (
+                  <X size={9} className="ml-1.5 inline" aria-hidden="true" />
+                ) : null}
               </button>
             );
           })}
@@ -272,8 +300,8 @@ export function FiltersPanel({
       </div>
 
       {colorFacets.length > 0 ? (
-        <div className="border-b border-line/70 py-4">
-          <SectionTitle>Finish & colour</SectionTitle>
+        <div className="border-b border-border-default/80 py-4">
+          <SectionTitle>{dict.catalog.filterColors}</SectionTitle>
           <div className="flex flex-wrap gap-1.5">
             {colorFacets.map((color) => {
               const active = filters.colors.includes(color.name);
@@ -281,20 +309,19 @@ export function FiltersPanel({
                 <button
                   key={color.name}
                   type="button"
-                  onClick={() =>
-                    toggleList(color.name, filters.colors, "colors")
-                  }
+                  onClick={() => toggleList(color.name, filters.colors, "colors")}
                   className={cn(
                     "inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-[10px] transition-colors",
                     active
-                      ? "border-bronze bg-shell text-ink"
-                      : "border-line bg-parchment text-ink-soft hover:border-taupe",
+                      ? "border-accent bg-bg-selected text-fg-primary"
+                      : "border-border-default bg-bg-input text-fg-secondary hover:border-border-strong hover:bg-bg-hover",
                   )}
                   aria-pressed={active}
                 >
                   <span
-                    className="h-2.5 w-2.5 rounded-full border border-ink/15"
+                    className="h-2.5 w-2.5 rounded-full border border-border-strong"
                     style={{ backgroundColor: color.hex }}
+                    aria-hidden="true"
                   />
                   {color.name}
                 </button>
@@ -304,10 +331,10 @@ export function FiltersPanel({
         </div>
       ) : null}
 
-      <div className="border-b border-line/70 py-4">
-        <SectionTitle>Availability</SectionTitle>
+      <div className="border-b border-border-default/80 py-4">
+        <SectionTitle>{dict.catalog.filterAvailability}</SectionTitle>
         <div>
-          {availabilityOptions.map((option) => {
+          {availabilityFacets.map((option) => {
             const count = products.filter(
               (product) => product.availability === option.value,
             ).length;
@@ -332,7 +359,7 @@ export function FiltersPanel({
       </div>
 
       <div className="py-4">
-        <SectionTitle>Seating capacity</SectionTitle>
+        <SectionTitle>{dict.catalog.filterSeating}</SectionTitle>
         <div className="flex flex-wrap gap-1.5">
           {seatingCounts.map(({ seats, count }) => {
             const active = filters.seating.includes(seats);
@@ -350,8 +377,8 @@ export function FiltersPanel({
                 className={cn(
                   "min-w-11 border px-3 py-1.5 text-[11px] transition-colors disabled:opacity-40",
                   active
-                    ? "border-ink bg-ink text-ivory"
-                    : "border-line bg-parchment text-ink-soft hover:border-taupe",
+                    ? "border-accent bg-accent text-fg-on-accent"
+                    : "border-border-default bg-bg-input text-fg-secondary hover:border-border-strong hover:bg-bg-hover",
                 )}
                 aria-pressed={active}
               >
@@ -362,8 +389,13 @@ export function FiltersPanel({
         </div>
       </div>
 
-      <div className="border-t border-line pt-4 text-[10px] uppercase tracking-[0.12em] text-muted">
-        {resultCount} piece{resultCount === 1 ? "" : "s"} match your selection
+      <div className="border-t border-border-default pt-4 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
+        {f(
+          resultCount === 1
+            ? dict.catalog.filterMatchSingular
+            : dict.catalog.filterMatchPlural,
+          { count: resultCount },
+        )}
       </div>
     </div>
   );
