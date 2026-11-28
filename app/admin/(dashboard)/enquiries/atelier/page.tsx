@@ -4,20 +4,21 @@ import { useCallback, useEffect, useState } from "react";
 import { Compass, ExternalLink, Search } from "lucide-react";
 import { adminFetch, ClientApiError } from "@/components/admin/api-client";
 import {
-  AdminEmptyState,
-  AdminModal,
-  AdminPageHeader,
   adminCompactBtn,
   adminDarkBtn,
+  AdminEmptyState,
   adminFilterPillClass,
   adminInputClass,
+  AdminModal,
+  AdminPageHeader,
   adminSearchInputClass,
   adminSecondaryBtn,
   adminSelectClass,
   adminTextareaClass,
   StatusBadge,
 } from "@/components/admin/ui";
-import { formatRwf } from "@/lib/utils";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { translateStatus } from "@/lib/i18n";
 import { useUiStore } from "@/store/ui";
 
 interface AtelierRow {
@@ -51,6 +52,8 @@ const ATELIER_STATUSES = [
 ] as const;
 
 export default function AdminAtelierEnquiriesPage() {
+  const { dict, formatRwf, formatDate } = useI18n();
+  const a = dict.admin.atelier;
   const pushToast = useUiStore((s) => s.pushToast);
   const [items, setItems] = useState<AtelierRow[]>([]);
   const [statusFilter, setStatusFilter] = useState("all");
@@ -75,15 +78,17 @@ export default function AdminAtelierEnquiriesPage() {
       setItems(res.items);
     } catch (err) {
       pushToast({
-        title: "Failed to load Atelier briefs",
+        title: a.toastLoadError,
         description:
-          err instanceof ClientApiError ? err.message : "Network error",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, query, pushToast]);
+  }, [statusFilter, query, pushToast, a.toastLoadError, dict.checkout.toastErrorFallback]);
 
   useEffect(() => {
     void load();
@@ -111,7 +116,7 @@ export default function AdminAtelierEnquiriesPage() {
         }),
       });
       pushToast({
-        title: "Commission brief updated",
+        title: a.toastUpdated,
         description: selected.reference,
         variant: "success",
       });
@@ -119,9 +124,11 @@ export default function AdminAtelierEnquiriesPage() {
       await load();
     } catch (err) {
       pushToast({
-        title: "Could not save update",
+        title: dict.admin.productEditor.toastSaveFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Check inputs",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -131,27 +138,28 @@ export default function AdminAtelierEnquiriesPage() {
 
   return (
     <div>
-      <AdminPageHeader
-        eyebrow="Module 8 · Bespoke Commissions"
-        title="Atelier Enquiries"
-        description="Manage custom furniture briefs, architectural room commissions, client reference images, and RWF design quotations."
-      />
+      <AdminPageHeader eyebrow={a.eyebrow} title={a.title} description={a.desc} />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-sm flex-1">
           <Search
             size={14}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted"
+            aria-hidden="true"
           />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search reference, client, or piece type..."
+            placeholder={a.searchPlaceholder}
             className={adminSearchInputClass}
           />
         </div>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Commission status filters">
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="group"
+          aria-label={a.title}
+        >
           {["all", ...ATELIER_STATUSES].map((st) => (
             <button
               key={st}
@@ -160,66 +168,68 @@ export default function AdminAtelierEnquiriesPage() {
               onClick={() => setStatusFilter(st)}
               className={adminFilterPillClass(statusFilter === st)}
             >
-              {st.replace(/_/g, " ")}
+              {st === "all" ? dict.common.all : translateStatus(dict, st)}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="overflow-x-auto border border-line bg-parchment">
+      <div className="overflow-x-auto border border-border-default bg-bg-card">
         <table className="w-full border-collapse text-left text-[12px]">
           <thead>
-            <tr className="border-b border-line bg-shell/60 text-[9.5px] uppercase tracking-[0.16em] text-muted">
-              <th className="px-4 py-3">Reference</th>
-              <th className="px-4 py-3">Client</th>
-              <th className="px-4 py-3">Commission Brief</th>
-              <th className="px-4 py-3">Budget / Quote</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3 text-right">Review</th>
+            <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+              <th className="px-4 py-3">{dict.admin.dashboard.colReference}</th>
+              <th className="px-4 py-3">{dict.admin.dashboard.colClient}</th>
+              <th className="px-4 py-3">{a.colBrief}</th>
+              <th className="px-4 py-3">{a.colBudgetQuote}</th>
+              <th className="px-4 py-3">{dict.common.status}</th>
+              <th className="px-4 py-3 text-right">{a.colReview}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line/70">
+          <tbody className="divide-y divide-border-subtle">
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-muted">
-                  Loading Atelier commissions...
+                <td
+                  colSpan={6}
+                  className="px-4 py-10 text-center text-fg-muted"
+                >
+                  {dict.common.loading}
                 </td>
               </tr>
             ) : !items.length ? (
               <tr>
                 <td colSpan={6} className="p-4">
-                  <AdminEmptyState
-                    title="No bespoke enquiries match"
-                    description="Submissions from /custom-atelier appear here with full material specs and R2 reference photos."
-                  />
+                  <AdminEmptyState title={a.emptyTitle} description={a.emptyDesc} />
                 </td>
               </tr>
             ) : (
               items.map((row) => (
-                <tr key={row.id} className="hover:bg-shell/35">
-                  <td className="px-4 py-3 font-mono text-[11.5px] text-bronze">
+                <tr key={row.id} className="hover:bg-bg-hover/65">
+                  <td className="px-4 py-3 font-mono text-[11.5px] text-accent">
                     {row.reference}
-                    <span className="block font-sans text-[10.5px] text-muted">
-                      {new Date(row.createdAt).toLocaleDateString()}
+                    <span className="block font-sans text-[10.5px] text-fg-muted">
+                      {formatDate(row.createdAt)}
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{row.name}</p>
-                    <p className="text-[11px] text-muted">
+                    <p className="font-medium text-fg-primary">{row.name}</p>
+                    <p className="text-[11px] text-fg-muted">
                       {row.email} · {row.phone}
                     </p>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{row.furnitureType}</p>
-                    <p className="text-[11px] text-muted">
+                    <p className="font-medium text-fg-primary">
+                      {row.furnitureType}
+                    </p>
+                    <p className="text-[11px] text-fg-muted">
                       {row.materials} · {row.finish} · {row.dimensions}
                     </p>
                   </td>
                   <td className="px-4 py-3 text-[11.5px]">
-                    <p className="text-muted">{row.budget}</p>
+                    <p className="text-fg-muted">{row.budget}</p>
                     {row.quotedAmount ? (
-                      <p className="font-mono font-medium text-ink">
-                        Quote: {formatRwf(row.quotedAmount)}
+                      <p className="font-mono font-medium text-fg-primary">
+                        {formatRwf(row.quotedAmount)}
                       </p>
                     ) : null}
                   </td>
@@ -232,7 +242,8 @@ export default function AdminAtelierEnquiriesPage() {
                       onClick={() => openBrief(row)}
                       className={adminCompactBtn}
                     >
-                      <Compass size={11} /> Manage
+                      <Compass size={11} aria-hidden="true" />{" "}
+                      {dict.admin.orders.manage}
                     </button>
                   </td>
                 </tr>
@@ -244,57 +255,58 @@ export default function AdminAtelierEnquiriesPage() {
 
       <AdminModal
         open={Boolean(selected)}
-        title={selected ? `Commission · ${selected.reference}` : "Commission"}
+        title={selected ? `${a.title} · ${selected.reference}` : a.title}
         subtitle={selected ? `${selected.name} · ${selected.furnitureType}` : ""}
         onClose={() => setSelected(null)}
         maxWidth="max-w-2xl"
       >
         {selected ? (
           <form onSubmit={handleSave} className="space-y-4">
-            <div className="grid gap-3 border border-line bg-shell/40 p-4 text-[12px] sm:grid-cols-2">
+            <div className="grid gap-3 border border-border-default bg-bg-raised/60 p-4 text-[12px] sm:grid-cols-2">
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-muted">
-                  Dimensions
+                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.forms.atelier.summarySize}
                 </p>
-                <p className="mt-0.5 text-ink">{selected.dimensions}</p>
+                <p className="mt-0.5 text-fg-primary">{selected.dimensions}</p>
               </div>
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-muted">
-                  Material & Finish
+                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.forms.atelier.summaryMaterial}
                 </p>
-                <p className="mt-0.5 text-ink">
+                <p className="mt-0.5 text-fg-primary">
                   {selected.materials} · {selected.finish}
                 </p>
               </div>
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-muted">
-                  Indicative Budget
+                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.forms.atelier.summaryBudget}
                 </p>
-                <p className="mt-0.5 text-ink">{selected.budget}</p>
+                <p className="mt-0.5 text-fg-primary">{selected.budget}</p>
               </div>
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-muted">
-                  Contact Preference
+                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.forms.atelier.summaryContact}
                 </p>
-                <p className="mt-0.5 uppercase text-ink">
+                <p className="mt-0.5 uppercase text-fg-primary">
                   {selected.contactPreference} ({selected.phone})
                 </p>
               </div>
             </div>
 
             <div>
-              <p className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Client Brief
+              <p className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {a.clientBrief}
               </p>
-              <p className="mt-1 whitespace-pre-wrap border border-line/70 bg-ivory p-3 text-[12.5px] leading-relaxed text-ink">
+              <p className="mt-1 whitespace-pre-wrap border border-border-default bg-bg-input p-3 text-[12.5px] leading-relaxed text-fg-primary">
                 {selected.description}
               </p>
             </div>
 
             {selected.referenceImages.length > 0 ? (
               <div>
-                <p className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Reference Images ({selected.referenceImages.length})
+                <p className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.forms.atelier.refImages} (
+                  {selected.referenceImages.length})
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {selected.referenceImages.map((url, idx) => (
@@ -305,7 +317,8 @@ export default function AdminAtelierEnquiriesPage() {
                       rel="noreferrer"
                       className={adminCompactBtn}
                     >
-                      Reference {idx + 1} <ExternalLink size={11} />
+                      #{idx + 1}{" "}
+                      <ExternalLink size={11} aria-hidden="true" />
                     </a>
                   ))}
                 </div>
@@ -314,8 +327,8 @@ export default function AdminAtelierEnquiriesPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Workflow Stage
+                <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {a.workflowStage}
                 </span>
                 <select
                   value={nextStatus}
@@ -324,54 +337,49 @@ export default function AdminAtelierEnquiriesPage() {
                 >
                   {ATELIER_STATUSES.map((st) => (
                     <option key={st} value={st}>
-                      {st.replace(/_/g, " ")}
+                      {translateStatus(dict, st)}
                     </option>
                   ))}
                 </select>
               </label>
 
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Atelier Quotation (RWF)
+                <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {a.quotationRwf}
                 </span>
                 <input
                   type="number"
                   min={0}
                   value={quotedAmount}
                   onChange={(e) => setQuotedAmount(e.target.value)}
-                  placeholder="e.g. 2450000"
+                  placeholder="2450000"
                   className={`mt-1 ${adminInputClass}`}
                 />
               </label>
             </div>
 
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Internal Designer & Joinery Notes
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {a.designerNotes}
               </span>
               <textarea
                 rows={3}
                 value={internalNotes}
                 onChange={(e) => setInternalNotes(e.target.value)}
-                placeholder="Timber board-feet estimate, lead time, showroom meeting notes..."
                 className={`mt-1 ${adminTextareaClass}`}
               />
             </label>
 
-            <div className="flex justify-end gap-2 border-t border-line pt-4">
+            <div className="flex justify-end gap-2 border-t border-border-default pt-4">
               <button
                 type="button"
                 onClick={() => setSelected(null)}
                 className={adminSecondaryBtn}
               >
-                Close
+                {dict.common.close}
               </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className={adminDarkBtn}
-              >
-                {saving ? "Saving..." : "Save Commission"}
+              <button type="submit" disabled={saving} className={adminDarkBtn}>
+                {saving ? dict.common.saving : a.saveCommission}
               </button>
             </div>
           </form>

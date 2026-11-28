@@ -2,18 +2,9 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  FolderOpen,
-  Plus,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { ArrowLeft, FolderOpen, Plus, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
-import {
-  adminFetch,
-  adminUploadFile,
-} from "@/components/admin/api-client";
+import { adminFetch, adminUploadFile } from "@/components/admin/api-client";
 import {
   adminCompactBtn,
   adminCompactDarkBtn,
@@ -24,6 +15,8 @@ import {
   adminSelectClass,
   adminTextareaClass,
 } from "@/components/admin/ui";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { translateAvailability, translateStatus } from "@/lib/i18n";
 import { useUiStore } from "@/store/ui";
 import type { Availability, Product } from "@/types";
 
@@ -60,6 +53,7 @@ export function ProductEditor({
   collections,
 }: ProductEditorProps) {
   const router = useRouter();
+  const { dict, f } = useI18n();
   const pushToast = useUiStore((s) => s.pushToast);
   const addToast = useCallback(
     (t: { title: string; description?: string; tone?: "error" | "success" }) =>
@@ -116,7 +110,8 @@ export function ProductEditor({
   );
 
   const [materialsText, setMaterialsText] = useState(
-    initialProduct?.materials.join(", ") ?? "Kiln-dried eucalyptus, Performance bouclé",
+    initialProduct?.materials.join(", ") ??
+      "Kiln-dried eucalyptus, Performance bouclé",
   );
   const [colors, setColors] = useState<Array<{ name: string; hex: string }>>(
     initialProduct?.colors ?? [{ name: "Warm Ivory", hex: "#EAE3D5" }],
@@ -191,10 +186,10 @@ export function ProductEditor({
         });
       }
       setImages(next);
-      addToast({ title: "Photo uploaded to R2 & added to gallery" });
+      addToast({ title: dict.admin.productEditor.toastPhotoUploaded });
     } catch (err) {
       addToast({
-        title: "Upload failed",
+        title: dict.admin.productEditor.toastUploadFailed,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
@@ -277,19 +272,19 @@ export function ProductEditor({
           method: "POST",
           body: JSON.stringify(payload),
         });
-        addToast({ title: "Product created & published to D1" });
+        addToast({ title: dict.admin.productEditor.toastCreated });
       } else if (initialProduct) {
         await adminFetch(`/api/admin/products/${initialProduct.id}`, {
           method: "PUT",
           body: JSON.stringify(payload),
         });
-        addToast({ title: "Product changes saved" });
+        addToast({ title: dict.admin.productEditor.toastUpdated });
       }
       router.push("/admin/products");
       router.refresh();
     } catch (err) {
       addToast({
-        title: "Could not save product",
+        title: dict.admin.productEditor.toastSaveFailed,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
@@ -300,17 +295,21 @@ export function ProductEditor({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-5">
         <div>
           <Link
             href="/admin/products"
-            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-muted transition-colors hover:text-ink"
+            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-fg-muted transition-colors hover:text-fg-primary"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Products
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            {dict.admin.productEditor.backToProducts}
           </Link>
-          <h1 className="mt-2 font-display text-2xl text-ink sm:text-3xl">
-            {mode === "create" ? "Add New Piece" : `Edit ${initialProduct?.name}`}
+          <h1 className="mt-2 font-display text-2xl text-fg-primary sm:text-3xl">
+            {mode === "create"
+              ? dict.admin.productEditor.addTitle
+              : f(dict.admin.productEditor.editTitle, {
+                  name: initialProduct?.name ?? "",
+                })}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -319,11 +318,17 @@ export function ProductEditor({
             onChange={(e) =>
               setStatus(e.target.value as "draft" | "published" | "archived")
             }
-            className="h-9 border border-line bg-parchment px-3 text-xs uppercase tracking-[0.14em] text-ink transition-colors hover:border-taupe focus:border-bronze focus:outline-none"
+            className="h-9 border border-border-input bg-bg-card px-3 text-xs uppercase tracking-[0.14em] text-fg-primary transition-colors hover:border-border-strong focus:border-border-focus focus:outline-none"
           >
-            <option value="published">Status: Published</option>
-            <option value="draft">Status: Draft</option>
-            <option value="archived">Status: Archived</option>
+            <option value="published">
+              {dict.common.status}: {translateStatus(dict, "published")}
+            </option>
+            <option value="draft">
+              {dict.common.status}: {translateStatus(dict, "draft")}
+            </option>
+            <option value="archived">
+              {dict.common.status}: {translateStatus(dict, "archived")}
+            </option>
           </select>
           <button
             type="submit"
@@ -331,10 +336,10 @@ export function ProductEditor({
             className={`${adminDarkBtn} px-6`}
           >
             {saving
-              ? "Saving…"
+              ? dict.common.saving
               : mode === "create"
-                ? "Create Piece"
-                : "Save Changes"}
+                ? dict.admin.productEditor.createPiece
+                : dict.admin.productEditor.saveChanges}
           </button>
         </div>
       </div>
@@ -343,27 +348,27 @@ export function ProductEditor({
         {/* Left 2 Columns */}
         <div className="space-y-6 lg:col-span-2">
           {/* Core Details */}
-          <section className="space-y-4 border border-line bg-parchment p-5">
-            <h2 className="font-display text-xl text-ink">
-              Identity & Narrative
+          <section className="space-y-4 border border-border-default bg-bg-card p-5">
+            <h2 className="font-display text-xl text-fg-primary">
+              {dict.admin.productEditor.identityHeading}
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Product Name *
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.admin.productEditor.productName} *
                 </label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Imanzi Low-Profile Sofa"
+                  placeholder="Imanzi Low-Profile Sofa"
                   className={adminInputClass}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  URL Slug (auto-generated if blank)
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.admin.productEditor.urlSlug}
                 </label>
                 <input
                   type="text"
@@ -376,21 +381,20 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Subtitle
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.subtitleLabel}
               </label>
               <input
                 type="text"
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
-                placeholder="Three-seater architectural sofa in kiln-dried eucalyptus and bouclé"
                 className={adminInputClass}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Editorial Description *
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.editorialDesc} *
               </label>
               <textarea
                 rows={3}
@@ -402,8 +406,8 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Atelier Craft Story
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.craftStory}
               </label>
               <textarea
                 rows={3}
@@ -415,14 +419,14 @@ export function ProductEditor({
           </section>
 
           {/* Gallery */}
-          <section className="space-y-4 border border-line bg-parchment p-5">
+          <section className="space-y-4 border border-border-default bg-bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-xl text-ink">
-                  Product Gallery *
+                <h2 className="font-display text-xl text-fg-primary">
+                  {dict.admin.productEditor.galleryHeading} *
                 </h2>
-                <p className="text-xs text-muted">
-                  First photo is used as the primary catalogue image.
+                <p className="text-xs text-fg-muted">
+                  {dict.admin.productEditor.galleryHint}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -431,14 +435,16 @@ export function ProductEditor({
                   onClick={openMediaPicker}
                   className={adminCompactBtn}
                 >
-                  <FolderOpen className="h-3.5 w-3.5" />
-                  Media Library
+                  <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  {dict.admin.productEditor.mediaLibrary}
                 </button>
                 <label
-                  className={`cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bronze ${adminCompactDarkBtn}`}
+                  className={`cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring ${adminCompactDarkBtn}`}
                 >
-                  <Upload className="h-3.5 w-3.5" />
-                  {uploadingImg ? "Uploading…" : "Upload Photo"}
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  {uploadingImg
+                    ? dict.admin.media.uploading
+                    : dict.admin.productEditor.uploadPhoto}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/avif"
@@ -452,21 +458,21 @@ export function ProductEditor({
             </div>
 
             {images.length === 0 ? (
-              <div className="border border-dashed border-line bg-ivory p-6 text-center text-xs text-muted">
-                Upload at least one photograph or select from the R2 Media Library.
+              <div className="border border-dashed border-border-default bg-bg-input p-6 text-center text-xs text-fg-muted">
+                {dict.admin.productEditor.emptyGallery}
               </div>
             ) : (
               <div className="space-y-2.5">
                 {images.map((img, idx) => (
                   <div
                     key={`${img.url}-${idx}`}
-                    className="flex items-center gap-3 border border-line bg-ivory p-2.5"
+                    className="flex items-center gap-3 border border-border-default bg-bg-input p-2.5"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={img.url}
                       alt={img.altText}
-                      className="h-14 w-16 shrink-0 border border-line object-cover"
+                      className="h-14 w-16 shrink-0 border border-border-default object-cover"
                     />
                     <div className="grid flex-1 gap-2 sm:grid-cols-2">
                       <input
@@ -478,7 +484,7 @@ export function ProductEditor({
                           setImages(next);
                         }}
                         placeholder="Image URL"
-                        className="border border-line bg-parchment px-2.5 py-1.5 font-mono text-xs text-ink focus:border-bronze focus:outline-none"
+                        className="border border-border-input bg-bg-card px-2.5 py-1.5 font-mono text-xs text-fg-primary focus:border-border-focus focus:outline-none"
                       />
                       <input
                         type="text"
@@ -488,8 +494,8 @@ export function ProductEditor({
                           next[idx] = { ...next[idx], altText: e.target.value };
                           setImages(next);
                         }}
-                        placeholder="Alt text description"
-                        className="border border-line bg-parchment px-2.5 py-1.5 text-xs text-ink focus:border-bronze focus:outline-none"
+                        placeholder={dict.admin.media.altText}
+                        className="border border-border-input bg-bg-card px-2.5 py-1.5 text-xs text-fg-primary focus:border-border-focus focus:outline-none"
                       />
                     </div>
                     <button
@@ -498,9 +504,9 @@ export function ProductEditor({
                         setImages(images.filter((_, i) => i !== idx))
                       }
                       className={adminDangerIconBtn}
-                      aria-label="Remove image"
+                      aria-label={dict.common.remove}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -509,14 +515,14 @@ export function ProductEditor({
           </section>
 
           {/* Variants & Configurable Options */}
-          <section className="space-y-4 border border-line bg-parchment p-5">
+          <section className="space-y-4 border border-border-default bg-bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-xl text-ink">
-                  Configuration Options & Variant Pricing
+                <h2 className="font-display text-xl text-fg-primary">
+                  {dict.admin.productEditor.optionsHeading}
                 </h2>
-                <p className="text-xs text-muted">
-                  Define upholstery, timber finish, or size options with integer RWF price adjustments.
+                <p className="text-xs text-fg-muted">
+                  {dict.admin.productEditor.optionsHint}
                 </p>
               </div>
               <button
@@ -543,15 +549,15 @@ export function ProductEditor({
                 }
                 className={adminCompactBtn}
               >
-                <Plus className="h-3.5 w-3.5" />
-                Add Option Group
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                {dict.admin.productEditor.addOptionGroup}
               </button>
             </div>
 
             {variants.map((group, gIdx) => (
               <div
                 key={gIdx}
-                className="space-y-3 border border-line bg-ivory p-4"
+                className="space-y-3 border border-border-default bg-bg-input p-4"
               >
                 <div className="flex items-center justify-between gap-3">
                   <input
@@ -566,8 +572,8 @@ export function ProductEditor({
                       };
                       setVariants(next);
                     }}
-                    placeholder="Group Label (e.g. Upholstery, Timber Finish)"
-                    className="flex-1 border border-line bg-parchment px-3 py-1.5 text-sm font-medium text-ink focus:border-bronze focus:outline-none"
+                    placeholder="Upholstery, Timber Finish"
+                    className="flex-1 border border-border-input bg-bg-card px-3 py-1.5 text-sm font-medium text-fg-primary focus:border-border-focus focus:outline-none"
                   />
                   {variants.length > 1 && (
                     <button
@@ -575,9 +581,9 @@ export function ProductEditor({
                       onClick={() =>
                         setVariants(variants.filter((_, i) => i !== gIdx))
                       }
-                      className="text-xs text-[#8b3528] hover:underline"
+                      className="text-xs font-medium text-status-error-fg hover:underline"
                     >
-                      Remove Group
+                      {dict.admin.productEditor.removeGroup}
                     </button>
                   )}
                 </div>
@@ -597,13 +603,15 @@ export function ProductEditor({
                           nextOpts[oIdx] = {
                             ...nextOpts[oIdx],
                             label: e.target.value,
-                            id: e.target.value.toLowerCase().replace(/\s+/g, "-"),
+                            id: e.target.value
+                              .toLowerCase()
+                              .replace(/\s+/g, "-"),
                           };
                           next[gIdx] = { ...next[gIdx], options: nextOpts };
                           setVariants(next);
                         }}
                         placeholder="Option label"
-                        className="border border-line bg-parchment px-2.5 py-1.5 text-xs text-ink focus:border-bronze focus:outline-none sm:col-span-5"
+                        className="border border-border-input bg-bg-card px-2.5 py-1.5 text-xs text-fg-primary focus:border-border-focus focus:outline-none sm:col-span-5"
                       />
                       <input
                         type="number"
@@ -619,8 +627,8 @@ export function ProductEditor({
                           next[gIdx] = { ...next[gIdx], options: nextOpts };
                           setVariants(next);
                         }}
-                        placeholder="+/- RWF delta"
-                        className="border border-line bg-parchment px-2.5 py-1.5 text-xs text-ink focus:border-bronze focus:outline-none sm:col-span-3"
+                        placeholder="+/- RWF"
+                        className="border border-border-input bg-bg-card px-2.5 py-1.5 text-xs text-fg-primary focus:border-border-focus focus:outline-none sm:col-span-3"
                       />
                       <input
                         type="text"
@@ -635,13 +643,13 @@ export function ProductEditor({
                           next[gIdx] = { ...next[gIdx], options: nextOpts };
                           setVariants(next);
                         }}
-                        placeholder="#HEX (optional)"
-                        className="border border-line bg-parchment px-2.5 py-1.5 font-mono text-xs text-ink focus:border-bronze focus:outline-none sm:col-span-3"
+                        placeholder="#HEX"
+                        className="border border-border-input bg-bg-card px-2.5 py-1.5 font-mono text-xs text-fg-primary focus:border-border-focus focus:outline-none sm:col-span-3"
                       />
                       <button
                         type="button"
                         disabled={group.options.length <= 1}
-                        aria-label="Remove option value"
+                        aria-label={dict.common.remove}
                         onClick={() => {
                           const next = [...variants];
                           next[gIdx] = {
@@ -654,7 +662,7 @@ export function ProductEditor({
                         }}
                         className={`justify-self-end sm:col-span-1 ${adminDangerIconBtn}`}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   ))}
@@ -680,24 +688,24 @@ export function ProductEditor({
                     };
                     setVariants(next);
                   }}
-                  className="text-xs font-medium text-bronze underline underline-offset-4 transition-colors hover:text-bronze-dark"
+                  className="text-xs font-medium text-accent underline underline-offset-4 transition-colors hover:text-accent-hover"
                 >
-                  + Add option value
+                  {dict.admin.productEditor.addOptionValue}
                 </button>
               </div>
             ))}
           </section>
 
           {/* Dimensions, Craft Specs & Care */}
-          <section className="space-y-5 border border-line bg-parchment p-5">
-            <h2 className="font-display text-xl text-ink">
-              Dimensions, Materials & Care
+          <section className="space-y-5 border border-border-default bg-bg-card p-5">
+            <h2 className="font-display text-xl text-fg-primary">
+              {dict.admin.productEditor.dimsCareHeading}
             </h2>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Materials (comma-separated)
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.admin.productEditor.materialsCsv}
                 </label>
                 <input
                   type="text"
@@ -707,8 +715,8 @@ export function ProductEditor({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Tags (comma-separated)
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.admin.productEditor.tagsCsv}
                 </label>
                 <input
                   type="text"
@@ -723,17 +731,17 @@ export function ProductEditor({
             {/* Colors */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Colour Swatches
+                <label className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.admin.productEditor.swatchesLabel}
                 </label>
                 <button
                   type="button"
                   onClick={() =>
                     setColors([...colors, { name: "Warm Sand", hex: "#D7C9B4" }])
                   }
-                  className="text-xs font-medium text-bronze underline transition-colors hover:text-bronze-dark"
+                  className="text-xs font-medium text-accent underline transition-colors hover:text-accent-hover"
                 >
-                  + Add Colour
+                  {dict.admin.productEditor.addColour}
                 </button>
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -741,13 +749,17 @@ export function ProductEditor({
                   <div key={idx} className="flex items-center gap-2">
                     <input
                       type="color"
-                      value={c.hex.startsWith("#") && c.hex.length === 7 ? c.hex : "#C8B89E"}
+                      value={
+                        c.hex.startsWith("#") && c.hex.length === 7
+                          ? c.hex
+                          : "#C8B89E"
+                      }
                       onChange={(e) => {
                         const next = [...colors];
                         next[idx] = { ...next[idx], hex: e.target.value };
                         setColors(next);
                       }}
-                      className="h-8 w-8 cursor-pointer border border-line bg-ivory p-0.5"
+                      className="h-8 w-8 cursor-pointer border border-border-default bg-bg-input p-0.5"
                     />
                     <input
                       type="text"
@@ -758,17 +770,17 @@ export function ProductEditor({
                         setColors(next);
                       }}
                       placeholder="Swatch Name"
-                      className="flex-1 border border-line bg-ivory px-2.5 py-1.5 text-xs text-ink focus:border-bronze focus:outline-none"
+                      className="flex-1 border border-border-input bg-bg-input px-2.5 py-1.5 text-xs text-fg-primary focus:border-border-focus focus:outline-none"
                     />
                     <button
                       type="button"
-                      aria-label={`Remove swatch ${c.name}`}
+                      aria-label={dict.common.remove}
                       onClick={() =>
                         setColors(colors.filter((_, i) => i !== idx))
                       }
                       className={adminDangerIconBtn}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -778,17 +790,17 @@ export function ProductEditor({
             {/* Dimensions */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Architectural Dimensions
+                <label className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.admin.productEditor.archDimsLabel}
                 </label>
                 <button
                   type="button"
                   onClick={() =>
                     setDimensions([...dimensions, { label: "", value: "" }])
                   }
-                  className="text-xs font-medium text-bronze underline transition-colors hover:text-bronze-dark"
+                  className="text-xs font-medium text-accent underline transition-colors hover:text-accent-hover"
                 >
-                  + Add Dimension
+                  {dict.admin.productEditor.addDim}
                 </button>
               </div>
               <div className="space-y-2">
@@ -802,8 +814,8 @@ export function ProductEditor({
                         next[idx] = { ...next[idx], label: e.target.value };
                         setDimensions(next);
                       }}
-                      placeholder="Label (e.g. Seat Height)"
-                      className="w-1/3 border border-line bg-ivory px-2.5 py-1.5 text-xs text-ink focus:border-bronze focus:outline-none"
+                      placeholder="Seat Height"
+                      className="w-1/3 border border-border-input bg-bg-input px-2.5 py-1.5 text-xs text-fg-primary focus:border-border-focus focus:outline-none"
                     />
                     <input
                       type="text"
@@ -813,18 +825,18 @@ export function ProductEditor({
                         next[idx] = { ...next[idx], value: e.target.value };
                         setDimensions(next);
                       }}
-                      placeholder="Value (e.g. 42 cm)"
-                      className="flex-1 border border-line bg-ivory px-2.5 py-1.5 text-xs text-ink focus:border-bronze focus:outline-none"
+                      placeholder="42 cm"
+                      className="flex-1 border border-border-input bg-bg-input px-2.5 py-1.5 text-xs text-fg-primary focus:border-border-focus focus:outline-none"
                     />
                     <button
                       type="button"
-                      aria-label="Remove dimension"
+                      aria-label={dict.common.remove}
                       onClick={() =>
                         setDimensions(dimensions.filter((_, i) => i !== idx))
                       }
                       className={adminDangerIconBtn}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -834,15 +846,15 @@ export function ProductEditor({
             {/* Craft Specs */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Craft Specifications
+                <label className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.admin.productEditor.craftSpecsLabel}
                 </label>
                 <button
                   type="button"
                   onClick={() => setSpecs([...specs, { label: "", value: "" }])}
-                  className="text-xs font-medium text-bronze underline transition-colors hover:text-bronze-dark"
+                  className="text-xs font-medium text-accent underline transition-colors hover:text-accent-hover"
                 >
-                  + Add Spec
+                  {dict.admin.productEditor.addSpec}
                 </button>
               </div>
               <div className="space-y-2">
@@ -856,8 +868,8 @@ export function ProductEditor({
                         next[idx] = { ...next[idx], label: e.target.value };
                         setSpecs(next);
                       }}
-                      placeholder="Spec Label"
-                      className="w-1/3 border border-line bg-ivory px-2.5 py-1.5 text-xs text-ink focus:border-bronze focus:outline-none"
+                      placeholder="Frame"
+                      className="w-1/3 border border-border-input bg-bg-input px-2.5 py-1.5 text-xs text-fg-primary focus:border-border-focus focus:outline-none"
                     />
                     <input
                       type="text"
@@ -868,17 +880,17 @@ export function ProductEditor({
                         setSpecs(next);
                       }}
                       placeholder="Specification detail"
-                      className="flex-1 border border-line bg-ivory px-2.5 py-1.5 text-xs text-ink focus:border-bronze focus:outline-none"
+                      className="flex-1 border border-border-input bg-bg-input px-2.5 py-1.5 text-xs text-fg-primary focus:border-border-focus focus:outline-none"
                     />
                     <button
                       type="button"
-                      aria-label="Remove specification"
+                      aria-label={dict.common.remove}
                       onClick={() =>
                         setSpecs(specs.filter((_, i) => i !== idx))
                       }
                       className={adminDangerIconBtn}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -886,8 +898,8 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Care Instructions (one step per line)
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.careInstructions}
               </label>
               <textarea
                 rows={3}
@@ -902,14 +914,14 @@ export function ProductEditor({
         {/* Right Column */}
         <div className="space-y-6">
           {/* Pricing & Availability */}
-          <section className="space-y-4 border border-line bg-parchment p-5">
-            <h2 className="font-display text-xl text-ink">
-              Pricing & Availability
+          <section className="space-y-4 border border-border-default bg-bg-card p-5">
+            <h2 className="font-display text-xl text-fg-primary">
+              {dict.admin.productEditor.pricingHeading}
             </h2>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Base Price (Integer RWF) *
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.basePriceLabel} *
               </label>
               <input
                 type="number"
@@ -923,8 +935,8 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Compare-at Price (Optional RWF)
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.comparePriceLabel}
               </label>
               <input
                 type="number"
@@ -932,43 +944,50 @@ export function ProductEditor({
                 step={1}
                 value={compareAtPrice}
                 onChange={(e) => setCompareAtPrice(e.target.value)}
-                placeholder="Leave blank if no markdown"
                 className={adminInputClass}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                SKU
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.products.colSku}
               </label>
               <input
                 type="text"
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
-                placeholder="Auto-generated if blank (e.g. DDX-0121)"
+                placeholder="DDX-0121"
                 className={`font-mono ${adminInputClass}`}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Availability State *
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.availabilityLabel} *
               </label>
               <select
                 value={availability}
                 onChange={(e) => setAvailability(e.target.value as Availability)}
                 className={adminSelectClass}
               >
-                <option value="in-stock">In Showroom Stock</option>
-                <option value="made-to-order">Made to Order</option>
-                <option value="pre-order">Pre-Order</option>
-                <option value="out-of-stock">Out of Stock</option>
+                <option value="in-stock">
+                  {translateAvailability(dict, "in-stock")}
+                </option>
+                <option value="made-to-order">
+                  {translateAvailability(dict, "made-to-order")}
+                </option>
+                <option value="pre-order">
+                  {translateAvailability(dict, "pre-order")}
+                </option>
+                <option value="out-of-stock">
+                  {translateAvailability(dict, "out-of-stock")}
+                </option>
               </select>
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Lead Time Label *
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.leadTimeLabel} *
               </label>
               <input
                 type="text"
@@ -981,8 +1000,8 @@ export function ProductEditor({
 
             {mode === "create" && (
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Initial Stock On Hand
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.admin.productEditor.initialStockLabel}
                 </label>
                 <input
                   type="number"
@@ -997,14 +1016,14 @@ export function ProductEditor({
           </section>
 
           {/* Taxonomy */}
-          <section className="space-y-4 border border-line bg-parchment p-5">
-            <h2 className="font-display text-xl text-ink">
-              Category & Collection
+          <section className="space-y-4 border border-border-default bg-bg-card p-5">
+            <h2 className="font-display text-xl text-fg-primary">
+              {dict.admin.productEditor.taxonomyHeading}
             </h2>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Primary Category *
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.primaryCategory} *
               </label>
               <select
                 required
@@ -1021,15 +1040,15 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Curated Collection
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.curatedCollection}
               </label>
               <select
                 value={collectionId}
                 onChange={(e) => setCollectionId(e.target.value)}
                 className={adminSelectClass}
               >
-                <option value="">None</option>
+                <option value="">{dict.common.none}</option>
                 {collections.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -1040,8 +1059,8 @@ export function ProductEditor({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Editorial Badge
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.admin.productEditor.editorialBadge}
                 </label>
                 <input
                   type="text"
@@ -1052,8 +1071,8 @@ export function ProductEditor({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Seating Capacity
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.admin.productEditor.seatingCapacity}
                 </label>
                 <input
                   type="number"
@@ -1061,49 +1080,47 @@ export function ProductEditor({
                   max={24}
                   value={seating}
                   onChange={(e) => setSeating(e.target.value)}
-                  placeholder="Optional"
                   className={adminInputClass}
                 />
               </div>
             </div>
 
-            <label className="flex items-center gap-2.5 pt-1 text-xs text-ink">
+            <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-xs text-fg-primary">
               <input
                 type="checkbox"
                 checked={featured}
                 onChange={(e) => setFeatured(e.target.checked)}
-                className="h-4 w-4 accent-bronze"
+                className="h-4 w-4 accent-accent"
               />
-              Feature on Homepage Signature Pieces
+              {dict.admin.productEditor.featureOnHome}
             </label>
           </section>
 
           {/* SEO */}
-          <section className="space-y-3 border border-line bg-parchment p-5">
-            <h2 className="font-display text-xl text-ink">
-              Search Engine Metadata
+          <section className="space-y-3 border border-border-default bg-bg-card p-5">
+            <h2 className="font-display text-xl text-fg-primary">
+              {dict.admin.productEditor.seoHeading}
             </h2>
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                SEO Title
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.seoTitle}
               </label>
               <input
                 type="text"
                 value={seoTitle}
                 onChange={(e) => setSeoTitle(e.target.value)}
-                placeholder={name || "Defaults to product name"}
+                placeholder={name}
                 className={adminInputClass}
               />
             </div>
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                SEO Meta Description
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.admin.productEditor.seoDesc}
               </label>
               <textarea
                 rows={3}
                 value={seoDescription}
                 onChange={(e) => setSeoDescription(e.target.value)}
-                placeholder="Defaults to product description"
                 className={adminTextareaClass}
               />
             </div>
@@ -1114,7 +1131,7 @@ export function ProductEditor({
       {/* Media Picker Modal */}
       <AdminModal
         open={pickerOpen}
-        title="Select from Cloudflare R2 Media Library"
+        title={dict.admin.productEditor.pickerModalTitle}
         maxWidth="max-w-3xl"
         onClose={() => setPickerOpen(false)}
       >
@@ -1134,9 +1151,9 @@ export function ProductEditor({
                 ]);
                 setPickerOpen(false);
               }}
-              className="group overflow-hidden border border-line bg-ivory text-left text-ink transition-colors hover:border-bronze hover:bg-shell hover:text-ink"
+              className="group overflow-hidden border border-border-default bg-bg-input text-left text-fg-primary transition-colors hover:border-border-strong hover:bg-bg-hover"
             >
-              <div className="aspect-4/3 bg-sand/60">
+              <div className="aspect-4/3 bg-bg-raised">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={asset.publicUrl}
@@ -1144,7 +1161,7 @@ export function ProductEditor({
                   className="h-full w-full object-cover"
                 />
               </div>
-              <p className="truncate p-2 text-[11px] text-ink">
+              <p className="truncate p-2 text-[11px] text-fg-primary">
                 {asset.filename}
               </p>
             </button>

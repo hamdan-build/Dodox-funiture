@@ -1,112 +1,119 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect } from "react";
-import { ArrowRight, Heart, MapPin, Phone, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, MapPin, Phone } from "lucide-react";
 import { Drawer } from "@/components/ui/drawer";
-import { Logo } from "@/components/ui/logo";
-import { categories } from "@/data/categories";
-import { siteConfig, whatsappLink } from "@/data/site";
-import { cn } from "@/lib/utils";
+import { ThemeSwitcher } from "@/components/ui/theme-switcher";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { siteConfig } from "@/data/site";
 import { useUiStore } from "@/store/ui";
 
 export function MobileNav() {
+  const { dict } = useI18n();
   const open = useUiStore((state) => state.mobileNavOpen);
   const setOpen = useUiStore((state) => state.setMobileNavOpen);
-  const pathname = usePathname();
 
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname, setOpen]);
+  const primaryLinks = [
+    { label: dict.nav.allFurniture, href: "/shop" },
+    { label: dict.nav.living, href: "/shop?category=living-room" },
+    { label: dict.nav.bedroom, href: "/shop?category=bedroom" },
+    { label: dict.nav.dining, href: "/shop?category=dining" },
+    { label: dict.nav.office, href: "/shop?category=office" },
+    { label: dict.nav.outdoor, href: "/shop?category=outdoor" },
+    { label: dict.nav.atelier, href: "/custom-atelier" },
+    { label: dict.nav.journal, href: "/journal" },
+    { label: dict.nav.about, href: "/about" },
+    { label: dict.nav.contact, href: "/contact" },
+  ];
 
-  const close = () => setOpen(false);
+  const secondaryLinks = [
+    { label: dict.nav.trackOrder, href: "/track-order" },
+    { label: dict.nav.wishlist, href: "/wishlist" },
+    { label: dict.nav.shoppingBag, href: "/cart" },
+  ];
 
   return (
     <Drawer
       open={open}
-      onClose={close}
-      title="Menu"
+      onClose={() => setOpen(false)}
+      title={dict.nav.atelierNavigationTitle}
       side="left"
       widthClass="max-w-sm"
     >
-      <div className="px-5 py-6">
-        <div className="mb-8 border-b border-line pb-6">
-          <Logo onClick={close} />
-        </div>
-
-        <nav aria-label="Mobile primary" className="space-y-1">
-          {[
-            { label: "Home", href: "/" },
-            { label: "All Furniture", href: "/shop" },
-            { label: "Custom Atelier", href: "/custom-atelier" },
-            { label: "The Journal", href: "/journal" },
-            { label: "About DODOX", href: "/about" },
-            { label: "Contact & Showroom", href: "/contact" },
-          ].map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={close}
-              className="flex items-center justify-between border-b border-line/60 py-3.5 font-display text-[21px] text-ink transition-colors hover:text-bronze"
-            >
-              {item.label}
-              <ArrowRight size={14} strokeWidth={1.2} className="text-muted" />
-            </Link>
-          ))}
-        </nav>
-
-        <div className="mt-8">
-          <p className="eyebrow mb-3">Shop by room</p>
-          <div className="grid grid-cols-2 gap-2">
-            {categories.map((category) => (
-              <Link
-                key={category.slug}
-                href={`/shop?category=${category.slug}`}
-                onClick={close}
-                className="border border-line bg-parchment px-3 py-3 text-[11px] uppercase tracking-[0.12em] text-ink-soft transition-colors hover:border-taupe hover:text-bronze"
-              >
-                {category.shortName}
-              </Link>
-            ))}
+      <div className="flex flex-col justify-between px-6 py-6">
+        <div className="space-y-4 border-b border-border-default pb-5">
+          <div>
+            <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-fg-muted">
+              {dict.common.languageLabel}
+            </p>
+            <LanguageSwitcher variant="segmented" />
+          </div>
+          <div>
+            <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-fg-muted">
+              {dict.common.themeLabel}
+            </p>
+            <ThemeSwitcher variant="segmented" />
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-3 gap-2">
-          {[
-            { href: "/wishlist", label: "Wishlist", icon: Heart },
-            { href: "/cart", label: "Bag", icon: ShoppingBag },
-            { href: "/track-order", label: "Track", icon: MapPin },
-          ].map((item) => (
+        <ul className="mt-2 divide-y divide-border-default/70">
+          {primaryLinks.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-between py-3.5 font-display text-[22px] text-fg-primary transition-colors hover:text-accent"
+              >
+                {item.label}
+                <ArrowUpRight
+                  size={15}
+                  strokeWidth={1.3}
+                  className="text-fg-muted"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-6 space-y-2 border-t border-border-default pt-5">
+          {secondaryLinks.map((link) => (
             <Link
-              key={item.href}
-              href={item.href}
-              onClick={close}
-              className={cn(
-                "flex flex-col items-center gap-2 border border-line bg-parchment px-2 py-3 text-[9px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:text-bronze",
-              )}
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpen(false)}
+              className="block py-1.5 text-[11px] uppercase tracking-[0.16em] text-fg-secondary transition-colors hover:text-accent"
             >
-              <item.icon size={16} strokeWidth={1.3} />
-              {item.label}
+              {link.label}
             </Link>
           ))}
         </div>
 
-        <div className="mt-8 space-y-3 border-t border-line pt-6 text-[12px] text-muted">
-          <a
-            href={whatsappLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 transition-colors hover:text-bronze"
-          >
-            <Phone size={13} strokeWidth={1.4} />
-            {siteConfig.contact.phone}
-          </a>
-          <p className="flex items-start gap-2">
-            <MapPin size={13} strokeWidth={1.4} className="mt-0.5 shrink-0" />
+        <div className="mt-8 border border-border-default bg-bg-card p-4">
+          <p className="eyebrow mb-2">{dict.nav.atelierConciergeLabel}</p>
+          <p className="flex items-start gap-2 text-[12px] leading-relaxed text-fg-secondary">
+            <MapPin
+              size={13}
+              strokeWidth={1.4}
+              className="mt-0.5 shrink-0 text-accent"
+              aria-hidden="true"
+            />
             {siteConfig.contact.showroomAddress}
           </p>
-          <p className="pt-1 text-[10px] uppercase tracking-[0.14em] text-muted/80">
+          <a
+            href={siteConfig.contact.phoneHref}
+            className="mt-2 flex items-center gap-2 text-[12px] text-fg-primary hover:text-accent"
+          >
+            <Phone
+              size={13}
+              strokeWidth={1.4}
+              className="text-accent"
+              aria-hidden="true"
+            />
+            {siteConfig.contact.phone}
+          </a>
+          <p className="mt-2 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
             {siteConfig.contact.showroomHours}
           </p>
         </div>

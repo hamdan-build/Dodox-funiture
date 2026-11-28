@@ -1,6 +1,7 @@
 "use client";
 
 import { Heart } from "lucide-react";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { useWishlistStore } from "@/store/wishlist";
 import { useUiStore } from "@/store/ui";
 import { useMounted } from "@/hooks/use-mounted";
@@ -12,7 +13,7 @@ export function WishlistButton({
   className,
   size = 16,
   variant = "icon",
-  label = "Save to wishlist",
+  label,
 }: {
   item: WishlistItem;
   className?: string;
@@ -20,17 +21,22 @@ export function WishlistButton({
   variant?: "icon" | "inline";
   label?: string;
 }) {
+  const { dict, f } = useI18n();
   const mounted = useMounted();
   const toggle = useWishlistStore((state) => state.toggle);
   const items = useWishlistStore((state) => state.items);
   const pushToast = useUiStore((state) => state.pushToast);
 
-  const saved = mounted && items.some((entry) => entry.productId === item.productId);
+  const saved =
+    mounted && items.some((entry) => entry.productId === item.productId);
+  const buttonLabel = label ?? dict.catalog.wishlistSaveBtn;
 
   const handleClick = () => {
     const added = toggle(item);
     pushToast({
-      title: added ? "Saved to your wishlist" : "Removed from your wishlist",
+      title: added
+        ? dict.catalog.wishlistSavedToast
+        : dict.catalog.wishlistRemovedToast,
       description: added ? item.name : undefined,
       variant: "success",
     });
@@ -42,7 +48,7 @@ export function WishlistButton({
         type="button"
         onClick={handleClick}
         className={cn(
-          "inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:text-bronze",
+          "inline-flex min-h-9 items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-fg-secondary transition-colors hover:text-accent",
           className,
         )}
         aria-pressed={saved}
@@ -50,9 +56,10 @@ export function WishlistButton({
         <Heart
           size={size}
           strokeWidth={1.4}
-          className={saved ? "fill-bronze text-bronze" : ""}
+          className={saved ? "fill-accent text-accent" : ""}
+          aria-hidden="true"
         />
-        {saved ? "Saved to Wishlist" : label}
+        {saved ? dict.catalog.wishlistSavedBtn : buttonLabel}
       </button>
     );
   }
@@ -62,16 +69,21 @@ export function WishlistButton({
       type="button"
       onClick={handleClick}
       aria-pressed={saved}
-      aria-label={saved ? `Remove ${item.name} from wishlist` : `${label}: ${item.name}`}
+      aria-label={
+        saved
+          ? f(dict.catalog.wishlistRemoveAria, { name: item.name })
+          : `${buttonLabel}: ${item.name}`
+      }
       className={cn(
-        "flex h-9 w-9 items-center justify-center rounded-full border border-line/80 bg-parchment/90 text-ink backdrop-blur-sm transition-all hover:border-bronze hover:text-bronze",
+        "flex h-9 w-9 items-center justify-center rounded-full border border-border-default bg-bg-card/90 text-fg-primary backdrop-blur-sm transition-colors hover:border-accent hover:bg-bg-hover hover:text-accent",
         className,
       )}
     >
       <Heart
         size={size}
         strokeWidth={1.4}
-        className={saved ? "fill-bronze text-bronze" : ""}
+        className={saved ? "fill-accent text-accent" : ""}
+        aria-hidden="true"
       />
     </button>
   );

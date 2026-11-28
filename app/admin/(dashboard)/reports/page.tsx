@@ -9,7 +9,7 @@ import {
   MetricCard,
   StatusBadge,
 } from "@/components/admin/ui";
-import { formatRwf } from "@/lib/utils";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { useUiStore } from "@/store/ui";
 
 interface AnalyticsPayload {
@@ -62,6 +62,8 @@ interface AnalyticsPayload {
 }
 
 export default function AdminReportsPage() {
+  const { dict, f, formatRwf } = useI18n();
+  const r = dict.admin.reports;
   const pushToast = useUiStore((s) => s.pushToast);
   const [days, setDays] = useState(90);
   const [data, setData] = useState<AnalyticsPayload | null>(null);
@@ -76,15 +78,17 @@ export default function AdminReportsPage() {
       setData(res);
     } catch (err) {
       pushToast({
-        title: "Failed to load analytics",
+        title: r.toastLoadError,
         description:
-          err instanceof ClientApiError ? err.message : "Network error",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [days, pushToast]);
+  }, [days, pushToast, r.toastLoadError, dict.checkout.toastErrorFallback]);
 
   useEffect(() => {
     void load();
@@ -93,11 +97,15 @@ export default function AdminReportsPage() {
   return (
     <div>
       <AdminPageHeader
-        eyebrow="Module 13 · Commercial Intelligence"
-        title="Reports & Analytics"
-        description="Executive view of Kigali showroom order pipeline, confirmed RWF volume, inventory valuation, and bespoke Atelier commission funnel."
+        eyebrow={r.eyebrow}
+        title={r.title}
+        description={r.desc}
         actions={
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Reporting window">
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="group"
+            aria-label={r.title}
+          >
             {[30, 90, 365].map((d) => (
               <button
                 key={d}
@@ -106,7 +114,7 @@ export default function AdminReportsPage() {
                 onClick={() => setDays(d)}
                 className={adminFilterPillClass(days === d)}
               >
-                Last {d}d
+                {f(r.lastDays, { days: d })}
               </button>
             ))}
           </div>
@@ -114,51 +122,65 @@ export default function AdminReportsPage() {
       />
 
       {loading || !data ? (
-        <div className="py-12 text-center text-[13px] text-muted">
-          Compiling D1 analytics...
+        <div className="py-12 text-center text-[13px] text-fg-muted">
+          {r.compiling}
         </div>
       ) : (
         <div className="space-y-6">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <MetricCard
-              label="Confirmed Order Value"
+              label={r.kpiConfirmed}
               value={formatRwf(data.commerce.confirmedRevenueRwf)}
-              subtext={`${data.commerce.confirmedOrdersCount} confirmed (${data.commerce.conversionRatePercent}% of requests)`}
-              icon={<ShoppingBag size={16} />}
+              subtext={f(r.kpiConfirmedSub, {
+                count: data.commerce.confirmedOrdersCount,
+                pct: data.commerce.conversionRatePercent,
+              })}
+              icon={<ShoppingBag size={16} aria-hidden="true" />}
               accent="forest"
             />
             <MetricCard
-              label="Requested Pipeline"
+              label={r.kpiRequested}
               value={formatRwf(data.commerce.requestedValueRwf)}
-              subtext={`${data.commerce.totalOrderRequests} order requests in ${days}d`}
-              icon={<BarChart3 size={16} />}
+              subtext={f(r.kpiRequestedSub, {
+                count: data.commerce.totalOrderRequests,
+                days,
+              })}
+              icon={<BarChart3 size={16} aria-hidden="true" />}
               accent="bronze"
             />
             <MetricCard
-              label="Showroom Stock Value"
+              label={r.kpiStockValue}
               value={formatRwf(data.inventoryValuation.onHandRetailValueRwf)}
-              subtext={`${formatRwf(data.inventoryValuation.reservedRetailValueRwf)} reserved · ${data.inventoryValuation.lowStockCount} low SKU(s)`}
-              icon={<Boxes size={16} />}
+              subtext={f(r.kpiStockSub, {
+                reserved: formatRwf(
+                  data.inventoryValuation.reservedRetailValueRwf,
+                ),
+                low: data.inventoryValuation.lowStockCount,
+              })}
+              icon={<Boxes size={16} aria-hidden="true" />}
             />
             <MetricCard
-              label="Atelier Quotations"
+              label={r.kpiAtelier}
               value={formatRwf(data.conciergeFunnel.atelierQuotedValueRwf)}
-              subtext={`${data.conciergeFunnel.atelierQuotedCount} quoted / ${data.conciergeFunnel.atelierCommissionsTotal} briefs`}
-              icon={<Compass size={16} />}
+              subtext={f(r.kpiAtelierSub, {
+                quoted: data.conciergeFunnel.atelierQuotedCount,
+                total: data.conciergeFunnel.atelierCommissionsTotal,
+              })}
+              icon={<Compass size={16} aria-hidden="true" />}
             />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="border border-line bg-parchment p-5">
-              <h2 className="font-display text-2xl text-ink">
-                Order Pipeline Breakdown
+            <div className="border border-border-default bg-bg-card p-5">
+              <h2 className="font-display text-2xl text-fg-primary">
+                {r.pipelineBreakdown}
               </h2>
               {!data.statusBreakdown.length ? (
-                <p className="mt-4 text-[12px] text-muted">
-                  No order requests in the selected window.
+                <p className="mt-4 text-[12px] text-fg-muted">
+                  {r.noOrdersInWindow}
                 </p>
               ) : (
-                <div className="mt-4 divide-y divide-line/70 text-[12px]">
+                <div className="mt-4 divide-y divide-border-subtle text-[12px]">
                   {data.statusBreakdown.map((st) => (
                     <div
                       key={st.status}
@@ -166,9 +188,13 @@ export default function AdminReportsPage() {
                     >
                       <div className="flex items-center gap-2.5">
                         <StatusBadge status={st.status} />
-                        <span className="text-muted">{st.count} order(s)</span>
+                        <span className="text-fg-muted">
+                          {f(dict.admin.dashboard.ordersCount, {
+                            count: st.count,
+                          })}
+                        </span>
                       </div>
-                      <span className="font-mono tabular-nums text-ink">
+                      <span className="font-mono tabular-nums text-fg-primary">
                         {formatRwf(st.totalAmount)}
                       </span>
                     </div>
@@ -177,28 +203,28 @@ export default function AdminReportsPage() {
               )}
             </div>
 
-            <div className="border border-line bg-parchment p-5">
-              <h2 className="font-display text-2xl text-ink">
-                Top Requested Pieces
+            <div className="border border-border-default bg-bg-card p-5">
+              <h2 className="font-display text-2xl text-fg-primary">
+                {r.topRequestedPieces}
               </h2>
               {!data.topPieces.length ? (
-                <p className="mt-4 text-[12px] text-muted">
-                  Piece demand rankings appear once order requests are placed.
+                <p className="mt-4 text-[12px] text-fg-muted">
+                  {r.noPieceRankings}
                 </p>
               ) : (
-                <div className="mt-4 divide-y divide-line/70 text-[12px]">
+                <div className="mt-4 divide-y divide-border-subtle text-[12px]">
                   {data.topPieces.map((p) => (
                     <div
                       key={p.slug}
                       className="flex items-center justify-between py-2.5"
                     >
                       <div>
-                        <p className="font-medium text-ink">{p.name}</p>
-                        <p className="text-[11px] text-muted">
-                          {p.units} unit(s) requested
+                        <p className="font-medium text-fg-primary">{p.name}</p>
+                        <p className="text-[11px] text-fg-muted">
+                          {f(r.unitsRequested, { count: p.units })}
                         </p>
                       </div>
-                      <span className="font-mono tabular-nums text-ink">
+                      <span className="font-mono tabular-nums text-fg-primary">
                         {formatRwf(p.revenue)}
                       </span>
                     </div>
@@ -209,69 +235,69 @@ export default function AdminReportsPage() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="border border-line bg-parchment p-5">
-              <h2 className="font-display text-2xl text-ink">
-                Concierge & Audience Reach
+            <div className="border border-border-default bg-bg-card p-5">
+              <h2 className="font-display text-2xl text-fg-primary">
+                {r.conciergeReach}
               </h2>
               <dl className="mt-4 grid grid-cols-2 gap-4 text-[12px]">
-                <div className="border border-line/70 bg-ivory p-3.5">
-                  <dt className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                    CRM Client Profiles
+                <div className="border border-border-default bg-bg-input p-3.5">
+                  <dt className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                    {r.crmProfiles}
                   </dt>
-                  <dd className="mt-1 font-display text-2xl text-ink">
+                  <dd className="mt-1 font-display text-2xl text-fg-primary">
                     {data.conciergeFunnel.totalCustomers}
                   </dd>
                 </div>
-                <div className="border border-line/70 bg-ivory p-3.5">
-                  <dt className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                    Active Newsletter List
+                <div className="border border-border-default bg-bg-input p-3.5">
+                  <dt className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                    {r.activeNewsletter}
                   </dt>
-                  <dd className="mt-1 font-display text-2xl text-ink">
+                  <dd className="mt-1 font-display text-2xl text-fg-primary">
                     {data.conciergeFunnel.newsletterActiveSubscribers}
                   </dd>
                 </div>
-                <div className="border border-line/70 bg-ivory p-3.5">
-                  <dt className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                    Average Confirmed Order
+                <div className="border border-border-default bg-bg-input p-3.5">
+                  <dt className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                    {r.avgConfirmedOrder}
                   </dt>
-                  <dd className="mt-1 font-mono text-sm font-medium text-ink">
+                  <dd className="mt-1 font-mono text-sm font-medium text-fg-primary">
                     {formatRwf(data.commerce.averageOrderValueRwf)}
                   </dd>
                 </div>
-                <div className="border border-line/70 bg-ivory p-3.5">
-                  <dt className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                    Estimated Included VAT (18%)
+                <div className="border border-border-default bg-bg-input p-3.5">
+                  <dt className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                    {r.estVatIncluded}
                   </dt>
-                  <dd className="mt-1 font-mono text-sm font-medium text-ink">
+                  <dd className="mt-1 font-mono text-sm font-medium text-fg-primary">
                     {formatRwf(data.commerce.vatEstimateRwf)}
                   </dd>
                 </div>
               </dl>
             </div>
 
-            <div className="border border-line bg-parchment p-5">
-              <h2 className="font-display text-2xl text-ink">
-                Low-Stock Watchlist
+            <div className="border border-border-default bg-bg-card p-5">
+              <h2 className="font-display text-2xl text-fg-primary">
+                {dict.admin.dashboard.lowStockTitle}
               </h2>
               {!data.inventoryValuation.lowStockItems.length ? (
-                <p className="mt-4 text-[12px] text-muted">
-                  All showroom SKUs are above their alert threshold.
+                <p className="mt-4 text-[12px] text-fg-muted">
+                  {dict.admin.dashboard.allAboveThreshold}
                 </p>
               ) : (
-                <div className="mt-4 divide-y divide-line/70 text-[12px]">
+                <div className="mt-4 divide-y divide-border-subtle text-[12px]">
                   {data.inventoryValuation.lowStockItems.map((item) => (
                     <div
                       key={item.sku}
                       className="flex items-center justify-between py-2"
                     >
                       <div>
-                        <span className="font-mono text-[10.5px] text-bronze">
+                        <span className="font-mono text-[10.5px] text-accent">
                           {item.sku}
                         </span>
-                        <p className="text-ink">{item.productName}</p>
+                        <p className="text-fg-primary">{item.productName}</p>
                       </div>
-                      <span className="font-mono text-[11.5px] text-muted">
-                        {item.available} avail (min {item.threshold})
+                      <span className="font-mono text-[11.5px] text-fg-muted">
+                        {item.available} (min {item.threshold})
                       </span>
                     </div>
                   ))}

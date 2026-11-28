@@ -15,14 +15,14 @@ import {
 } from "lucide-react";
 import { adminFetch, ClientApiError } from "@/components/admin/api-client";
 import {
-  AdminEmptyState,
-  AdminModal,
-  AdminPageHeader,
   adminCompactBtn,
   adminCompactDarkBtn,
   adminDarkBtn,
+  AdminEmptyState,
   adminFilterPillClass,
   adminInputClass,
+  AdminModal,
+  AdminPageHeader,
   adminSearchInputClass,
   adminSecondaryBtn,
   adminSelectClass,
@@ -30,7 +30,7 @@ import {
   MetricCard,
   StatusBadge,
 } from "@/components/admin/ui";
-import { formatRwf } from "@/lib/utils";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { useUiStore } from "@/store/ui";
 
 interface InventoryRow {
@@ -114,6 +114,8 @@ interface InventoryPayload {
 }
 
 export default function AdminInventoryPage() {
+  const { dict, formatRwf, formatDateTime } = useI18n();
+  const inv = dict.admin.inventory;
   const pushToast = useUiStore((s) => s.pushToast);
   const [data, setData] = useState<InventoryPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -166,15 +168,17 @@ export default function AdminInventoryPage() {
       setData(res);
     } catch (err) {
       pushToast({
-        title: "Failed to load inventory",
+        title: inv.toastLoadError,
         description:
-          err instanceof ClientApiError ? err.message : "Network error",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [query, filter, pushToast]);
+  }, [query, filter, pushToast, inv.toastLoadError, dict.checkout.toastErrorFallback]);
 
   useEffect(() => {
     void load();
@@ -209,17 +213,19 @@ export default function AdminInventoryPage() {
         }),
       });
       pushToast({
-        title: "Inventory updated",
-        description: `SKU ${selectedSku.sku} saved.`,
+        title: inv.toastUpdated,
+        description: `SKU ${selectedSku.sku}`,
         variant: "success",
       });
       setSelectedSku(null);
       await load();
     } catch (err) {
       pushToast({
-        title: "Adjustment failed",
+        title: dict.admin.productEditor.toastSaveFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Unable to update SKU",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -243,7 +249,7 @@ export default function AdminInventoryPage() {
         }),
       });
       pushToast({
-        title: "Supplier registered",
+        title: inv.toastSupplierSaved,
         description: supName,
         variant: "success",
       });
@@ -255,9 +261,11 @@ export default function AdminInventoryPage() {
       await load();
     } catch (err) {
       pushToast({
-        title: "Supplier save failed",
+        title: dict.admin.productEditor.toastSaveFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Check fields",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -285,7 +293,7 @@ export default function AdminInventoryPage() {
         }),
       });
       pushToast({
-        title: "Purchase order issued",
+        title: inv.toastPoIssued,
         description: res.poNumber,
         variant: "success",
       });
@@ -293,9 +301,11 @@ export default function AdminInventoryPage() {
       await load();
     } catch (err) {
       pushToast({
-        title: "PO creation failed",
+        title: dict.admin.productEditor.toastSaveFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Unable to issue PO",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -313,16 +323,17 @@ export default function AdminInventoryPage() {
         }),
       });
       pushToast({
-        title: `${poNumber} received`,
-        description: "On-hand showroom stock has been incremented.",
+        title: `${poNumber} — ${inv.toastPoReceived}`,
         variant: "success",
       });
       await load();
     } catch (err) {
       pushToast({
-        title: "Receive failed",
+        title: dict.admin.productEditor.toastSaveFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Could not receive PO",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     }
@@ -331,9 +342,9 @@ export default function AdminInventoryPage() {
   return (
     <div>
       <AdminPageHeader
-        eyebrow="Module 5 · Showroom & Atelier Stock"
-        title="Inventory & Procurement"
-        description="Track Kigali showroom on-hand stock, confirmed order reservations, audit-logged adjustments, timber & upholstery suppliers, and purchase orders."
+        eyebrow={inv.eyebrow}
+        title={inv.title}
+        description={inv.desc}
         actions={
           <>
             <button
@@ -341,7 +352,7 @@ export default function AdminInventoryPage() {
               onClick={() => setSupplierModal(true)}
               className={adminSecondaryBtn}
             >
-              <Plus size={13} /> Supplier
+              <Plus size={13} aria-hidden="true" /> {inv.newSupplier}
             </button>
             <button
               type="button"
@@ -352,7 +363,7 @@ export default function AdminInventoryPage() {
               }}
               className={adminDarkBtn}
             >
-              <ClipboardList size={13} /> New Purchase Order
+              <ClipboardList size={13} aria-hidden="true" /> {inv.newPo}
             </button>
           </>
         }
@@ -361,28 +372,28 @@ export default function AdminInventoryPage() {
       {data ? (
         <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <MetricCard
-            label="Tracked SKUs"
+            label={inv.kpiSkus}
             value={data.summary.totalSkus}
-            subtext="Active showroom & made-to-order pieces"
-            icon={<Boxes size={16} />}
+            subtext={inv.kpiSkusSub}
+            icon={<Boxes size={16} aria-hidden="true" />}
           />
           <MetricCard
-            label="Units On Hand"
+            label={inv.kpiOnHand}
             value={data.summary.totalOnHand}
-            subtext="Physical showroom & workshop units"
+            subtext={inv.kpiOnHandSub}
             accent="forest"
           />
           <MetricCard
-            label="Reserved Units"
+            label={inv.kpiReserved}
             value={data.summary.totalReserved}
-            subtext="Allocated to confirmed orders"
+            subtext={inv.kpiReservedSub}
             accent="bronze"
           />
           <MetricCard
-            label="Low / Out of Stock"
+            label={inv.kpiLowOut}
             value={`${data.summary.lowStockCount} / ${data.summary.outOfStockCount}`}
-            subtext="Below low-stock alert threshold"
-            icon={<AlertTriangle size={16} />}
+            subtext={inv.kpiLowOutSub}
+            icon={<AlertTriangle size={16} aria-hidden="true" />}
             accent={
               data.summary.lowStockCount + data.summary.outOfStockCount > 0
                 ? "warning"
@@ -392,14 +403,18 @@ export default function AdminInventoryPage() {
         </div>
       ) : null}
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Inventory sections">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border-default pb-3">
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="tablist"
+          aria-label={inv.title}
+        >
           {(
             [
-              ["stock", "Stock Levels"],
-              ["movements", "Movements Ledger"],
-              ["suppliers", "Suppliers"],
-              ["po", "Purchase Orders"],
+              ["stock", inv.tabStock],
+              ["movements", inv.tabMovements],
+              ["suppliers", inv.tabSuppliers],
+              ["po", inv.tabPo],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -420,7 +435,8 @@ export default function AdminInventoryPage() {
           onClick={() => void load()}
           className={adminFilterPillClass(false)}
         >
-          <RefreshCw size={12} className="mr-1.5" /> Refresh
+          <RefreshCw size={12} className="mr-1.5" aria-hidden="true" />{" "}
+          {dict.common.refresh}
         </button>
       </div>
 
@@ -430,22 +446,27 @@ export default function AdminInventoryPage() {
             <div className="relative max-w-sm flex-1">
               <Search
                 size={14}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted"
+                aria-hidden="true"
               />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search SKU, piece name, or warehouse..."
+                placeholder={inv.searchPlaceholder}
                 className={adminSearchInputClass}
               />
             </div>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Stock health filters">
+            <div
+              className="flex flex-wrap gap-1.5"
+              role="group"
+              aria-label={inv.colHealth}
+            >
               {[
-                ["all", "All SKUs"],
-                ["low", "Low Stock"],
-                ["out", "0 Available"],
-                ["reserved", "Has Reservations"],
+                ["all", inv.filterAll],
+                ["low", inv.filterLow],
+                ["out", inv.filterZero],
+                ["reserved", inv.filterReserved],
               ].map(([k, label]) => (
                 <button
                   key={k}
@@ -460,60 +481,65 @@ export default function AdminInventoryPage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-line bg-parchment">
+          <div className="overflow-x-auto border border-border-default bg-bg-card">
             <table className="w-full border-collapse text-left text-[12px]">
               <thead>
-                <tr className="border-b border-line bg-shell/60 text-[9.5px] uppercase tracking-[0.16em] text-muted">
-                  <th className="px-4 py-3">SKU & Piece</th>
-                  <th className="px-4 py-3">Location</th>
-                  <th className="px-4 py-3 text-right">On Hand</th>
-                  <th className="px-4 py-3 text-right">Reserved</th>
-                  <th className="px-4 py-3 text-right">Available</th>
-                  <th className="px-4 py-3">Health</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+                  <th className="px-4 py-3">{inv.colSkuPiece}</th>
+                  <th className="px-4 py-3">{inv.colLocation}</th>
+                  <th className="px-4 py-3 text-right">{inv.colOnHand}</th>
+                  <th className="px-4 py-3 text-right">{inv.colReserved}</th>
+                  <th className="px-4 py-3 text-right">{inv.colAvailable}</th>
+                  <th className="px-4 py-3">{inv.colHealth}</th>
+                  <th className="px-4 py-3 text-right">
+                    {dict.common.actions}
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line/70">
+              <tbody className="divide-y divide-border-subtle">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-10 text-center text-muted">
-                      Loading showroom stock...
+                    <td
+                      colSpan={7}
+                      className="px-4 py-10 text-center text-fg-muted"
+                    >
+                      {dict.common.loading}
                     </td>
                   </tr>
                 ) : !data?.items.length ? (
                   <tr>
                     <td colSpan={7} className="p-4">
                       <AdminEmptyState
-                        title="No matching SKUs"
-                        description="Adjust your search or stock filter."
+                        title={dict.common.noResults}
+                        description={inv.searchPlaceholder}
                       />
                     </td>
                   </tr>
                 ) : (
                   data.items.map((row) => (
-                    <tr key={row.id} className="hover:bg-shell/35">
+                    <tr key={row.id} className="hover:bg-bg-hover/65">
                       <td className="px-4 py-3">
-                        <p className="font-mono text-[10.5px] text-bronze">
+                        <p className="font-mono text-[10.5px] text-accent">
                           {row.sku}
                         </p>
                         <Link
-                          href={`/product/${row.productSlug}`}
+                          href={`/shop/${row.productSlug}`}
                           target="_blank"
-                          className="font-medium text-ink hover:text-bronze"
+                          className="font-medium text-fg-primary hover:text-accent"
                         >
                           {row.productName}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 text-[11.5px] text-muted">
+                      <td className="px-4 py-3 text-[11.5px] text-fg-muted">
                         {row.warehouseLocation}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-ink">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-fg-primary">
                         {row.quantityOnHand}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-bronze">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-accent">
                         {row.quantityReserved}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-ink">
+                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-fg-primary">
                         {row.available}
                       </td>
                       <td className="px-4 py-3">
@@ -528,11 +554,11 @@ export default function AdminInventoryPage() {
                           label={
                             row.stockHealth === "out_of_stock"
                               ? row.allowBackorder
-                                ? "0 · Made to Order"
-                                : "Out of Stock"
+                                ? `0 · ${dict.catalog.availMadeToOrder}`
+                                : dict.catalog.availOutOfStock
                               : row.stockHealth === "low_stock"
-                                ? `Low (≤${row.lowStockThreshold})`
-                                : "Healthy"
+                                ? `${inv.filterLow} (≤${row.lowStockThreshold})`
+                                : inv.healthy
                           }
                         />
                       </td>
@@ -542,7 +568,8 @@ export default function AdminInventoryPage() {
                           onClick={() => openAdjust(row)}
                           className={adminCompactBtn}
                         >
-                          <SlidersHorizontal size={11} /> Adjust
+                          <SlidersHorizontal size={11} aria-hidden="true" />{" "}
+                          {inv.adjustBtn}
                         </button>
                       </td>
                     </tr>
@@ -555,58 +582,58 @@ export default function AdminInventoryPage() {
       ) : null}
 
       {tab === "movements" ? (
-        <div className="overflow-x-auto border border-line bg-parchment">
+        <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-line bg-shell/60 text-[9.5px] uppercase tracking-[0.16em] text-muted">
-                <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3">SKU & Piece</th>
-                <th className="px-4 py-3">Movement</th>
-                <th className="px-4 py-3 text-right">Delta</th>
-                <th className="px-4 py-3 text-right">On Hand</th>
-                <th className="px-4 py-3 text-right">Reserved</th>
-                <th className="px-4 py-3">Reference & Reason</th>
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+                <th className="px-4 py-3">{inv.colTimestamp}</th>
+                <th className="px-4 py-3">{inv.colSkuPiece}</th>
+                <th className="px-4 py-3">{inv.colMovement}</th>
+                <th className="px-4 py-3 text-right">{inv.colDelta}</th>
+                <th className="px-4 py-3 text-right">{inv.colOnHand}</th>
+                <th className="px-4 py-3 text-right">{inv.colReserved}</th>
+                <th className="px-4 py-3">{inv.colReason}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line/70">
+            <tbody className="divide-y divide-border-subtle">
               {!data?.movements.length ? (
                 <tr>
                   <td colSpan={7} className="p-4">
                     <AdminEmptyState
-                      title="No stock movements recorded yet"
-                      description="Confirm an order, receive a purchase order, or adjust a SKU to populate the audit ledger."
+                      title={dict.common.noResults}
+                      description={inv.desc}
                     />
                   </td>
                 </tr>
               ) : (
                 data.movements.map((m) => (
-                  <tr key={m.id} className="hover:bg-shell/35">
-                    <td className="px-4 py-3 text-[11px] tabular-nums text-muted">
-                      {new Date(m.createdAt).toLocaleString()}
+                  <tr key={m.id} className="hover:bg-bg-hover/65">
+                    <td className="px-4 py-3 text-[11px] tabular-nums text-fg-muted">
+                      {formatDateTime(m.createdAt)}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="font-mono text-[10.5px] text-bronze">
+                      <span className="font-mono text-[10.5px] text-accent">
                         {m.sku}
                       </span>
-                      <p className="text-ink">{m.productName}</p>
+                      <p className="text-fg-primary">{m.productName}</p>
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={m.movementType} />
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums">
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-fg-primary">
                       {m.quantityDelta > 0
                         ? `+${m.quantityDelta}`
                         : m.quantityDelta}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono text-[11px] tabular-nums text-muted">
+                    <td className="px-4 py-3 text-right font-mono text-[11px] tabular-nums text-fg-muted">
                       {m.previousOnHand} → {m.newOnHand}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono text-[11px] tabular-nums text-muted">
+                    <td className="px-4 py-3 text-right font-mono text-[11px] tabular-nums text-fg-muted">
                       {m.previousReserved} → {m.newReserved}
                     </td>
-                    <td className="px-4 py-3 text-[11.5px] text-ink-soft">
+                    <td className="px-4 py-3 text-[11.5px] text-fg-secondary">
                       {m.referenceId ? (
-                        <span className="mr-1.5 font-mono text-[10.5px] text-bronze">
+                        <span className="mr-1.5 font-mono text-[10.5px] text-accent">
                           [{m.referenceId}]
                         </span>
                       ) : null}
@@ -625,38 +652,40 @@ export default function AdminInventoryPage() {
           {!data?.suppliers.length ? (
             <div className="sm:col-span-2 lg:col-span-3">
               <AdminEmptyState
-                title="No suppliers registered"
-                description="Add timber mills, bouclé textile houses, and brass foundries."
+                title={dict.common.noResults}
+                description={inv.registerSupplierTitle}
               />
             </div>
           ) : (
             data.suppliers.map((s) => (
               <div
                 key={s.id}
-                className="border border-line bg-parchment p-5"
+                className="border border-border-default bg-bg-card p-5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-bronze">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
                       {s.code}
                     </p>
-                    <h3 className="mt-1 font-display text-xl text-ink">
+                    <h3 className="mt-1 font-display text-xl text-fg-primary">
                       {s.name}
                     </h3>
                   </div>
                   <StatusBadge status={s.isActive ? "active" : "inactive"} />
                 </div>
                 {s.materialsSupplied ? (
-                  <p className="mt-2 text-[12px] text-ink-soft">
+                  <p className="mt-2 text-[12px] text-fg-secondary">
                     {s.materialsSupplied}
                   </p>
                 ) : null}
-                <div className="mt-4 space-y-1 border-t border-line/70 pt-3 text-[11px] text-muted">
-                  {s.contactName ? <p>Contact: {s.contactName}</p> : null}
+                <div className="mt-4 space-y-1 border-t border-border-subtle pt-3 text-[11px] text-fg-muted">
+                  {s.contactName ? (
+                    <p>
+                      {inv.contactPerson}: {s.contactName}
+                    </p>
+                  ) : null}
                   {s.phone ? <p>Tel: {s.phone}</p> : null}
-                  <p>
-                    {[s.city, s.country].filter(Boolean).join(", ")}
-                  </p>
+                  <p>{[s.city, s.country].filter(Boolean).join(", ")}</p>
                 </div>
               </div>
             ))
@@ -665,41 +694,45 @@ export default function AdminInventoryPage() {
       ) : null}
 
       {tab === "po" ? (
-        <div className="overflow-x-auto border border-line bg-parchment">
+        <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-line bg-shell/60 text-[9.5px] uppercase tracking-[0.16em] text-muted">
-                <th className="px-4 py-3">PO Number</th>
-                <th className="px-4 py-3">Supplier</th>
-                <th className="px-4 py-3">Items</th>
-                <th className="px-4 py-3 text-right">Total Cost</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Action</th>
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+                <th className="px-4 py-3">PO</th>
+                <th className="px-4 py-3">{inv.newSupplier}</th>
+                <th className="px-4 py-3">{inv.skuToReplenish}</th>
+                <th className="px-4 py-3 text-right">{inv.unitCostRwf}</th>
+                <th className="px-4 py-3">{dict.common.status}</th>
+                <th className="px-4 py-3 text-right">
+                  {dict.common.actions}
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line/70">
+            <tbody className="divide-y divide-border-subtle">
               {!data?.purchaseOrders.length ? (
                 <tr>
                   <td colSpan={6} className="p-4">
                     <AdminEmptyState
-                      title="No purchase orders yet"
-                      description="Issue a purchase order to restock showroom pieces."
+                      title={dict.common.noResults}
+                      description={inv.issuePoTitle}
                     />
                   </td>
                 </tr>
               ) : (
                 data.purchaseOrders.map((po) => (
-                  <tr key={po.id} className="hover:bg-shell/35">
-                    <td className="px-4 py-3 font-mono text-[11.5px] text-ink">
+                  <tr key={po.id} className="hover:bg-bg-hover/65">
+                    <td className="px-4 py-3 font-mono text-[11.5px] text-fg-primary">
                       {po.poNumber}
                     </td>
-                    <td className="px-4 py-3 text-ink">{po.supplierName}</td>
-                    <td className="px-4 py-3 text-[11.5px] text-muted">
+                    <td className="px-4 py-3 text-fg-primary">
+                      {po.supplierName}
+                    </td>
+                    <td className="px-4 py-3 text-[11.5px] text-fg-muted">
                       {po.items
                         .map((i) => `${i.quantity}× ${i.sku}`)
                         .join(", ")}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-ink">
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-fg-primary">
                       {formatRwf(po.totalAmount)}
                     </td>
                     <td className="px-4 py-3">
@@ -712,11 +745,13 @@ export default function AdminInventoryPage() {
                           onClick={() => void handleReceivePo(po.id, po.poNumber)}
                           className={adminCompactDarkBtn}
                         >
-                          <Truck size={11} /> Receive Stock
+                          <Truck size={11} aria-hidden="true" />{" "}
+                          {inv.receiveStock}
                         </button>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-muted">
-                          <CheckCircle2 size={12} /> Received
+                        <span className="inline-flex items-center gap-1 text-[11px] text-fg-muted">
+                          <CheckCircle2 size={12} aria-hidden="true" />{" "}
+                          {inv.receivedLabel}
                         </span>
                       )}
                     </td>
@@ -731,34 +766,38 @@ export default function AdminInventoryPage() {
       {/* Adjust Stock Modal */}
       <AdminModal
         open={Boolean(selectedSku)}
-        title={selectedSku ? `Adjust Stock · ${selectedSku.sku}` : "Adjust Stock"}
+        title={
+          selectedSku
+            ? `${inv.adjustStockTitle} · ${selectedSku.sku}`
+            : inv.adjustStockTitle
+        }
         subtitle={selectedSku?.productName}
         onClose={() => setSelectedSku(null)}
       >
         {selectedSku ? (
           <form onSubmit={handleSaveAdjust} className="space-y-4">
-            <div className="grid grid-cols-3 gap-3 border border-line bg-shell/50 p-3 text-center">
+            <div className="grid grid-cols-3 gap-3 border border-border-default bg-bg-raised/60 p-3 text-center">
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-muted">
-                  Current On Hand
+                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                  {inv.currentOnHand}
                 </p>
-                <p className="mt-1 font-display text-2xl text-ink">
+                <p className="mt-1 font-display text-2xl text-fg-primary">
                   {selectedSku.quantityOnHand}
                 </p>
               </div>
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-muted">
-                  Reserved
+                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                  {inv.colReserved}
                 </p>
-                <p className="mt-1 font-display text-2xl text-bronze">
+                <p className="mt-1 font-display text-2xl text-accent">
                   {selectedSku.quantityReserved}
                 </p>
               </div>
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-muted">
-                  New On Hand
+                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                  {inv.newOnHand}
                 </p>
-                <p className="mt-1 font-display text-2xl text-ink">
+                <p className="mt-1 font-display text-2xl text-fg-primary">
                   {Math.max(0, selectedSku.quantityOnHand + delta)}
                 </p>
               </div>
@@ -766,8 +805,8 @@ export default function AdminInventoryPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-                  Quantity Change (+ / -)
+                <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                  {inv.qtyChange}
                 </span>
                 <input
                   type="number"
@@ -778,8 +817,8 @@ export default function AdminInventoryPage() {
               </label>
 
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-                  Movement Type
+                <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                  {inv.movementType}
                 </span>
                 <select
                   value={adjType}
@@ -788,23 +827,22 @@ export default function AdminInventoryPage() {
                   }
                   className={`mt-1.5 ${adminSelectClass}`}
                 >
-                  <option value="restock">Atelier Restock</option>
-                  <option value="audit_correction">Cycle Count Audit</option>
-                  <option value="showroom_transfer">Showroom Floor Transfer</option>
+                  <option value="restock">Restock</option>
+                  <option value="audit_correction">Audit Correction</option>
+                  <option value="showroom_transfer">Showroom Transfer</option>
                   <option value="damage_writeoff">Damage / Write-off</option>
                 </select>
               </label>
             </div>
 
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-                Reason (Audit Log)
+              <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                {inv.reasonAudit}
               </span>
               <input
                 type="text"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="e.g. Completed workshop batch #14"
                 required={delta !== 0}
                 className={`mt-1.5 ${adminInputClass}`}
               />
@@ -812,8 +850,8 @@ export default function AdminInventoryPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-                  Low-Stock Alert Threshold
+                <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                  {inv.lowThresholdLabel}
                 </span>
                 <input
                   type="number"
@@ -825,8 +863,8 @@ export default function AdminInventoryPage() {
               </label>
 
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-                  Warehouse / Floor Location
+                <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                  {inv.warehouseLabel}
                 </span>
                 <input
                   type="text"
@@ -837,30 +875,26 @@ export default function AdminInventoryPage() {
               </label>
             </div>
 
-            <label className="flex items-center gap-2 text-[12px] text-ink">
+            <label className="flex items-center gap-2 text-[12px] text-fg-primary">
               <input
                 type="checkbox"
                 checked={allowBackorder}
                 onChange={(e) => setAllowBackorder(e.target.checked)}
-                className="accent-bronze"
+                className="accent-accent"
               />
-              Allow made-to-order requests when showroom stock reaches 0
+              {inv.allowMadeToOrder}
             </label>
 
-            <div className="flex justify-end gap-2 border-t border-line pt-4">
+            <div className="flex justify-end gap-2 border-t border-border-default pt-4">
               <button
                 type="button"
                 onClick={() => setSelectedSku(null)}
                 className={adminSecondaryBtn}
               >
-                Cancel
+                {dict.common.cancel}
               </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className={adminDarkBtn}
-              >
-                {saving ? "Saving..." : "Save Stock Update"}
+              <button type="submit" disabled={saving} className={adminDarkBtn}>
+                {saving ? dict.common.saving : inv.saveStockBtn}
               </button>
             </div>
           </form>
@@ -870,28 +904,26 @@ export default function AdminInventoryPage() {
       {/* Supplier Modal */}
       <AdminModal
         open={supplierModal}
-        title="Register Material Supplier"
-        subtitle="Timber mills, upholstery weavers, stone quarries, and hardware partners."
+        title={inv.registerSupplierTitle}
         onClose={() => setSupplierModal(false)}
       >
         <form onSubmit={handleSaveSupplier} className="space-y-3.5">
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-              Supplier Name *
+            <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+              {inv.supplierName} *
             </span>
             <input
               type="text"
               required
               value={supName}
               onChange={(e) => setSupName(e.target.value)}
-              placeholder="e.g. Nyungwe Sustainable Hardwoods"
               className={`mt-1 ${adminInputClass}`}
             />
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-                Contact Person
+              <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                {inv.contactPerson}
               </span>
               <input
                 type="text"
@@ -901,8 +933,8 @@ export default function AdminInventoryPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-                Phone
+              <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                {dict.checkout.telephone}
               </span>
               <input
                 type="text"
@@ -914,8 +946,8 @@ export default function AdminInventoryPage() {
             </label>
           </div>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-              City
+            <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+              {dict.checkout.city}
             </span>
             <input
               type="text"
@@ -925,31 +957,26 @@ export default function AdminInventoryPage() {
             />
           </label>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-              Materials Supplied
+            <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+              {inv.materialsSupplied}
             </span>
             <input
               type="text"
               value={supMaterials}
               onChange={(e) => setSupMaterials(e.target.value)}
-              placeholder="Kiln-dried oak, volcanic stone slabs, Belgian bouclé"
               className={`mt-1 ${adminInputClass}`}
             />
           </label>
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <div className="flex justify-end gap-2 border-t border-border-default pt-4">
             <button
               type="button"
               onClick={() => setSupplierModal(false)}
               className={adminSecondaryBtn}
             >
-              Cancel
+              {dict.common.cancel}
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className={adminDarkBtn}
-            >
-              Save Supplier
+            <button type="submit" disabled={saving} className={adminDarkBtn}>
+              {inv.saveSupplier}
             </button>
           </div>
         </form>
@@ -958,14 +985,13 @@ export default function AdminInventoryPage() {
       {/* Purchase Order Modal */}
       <AdminModal
         open={poModal}
-        title="Issue Purchase Order"
-        subtitle="Order finished showroom units or workshop replenishment."
+        title={inv.issuePoTitle}
         onClose={() => setPoModal(false)}
       >
         <form onSubmit={handleCreatePo} className="space-y-3.5">
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-              Supplier *
+            <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+              {inv.newSupplier} *
             </span>
             <select
               required
@@ -973,7 +999,7 @@ export default function AdminInventoryPage() {
               onChange={(e) => setPoSupplierId(e.target.value)}
               className={`mt-1 ${adminSelectClass}`}
             >
-              <option value="">Select supplier...</option>
+              <option value="">—</option>
               {data?.suppliers.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name} ({s.code})
@@ -983,8 +1009,8 @@ export default function AdminInventoryPage() {
           </label>
 
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-              SKU to Replenish *
+            <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+              {inv.skuToReplenish} *
             </span>
             <select
               required
@@ -1002,8 +1028,8 @@ export default function AdminInventoryPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-                Quantity
+              <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                {dict.common.quantity}
               </span>
               <input
                 type="number"
@@ -1015,8 +1041,8 @@ export default function AdminInventoryPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-muted">
-                Unit Cost (RWF)
+              <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                {inv.unitCostRwf}
               </span>
               <input
                 type="number"
@@ -1029,20 +1055,20 @@ export default function AdminInventoryPage() {
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <div className="flex justify-end gap-2 border-t border-border-default pt-4">
             <button
               type="button"
               onClick={() => setPoModal(false)}
               className={adminSecondaryBtn}
             >
-              Cancel
+              {dict.common.cancel}
             </button>
             <button
               type="submit"
               disabled={saving || !data?.suppliers.length}
               className={adminDarkBtn}
             >
-              Issue PO ({formatRwf(poQty * poCost)})
+              {inv.issuePoBtn} ({formatRwf(poQty * poCost)})
             </button>
           </div>
         </form>

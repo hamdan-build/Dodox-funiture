@@ -7,13 +7,14 @@ import { apiRequest } from "@/components/admin/api-client";
 import {
   adminCompactBtn,
   AdminEmptyState,
-  AdminPageHeader,
   adminInputClass,
+  AdminPageHeader,
   adminSecondaryBtn,
   adminSelectClass,
   StatusBadge,
 } from "@/components/admin/ui";
-import { formatDate, formatRwf } from "@/lib/utils";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { translateStatus } from "@/lib/i18n";
 import { useUiStore } from "@/store/ui";
 
 interface AdminOrderRow {
@@ -31,20 +32,21 @@ interface AdminOrderRow {
   createdAt: string;
 }
 
-const STATUS_OPTIONS = [
-  { value: "all", label: "All Statuses" },
-  { value: "received", label: "Received (New)" },
-  { value: "under_review", label: "Under Review" },
-  { value: "confirmed", label: "Confirmed" },
-  { value: "in_production", label: "In Production" },
-  { value: "ready", label: "Ready" },
-  { value: "out_for_delivery", label: "Out for Delivery" },
-  { value: "delivered", label: "Delivered" },
-  { value: "cancelled", label: "Cancelled" },
-  { value: "rejected", label: "Rejected" },
-];
+const FILTER_STATUSES = [
+  "received",
+  "under_review",
+  "confirmed",
+  "in_production",
+  "ready",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
+  "rejected",
+] as const;
 
 export default function AdminOrdersPage() {
+  const { dict, f, formatRwf, formatDate } = useI18n();
+  const o = dict.admin.orders;
   const pushToast = useUiStore((s) => s.pushToast);
   const [orders, setOrders] = useState<AdminOrderRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,14 +74,14 @@ export default function AdminOrdersPage() {
       setOrders(res.orders);
     } catch (err) {
       pushToast({
-        title: "Failed to load orders",
+        title: o.toastLoadError,
         description: err instanceof Error ? err.message : undefined,
         variant: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [buildQueryString, pushToast]);
+  }, [buildQueryString, pushToast, o.toastLoadError]);
 
   useEffect(() => {
     loadOrders();
@@ -90,23 +92,23 @@ export default function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        eyebrow="Module 4 · Order Fulfilment"
-        title="Order Requests & Commissions"
-        description="Review manual order requests, coordinate local payment confirmation, reserve showroom stock upon confirmation, and track white-glove delivery."
+        eyebrow={o.eyebrow}
+        title={o.title}
+        description={o.desc}
         actions={
           <a href={exportUrl} className={adminSecondaryBtn}>
-            <Download size={14} />
-            Export CSV
+            <Download size={14} aria-hidden="true" />
+            {dict.common.exportCsv}
           </a>
         }
       />
 
-      <div className="grid gap-3 border border-line/80 bg-parchment p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 border border-border-default bg-bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search reference, client, email, phone…"
+          placeholder={o.searchPlaceholder}
           className={adminInputClass}
         />
         <select
@@ -114,9 +116,10 @@ export default function AdminOrdersPage() {
           onChange={(e) => setStatus(e.target.value)}
           className={adminSelectClass}
         >
-          {STATUS_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
+          <option value="all">{o.allStatuses}</option>
+          {FILTER_STATUSES.map((st) => (
+            <option key={st} value={st}>
+              {translateStatus(dict, st)}
             </option>
           ))}
         </select>
@@ -124,67 +127,69 @@ export default function AdminOrdersPage() {
           type="date"
           value={fromDate}
           onChange={(e) => setFromDate(e.target.value)}
-          aria-label="From date"
+          aria-label={o.fromDate}
           className={adminInputClass}
         />
         <input
           type="date"
           value={toDate}
           onChange={(e) => setToDate(e.target.value)}
-          aria-label="To date"
+          aria-label={o.toDate}
           className={adminInputClass}
         />
       </div>
 
       {loading ? (
-        <div className="h-72 animate-pulse border border-line bg-parchment" />
+        <div className="h-72 animate-pulse border border-border-default bg-bg-card" />
       ) : orders.length === 0 ? (
-        <AdminEmptyState
-          title="No order requests match these filters"
-          description="Submitted storefront order requests appear here immediately with sequential DODOX-YYYY-NNNNNN references."
-        />
+        <AdminEmptyState title={o.emptyTitle} description={o.emptyDesc} />
       ) : (
-        <div className="overflow-x-auto border border-line/80 bg-parchment">
+        <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-line bg-ivory text-[10px] uppercase tracking-[0.16em] text-muted">
+            <thead className="border-b border-border-default bg-bg-raised/60 text-[10px] uppercase tracking-[0.16em] text-fg-muted">
               <tr>
-                <th className="px-4 py-3">Reference</th>
-                <th className="px-4 py-3">Client</th>
-                <th className="px-4 py-3">Placed</th>
-                <th className="px-4 py-3">Items & Total</th>
-                <th className="px-4 py-3">Fulfilment Status</th>
-                <th className="px-4 py-3">Payment</th>
-                <th className="px-4 py-3 text-right">Action</th>
+                <th className="px-4 py-3">{dict.admin.dashboard.colReference}</th>
+                <th className="px-4 py-3">{dict.admin.dashboard.colClient}</th>
+                <th className="px-4 py-3">{dict.admin.dashboard.colPlaced}</th>
+                <th className="px-4 py-3">{o.colItemsTotal}</th>
+                <th className="px-4 py-3">{o.colFulfilment}</th>
+                <th className="px-4 py-3">{o.colPayment}</th>
+                <th className="px-4 py-3 text-right">{o.colAction}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line/60">
+            <tbody className="divide-y divide-border-subtle">
               {orders.map((order) => (
-                <tr key={order.id} className="hover:bg-ivory/70">
-                  <td className="px-4 py-3.5 font-mono font-medium text-ink">
+                <tr key={order.id} className="hover:bg-bg-hover/65">
+                  <td className="px-4 py-3.5 font-mono font-medium text-fg-primary">
                     <Link
                       href={`/admin/orders/${order.id}`}
-                      className="hover:text-bronze hover:underline"
+                      className="hover:text-accent hover:underline"
                     >
                       {order.reference}
                     </Link>
                   </td>
                   <td className="px-4 py-3.5">
-                    <p className="font-medium text-ink">
+                    <p className="font-medium text-fg-primary">
                       {order.customerFirstName} {order.customerLastName}
                     </p>
-                    <p className="text-[11px] text-muted">
+                    <p className="text-[11px] text-fg-muted">
                       {order.customerEmail} · {order.customerPhone}
                     </p>
                   </td>
-                  <td className="px-4 py-3.5 text-muted">
+                  <td className="px-4 py-3.5 text-fg-muted">
                     {formatDate(order.createdAt)}
                   </td>
                   <td className="px-4 py-3.5">
-                    <p className="font-medium text-ink">
+                    <p className="font-medium text-fg-primary">
                       {formatRwf(order.totalAmount)}
                     </p>
-                    <p className="text-[11px] text-muted">
-                      {order.itemCount} piece{order.itemCount === 1 ? "" : "s"}
+                    <p className="text-[11px] text-fg-muted">
+                      {f(
+                        order.itemCount === 1
+                          ? o.piecesSingular
+                          : o.piecesPlural,
+                        { count: order.itemCount },
+                      )}
                     </p>
                   </td>
                   <td className="px-4 py-3.5">
@@ -195,8 +200,8 @@ export default function AdminOrdersPage() {
                       status={order.paymentStatus}
                       label={
                         order.paymentStatus === "confirmed_offline"
-                          ? "Confirmed Offline"
-                          : "Unpaid Request"
+                          ? o.confirmedOffline
+                          : o.unpaidRequest
                       }
                     />
                   </td>
@@ -205,8 +210,8 @@ export default function AdminOrdersPage() {
                       href={`/admin/orders/${order.id}`}
                       className={adminCompactBtn}
                     >
-                      <Eye size={12} />
-                      Manage
+                      <Eye size={12} aria-hidden="true" />
+                      {o.manage}
                     </Link>
                   </td>
                 </tr>

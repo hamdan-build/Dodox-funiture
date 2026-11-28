@@ -28,8 +28,12 @@ import {
   X,
 } from "lucide-react";
 import { apiRequest } from "@/components/admin/api-client";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { ThemeSwitcher } from "@/components/ui/theme-switcher";
+import { translateRole } from "@/lib/i18n";
 import type { PermissionKey } from "@/lib/server/permissions/definitions";
-import { cn, formatRwf, initials } from "@/lib/utils";
+import { cn, initials } from "@/lib/utils";
 import { useUiStore } from "@/store/ui";
 
 export interface AdminProfileSummary {
@@ -41,129 +45,6 @@ export interface AdminProfileSummary {
   roleNames: string[];
   permissions: PermissionKey[];
 }
-
-interface NavGroup {
-  title: string;
-  items: {
-    label: string;
-    href: string;
-    icon: typeof LayoutDashboard;
-    permission?: PermissionKey;
-  }[];
-}
-
-const NAV_GROUPS: NavGroup[] = [
-  {
-    title: "Overview",
-    items: [
-      { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-      {
-        label: "Reports & Analytics",
-        href: "/admin/reports",
-        icon: BarChart3,
-        permission: "reports.read",
-      },
-    ],
-  },
-  {
-    title: "Commerce",
-    items: [
-      {
-        label: "Order Requests",
-        href: "/admin/orders",
-        icon: ShoppingBag,
-        permission: "orders.read",
-      },
-      {
-        label: "Products",
-        href: "/admin/products",
-        icon: Package,
-        permission: "products.read",
-      },
-      {
-        label: "Categories & Collections",
-        href: "/admin/categories",
-        icon: FolderTree,
-        permission: "categories.manage",
-      },
-      {
-        label: "Inventory & Stock",
-        href: "/admin/inventory",
-        icon: Boxes,
-        permission: "inventory.manage",
-      },
-      {
-        label: "Customers",
-        href: "/admin/customers",
-        icon: Users,
-        permission: "customers.read",
-      },
-      {
-        label: "Discounts & Coupons",
-        href: "/admin/promotions",
-        icon: Tag,
-        permission: "promotions.manage",
-      },
-    ],
-  },
-  {
-    title: "Concierge & Marketing",
-    items: [
-      {
-        label: "Atelier Enquiries",
-        href: "/admin/enquiries/atelier",
-        icon: Compass,
-        permission: "enquiries.manage",
-      },
-      {
-        label: "Contact Messages",
-        href: "/admin/enquiries/contact",
-        icon: MessageSquare,
-        permission: "enquiries.manage",
-      },
-      {
-        label: "Newsletter List",
-        href: "/admin/newsletter",
-        icon: Mail,
-        permission: "enquiries.manage",
-      },
-    ],
-  },
-  {
-    title: "Content & Assets",
-    items: [
-      {
-        label: "Journal & Site Content",
-        href: "/admin/content",
-        icon: FileText,
-        permission: "content.manage",
-      },
-      {
-        label: "Media Library (R2)",
-        href: "/admin/media",
-        icon: ImageIcon,
-        permission: "media.manage",
-      },
-    ],
-  },
-  {
-    title: "Administration",
-    items: [
-      {
-        label: "Website Settings",
-        href: "/admin/settings",
-        icon: Settings,
-        permission: "settings.manage",
-      },
-      {
-        label: "Staff & Audit Logs",
-        href: "/admin/staff",
-        icon: Shield,
-        permission: "staff.manage",
-      },
-    ],
-  },
-];
 
 interface NotificationItem {
   id: string;
@@ -214,6 +95,7 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { dict, f, formatRwf } = useI18n();
   const pushToast = useUiStore((s) => s.pushToast);
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -223,12 +105,151 @@ export function AdminShell({
 
   const [searchTerm, setSearchTerm] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchResults, setSearchResults] = useState<SearchResults | null>(null);
+  const [searchResults, setSearchResults] = useState<SearchResults | null>(
+    null,
+  );
   const [loggingOut, setLoggingOut] = useState(false);
 
   const isSuper = admin.roles.includes("super_admin");
   const canAccess = (perm?: PermissionKey) =>
     !perm || isSuper || admin.permissions.includes(perm);
+
+  const navGroups = [
+    {
+      title: dict.admin.shell.groupOverview,
+      items: [
+        {
+          label: dict.admin.shell.navDashboard,
+          href: "/admin",
+          icon: LayoutDashboard,
+        },
+        {
+          label: dict.admin.shell.navReports,
+          href: "/admin/reports",
+          icon: BarChart3,
+          permission: "reports.read" as PermissionKey,
+        },
+      ],
+    },
+    {
+      title: dict.admin.shell.groupCommerce,
+      items: [
+        {
+          label: dict.admin.shell.navOrders,
+          href: "/admin/orders",
+          icon: ShoppingBag,
+          permission: "orders.read" as PermissionKey,
+        },
+        {
+          label: dict.admin.shell.navProducts,
+          href: "/admin/products",
+          icon: Package,
+          permission: "products.read" as PermissionKey,
+        },
+        {
+          label: dict.admin.shell.navCategories,
+          href: "/admin/categories",
+          icon: FolderTree,
+          permission: "categories.manage" as PermissionKey,
+        },
+        {
+          label: dict.admin.shell.navInventory,
+          href: "/admin/inventory",
+          icon: Boxes,
+          permission: "inventory.manage" as PermissionKey,
+        },
+        {
+          label: dict.admin.shell.navCustomers,
+          href: "/admin/customers",
+          icon: Users,
+          permission: "customers.read" as PermissionKey,
+        },
+        {
+          label: dict.admin.shell.navPromotions,
+          href: "/admin/promotions",
+          icon: Tag,
+          permission: "promotions.manage" as PermissionKey,
+        },
+      ],
+    },
+    {
+      title: dict.admin.shell.groupConcierge,
+      items: [
+        {
+          label: dict.admin.shell.navAtelier,
+          href: "/admin/enquiries/atelier",
+          icon: Compass,
+          permission: "enquiries.manage" as PermissionKey,
+        },
+        {
+          label: dict.admin.shell.navContact,
+          href: "/admin/enquiries/contact",
+          icon: MessageSquare,
+          permission: "enquiries.manage" as PermissionKey,
+        },
+        {
+          label: dict.admin.shell.navNewsletter,
+          href: "/admin/newsletter",
+          icon: Mail,
+          permission: "enquiries.manage" as PermissionKey,
+        },
+      ],
+    },
+    {
+      title: dict.admin.shell.groupContent,
+      items: [
+        {
+          label: dict.admin.shell.navContent,
+          href: "/admin/content",
+          icon: FileText,
+          permission: "content.manage" as PermissionKey,
+        },
+        {
+          label: dict.admin.shell.navMedia,
+          href: "/admin/media",
+          icon: ImageIcon,
+          permission: "media.manage" as PermissionKey,
+        },
+      ],
+    },
+    {
+      title: dict.admin.shell.groupAdmin,
+      items: [
+        {
+          label: dict.admin.shell.navSettings,
+          href: "/admin/settings",
+          icon: Settings,
+          permission: "settings.manage" as PermissionKey,
+        },
+        {
+          label: dict.admin.shell.navStaff,
+          href: "/admin/staff",
+          icon: Shield,
+          permission: "staff.manage" as PermissionKey,
+        },
+      ],
+    },
+  ];
+
+  const segmentLabelMap: Record<string, string> = {
+    admin: dict.admin.shell.navDashboard,
+    reports: dict.admin.shell.navReports,
+    orders: dict.admin.shell.navOrders,
+    products: dict.admin.shell.navProducts,
+    new: dict.admin.products.addPiece,
+    categories: dict.admin.shell.navCategories,
+    inventory: dict.admin.shell.navInventory,
+    customers: dict.admin.shell.navCustomers,
+    promotions: dict.admin.shell.navPromotions,
+    enquiries: dict.admin.shell.groupConcierge,
+    atelier: dict.admin.shell.navAtelier,
+    contact: dict.admin.shell.navContact,
+    newsletter: dict.admin.shell.navNewsletter,
+    content: dict.admin.shell.navContent,
+    media: dict.admin.shell.navMedia,
+    settings: dict.admin.shell.navSettings,
+    staff: dict.admin.shell.navStaff,
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -290,8 +311,8 @@ export function AdminShell({
     try {
       await apiRequest("/api/admin/auth/logout", { method: "POST" });
       pushToast({
-        title: "Signed out",
-        description: "Your admin session has been closed.",
+        title: dict.admin.shell.signedOutTitle,
+        description: dict.admin.shell.signedOutDesc,
         variant: "info",
       });
       router.push("/admin/login");
@@ -307,37 +328,40 @@ export function AdminShell({
   };
 
   const segments = pathname.split("/").filter(Boolean);
+  const primaryRoleLabel = admin.roles[0]
+    ? translateRole(dict, admin.roles[0])
+    : (admin.roleNames[0] ?? "Staff");
 
   const renderSidebarContent = () => (
-    <div className="flex h-full flex-col bg-ink text-ivory">
-      <div className="flex h-16 items-center justify-between border-b border-ivory/10 px-5">
+    <div className="flex h-full flex-col border-r border-border-sidebar bg-bg-sidebar text-fg-sidebar">
+      <div className="flex h-16 items-center justify-between border-b border-border-sidebar px-5">
         <Link href="/admin" className="flex flex-col">
-          <span className="font-display text-xl tracking-[0.14em] text-ivory">
+          <span className="font-display text-xl tracking-[0.14em] text-fg-sidebar">
             DODOX
           </span>
-          <span className="text-[8.5px] uppercase tracking-[0.26em] text-taupe">
-            Atelier Operations
+          <span className="text-[8.5px] uppercase tracking-[0.26em] text-fg-sidebar-muted">
+            {dict.admin.shell.subtitle}
           </span>
         </Link>
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="flex h-8 w-8 items-center justify-center border border-ivory/15 text-ivory/80 transition-colors hover:border-bronze hover:bg-ivory/10 hover:text-ivory active:bg-ivory/15 lg:hidden"
-          aria-label="Close sidebar"
+          className="flex h-8 w-8 items-center justify-center border border-border-sidebar text-fg-sidebar/80 transition-colors hover:border-cream/40 hover:bg-bg-sidebar-hover hover:text-fg-sidebar lg:hidden"
+          aria-label={dict.admin.shell.closeSidebar}
         >
-          <X size={18} />
+          <X size={18} aria-hidden="true" />
         </button>
       </div>
 
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
-        {NAV_GROUPS.map((group) => {
+        {navGroups.map((group) => {
           const visibleItems = group.items.filter((item) =>
             canAccess(item.permission),
           );
           if (visibleItems.length === 0) return null;
           return (
             <div key={group.title}>
-              <p className="mb-1.5 px-2.5 text-[9px] font-medium uppercase tracking-[0.22em] text-ivory/45">
+              <p className="mb-1.5 px-2.5 text-[9px] font-medium uppercase tracking-[0.22em] text-fg-sidebar-muted/75">
                 {group.title}
               </p>
               <ul className="space-y-0.5">
@@ -349,13 +373,13 @@ export function AdminShell({
                         href={item.href}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex items-center gap-2.5 px-2.5 py-2 text-[12px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze",
+                          "flex items-center gap-2.5 px-2.5 py-2 text-[12px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream",
                           active
-                            ? "bg-bronze font-medium text-ivory hover:bg-bronze-dark hover:text-ivory active:bg-bronze-dark"
-                            : "text-ivory/80 hover:bg-ivory/10 hover:text-ivory active:bg-ivory/15",
+                            ? "bg-bg-sidebar-active font-medium text-cream"
+                            : "text-fg-sidebar/82 hover:bg-bg-sidebar-hover hover:text-fg-sidebar",
                         )}
                       >
-                        <item.icon size={15} strokeWidth={1.5} />
+                        <item.icon size={15} strokeWidth={1.5} aria-hidden="true" />
                         <span className="truncate">{item.label}</span>
                       </Link>
                     </li>
@@ -367,33 +391,33 @@ export function AdminShell({
         })}
       </nav>
 
-      <div className="border-t border-ivory/10 p-4">
+      <div className="border-t border-border-sidebar p-4">
         <Link
           href="/"
           target="_blank"
-          className="flex items-center justify-between border border-ivory/15 bg-ivory/5 px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-ivory/80 transition-colors duration-200 hover:border-bronze/70 hover:bg-ivory/10 hover:text-ivory active:bg-ivory/15"
+          className="flex items-center justify-between border border-border-sidebar bg-cream/[0.04] px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-fg-sidebar/85 transition-colors duration-200 hover:border-cream/40 hover:bg-bg-sidebar-hover hover:text-fg-sidebar"
         >
-          <span>Public Storefront</span>
-          <ExternalLink size={12} />
+          <span>{dict.admin.shell.publicStorefront}</span>
+          <ExternalLink size={12} aria-hidden="true" />
         </Link>
         <div className="mt-3 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate text-[12px] font-medium text-ivory">
+            <p className="truncate text-[12px] font-medium text-fg-sidebar">
               {admin.firstName} {admin.lastName}
             </p>
-            <p className="truncate text-[10px] text-taupe">
-              {admin.roleNames[0] ?? "Staff"}
+            <p className="truncate text-[10px] text-fg-sidebar-muted">
+              {primaryRoleLabel}
             </p>
           </div>
           <button
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="flex h-8 w-8 shrink-0 items-center justify-center border border-ivory/15 text-ivory/80 transition-colors duration-200 hover:border-bronze hover:bg-ivory/10 hover:text-ivory active:bg-ivory/15 disabled:opacity-50"
-            title="Sign out"
-            aria-label="Sign out"
+            className="flex h-8 w-8 shrink-0 items-center justify-center border border-border-sidebar text-fg-sidebar/85 transition-colors duration-200 hover:border-cream/45 hover:bg-bg-sidebar-hover hover:text-fg-sidebar disabled:opacity-50"
+            title={dict.admin.shell.signOut}
+            aria-label={dict.admin.shell.signOut}
           >
-            <LogOut size={14} />
+            <LogOut size={14} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -401,20 +425,22 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#f4efe5] text-ink">
-      {/* Desktop Sidebar */}
+    <div className="min-h-screen bg-bg-app text-fg-primary">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block">
         {renderSidebarContent()}
       </aside>
 
-      {/* Mobile Sidebar Drawer */}
       {mobileOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+        >
           <button
             type="button"
-            aria-label="Close navigation"
+            aria-label={dict.admin.shell.closeNav}
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 bg-ink/60"
+            className="fixed inset-0 bg-overlay backdrop-blur-[1px]"
           />
           <div className="relative h-full w-72 max-w-[85vw]">
             {renderSidebarContent()}
@@ -423,39 +449,41 @@ export function AdminShell({
       ) : null}
 
       <div className="flex min-h-screen flex-col lg:pl-64">
-        {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-parchment/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border-default bg-bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="flex h-9 w-9 items-center justify-center border border-line bg-ivory text-ink transition-colors duration-200 hover:border-bronze hover:bg-shell hover:text-ink active:bg-sand lg:hidden"
-              aria-label="Open navigation"
+              className="flex h-9 w-9 shrink-0 items-center justify-center border border-border-default bg-bg-input text-fg-primary transition-colors duration-200 hover:border-border-strong hover:bg-bg-hover lg:hidden"
+              aria-label={dict.admin.shell.openNav}
             >
-              <Menu size={17} />
+              <Menu size={17} aria-hidden="true" />
             </button>
 
-            {/* Breadcrumb */}
             <nav
-              aria-label="Admin breadcrumb"
-              className="hidden items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-muted sm:flex"
+              aria-label={dict.admin.shell.breadcrumbAria}
+              className="hidden items-center gap-1.5 truncate text-[11px] uppercase tracking-[0.14em] text-fg-muted sm:flex"
             >
               {segments.map((seg, index) => {
                 const href = "/" + segments.slice(0, index + 1).join("/");
                 const isLast = index === segments.length - 1;
+                const displayLabel =
+                  segmentLabelMap[seg] ?? seg.replace(/-/g, " ");
                 return (
                   <span key={href} className="flex items-center gap-1.5">
-                    {index > 0 ? <ChevronRight size={11} /> : null}
+                    {index > 0 ? (
+                      <ChevronRight size={11} aria-hidden="true" />
+                    ) : null}
                     {isLast ? (
-                      <span className="font-medium text-ink">
-                        {seg.replace(/-/g, " ")}
+                      <span className="truncate font-medium text-fg-primary">
+                        {displayLabel}
                       </span>
                     ) : (
                       <Link
                         href={href}
-                        className="transition-colors hover:text-bronze"
+                        className="transition-colors hover:text-accent"
                       >
-                        {seg.replace(/-/g, " ")}
+                        {displayLabel}
                       </Link>
                     )}
                   </span>
@@ -464,11 +492,15 @@ export function AdminShell({
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {/* Global Quick Search */}
             <div className="relative">
-              <div className="flex h-9 w-44 items-center gap-2 border border-line bg-ivory px-2.5 transition-colors focus-within:border-bronze focus-within:bg-parchment sm:w-64">
-                <Search size={13} className="shrink-0 text-muted" />
+              <div className="flex h-9 w-36 items-center gap-2 border border-border-input bg-bg-input px-2.5 transition-colors focus-within:border-border-focus sm:w-56 xl:w-64">
+                <Search
+                  size={13}
+                  className="shrink-0 text-fg-muted"
+                  aria-hidden="true"
+                />
                 <input
                   type="search"
                   value={searchTerm}
@@ -476,9 +508,9 @@ export function AdminShell({
                   onFocus={() => {
                     if (searchResults) setSearchOpen(true);
                   }}
-                  placeholder="Search orders, pieces, clients…"
-                  className="w-full bg-transparent text-[11.5px] text-ink placeholder:text-muted/60 focus:outline-none"
-                  aria-label="Global admin search"
+                  placeholder={dict.admin.shell.searchPlaceholder}
+                  className="w-full bg-transparent text-[11.5px] text-fg-primary placeholder:text-fg-muted/70 focus:outline-none"
+                  aria-label={dict.admin.shell.searchAria}
                 />
                 {searchTerm ? (
                   <button
@@ -487,46 +519,46 @@ export function AdminShell({
                       setSearchTerm("");
                       setSearchOpen(false);
                     }}
-                    className="text-muted transition-colors hover:text-ink"
-                    aria-label="Clear search"
+                    className="text-fg-muted transition-colors hover:text-fg-primary"
+                    aria-label={dict.admin.shell.clearSearch}
                   >
-                    <X size={12} />
+                    <X size={12} aria-hidden="true" />
                   </button>
                 ) : null}
               </div>
 
               {searchOpen && searchResults ? (
-                <div className="absolute right-0 top-11 z-50 w-80 border border-line bg-parchment p-3 shadow-xl sm:w-96">
-                  <div className="flex items-center justify-between border-b border-line/70 pb-2">
-                    <span className="text-[9.5px] uppercase tracking-[0.16em] text-muted">
-                      Quick jump results
+                <div className="absolute right-0 top-11 z-50 w-80 border border-border-default bg-bg-elevated p-3 shadow-xl sm:w-96">
+                  <div className="flex items-center justify-between border-b border-border-default pb-2">
+                    <span className="text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+                      {dict.admin.shell.quickJump}
                     </span>
                     <button
                       type="button"
                       onClick={() => setSearchOpen(false)}
-                      className="px-1.5 py-0.5 text-[10px] text-muted transition-colors hover:bg-shell hover:text-ink"
+                      className="px-1.5 py-0.5 text-[10px] text-fg-muted transition-colors hover:bg-bg-hover hover:text-fg-primary"
                     >
-                      Close
+                      {dict.common.close}
                     </button>
                   </div>
 
                   <div className="max-h-80 space-y-3 overflow-y-auto pt-2 text-[12px]">
                     {searchResults.orders.length > 0 ? (
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.14em] text-bronze">
-                          Orders
+                        <p className="text-[9px] uppercase tracking-[0.14em] text-accent">
+                          {dict.admin.shell.searchOrders}
                         </p>
                         {searchResults.orders.map((ord) => (
                           <Link
                             key={ord.id}
                             href={`/admin/orders/${ord.id}`}
-                            className="mt-1 flex items-center justify-between px-1.5 py-1 text-ink transition-colors hover:bg-shell hover:text-ink"
+                            className="mt-1 flex items-center justify-between px-1.5 py-1 text-fg-primary transition-colors hover:bg-bg-hover"
                           >
                             <span>
                               {ord.reference} · {ord.customerFirstName}{" "}
                               {ord.customerLastName}
                             </span>
-                            <span className="text-[11px] text-muted">
+                            <span className="text-[11px] text-fg-muted">
                               {formatRwf(ord.totalAmount)}
                             </span>
                           </Link>
@@ -536,17 +568,17 @@ export function AdminShell({
 
                     {searchResults.products.length > 0 ? (
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.14em] text-bronze">
-                          Products
+                        <p className="text-[9px] uppercase tracking-[0.14em] text-accent">
+                          {dict.admin.shell.searchProducts}
                         </p>
                         {searchResults.products.map((prod) => (
                           <Link
                             key={prod.id}
                             href={`/admin/products/${prod.id}`}
-                            className="mt-1 flex items-center justify-between px-1.5 py-1 text-ink transition-colors hover:bg-shell hover:text-ink"
+                            className="mt-1 flex items-center justify-between px-1.5 py-1 text-fg-primary transition-colors hover:bg-bg-hover"
                           >
                             <span className="truncate">{prod.name}</span>
-                            <span className="text-[11px] text-muted">
+                            <span className="text-[11px] text-fg-muted">
                               {prod.sku}
                             </span>
                           </Link>
@@ -556,14 +588,14 @@ export function AdminShell({
 
                     {searchResults.customers.length > 0 ? (
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.14em] text-bronze">
-                          Customers
+                        <p className="text-[9px] uppercase tracking-[0.14em] text-accent">
+                          {dict.admin.shell.searchCustomers}
                         </p>
                         {searchResults.customers.map((c) => (
                           <Link
                             key={c.id}
                             href={`/admin/customers/${c.id}`}
-                            className="mt-1 block px-1.5 py-1 text-ink transition-colors hover:bg-shell hover:text-ink"
+                            className="mt-1 block px-1.5 py-1 text-fg-primary transition-colors hover:bg-bg-hover"
                           >
                             {c.firstName} {c.lastName} · {c.email}
                           </Link>
@@ -573,14 +605,14 @@ export function AdminShell({
 
                     {searchResults.enquiries.length > 0 ? (
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.14em] text-bronze">
-                          Atelier Enquiries
+                        <p className="text-[9px] uppercase tracking-[0.14em] text-accent">
+                          {dict.admin.shell.searchEnquiries}
                         </p>
                         {searchResults.enquiries.map((e) => (
                           <Link
                             key={e.id}
                             href="/admin/enquiries/atelier"
-                            className="mt-1 block px-1.5 py-1 text-ink transition-colors hover:bg-shell hover:text-ink"
+                            className="mt-1 block px-1.5 py-1 text-fg-primary transition-colors hover:bg-bg-hover"
                           >
                             {e.reference} · {e.name} ({e.furnitureType})
                           </Link>
@@ -592,8 +624,8 @@ export function AdminShell({
                     searchResults.products.length === 0 &&
                     searchResults.customers.length === 0 &&
                     searchResults.enquiries.length === 0 ? (
-                      <p className="py-4 text-center text-[11.5px] text-muted">
-                        No matching records for “{searchTerm}”.
+                      <p className="py-4 text-center text-[11.5px] text-fg-muted">
+                        {f(dict.admin.shell.noMatches, { query: searchTerm })}
                       </p>
                     ) : null}
                   </div>
@@ -601,43 +633,46 @@ export function AdminShell({
               ) : null}
             </div>
 
+            <LanguageSwitcher variant="popover" />
+            <ThemeSwitcher variant="popover" />
+
             {/* Notification Bell */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setNotifOpen((o) => !o)}
                 aria-expanded={notifOpen}
-                className="relative flex h-9 w-9 items-center justify-center border border-line bg-ivory text-ink transition-colors duration-200 hover:border-bronze hover:bg-shell hover:text-ink active:bg-sand"
-                aria-label="Notifications"
+                className="relative flex h-9 w-9 items-center justify-center border border-border-default bg-bg-input text-fg-primary transition-colors duration-200 hover:border-border-strong hover:bg-bg-hover"
+                aria-label={dict.admin.shell.notifications}
               >
-                <Bell size={15} />
+                <Bell size={15} aria-hidden="true" />
                 {unreadCount > 0 ? (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bronze px-1 text-[9px] font-semibold text-ivory">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-semibold text-fg-on-accent">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 ) : null}
               </button>
 
               {notifOpen ? (
-                <div className="absolute right-0 top-11 z-50 w-80 border border-line bg-parchment p-4 shadow-xl sm:w-96">
-                  <div className="flex items-center justify-between border-b border-line pb-2.5">
-                    <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-ink">
-                      Notifications
+                <div className="absolute right-0 top-11 z-50 w-80 border border-border-default bg-bg-elevated p-4 shadow-xl sm:w-96">
+                  <div className="flex items-center justify-between border-b border-border-default pb-2.5">
+                    <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-fg-primary">
+                      {dict.admin.shell.notifications}
                     </p>
                     {unreadCount > 0 ? (
                       <button
                         type="button"
                         onClick={handleMarkAllRead}
-                        className="text-[10px] text-bronze hover:underline"
+                        className="text-[10px] text-accent hover:underline"
                       >
-                        Mark all read
+                        {dict.admin.shell.markAllRead}
                       </button>
                     ) : null}
                   </div>
-                  <div className="max-h-72 divide-y divide-line/60 overflow-y-auto">
+                  <div className="max-h-72 divide-y divide-border-subtle overflow-y-auto">
                     {notifications.length === 0 ? (
-                      <p className="py-6 text-center text-[11.5px] text-muted">
-                        No admin notifications yet.
+                      <p className="py-6 text-center text-[11.5px] text-fg-muted">
+                        {dict.admin.shell.noNotifications}
                       </p>
                     ) : (
                       notifications.map((n) => (
@@ -645,20 +680,22 @@ export function AdminShell({
                           key={n.id}
                           className={cn(
                             "py-2.5 text-[11.5px]",
-                            !n.isRead && "bg-ivory/70 px-2 -mx-2",
+                            !n.isRead && "-mx-2 bg-bg-selected px-2",
                           )}
                         >
                           {n.href ? (
                             <Link
                               href={n.href}
-                              className="font-medium text-ink hover:text-bronze"
+                              className="font-medium text-fg-primary hover:text-accent"
                             >
                               {n.title}
                             </Link>
                           ) : (
-                            <p className="font-medium text-ink">{n.title}</p>
+                            <p className="font-medium text-fg-primary">
+                              {n.title}
+                            </p>
                           )}
-                          <p className="mt-0.5 text-[11px] text-muted">
+                          <p className="mt-0.5 text-[11px] text-fg-muted">
                             {n.body}
                           </p>
                         </div>
@@ -670,18 +707,17 @@ export function AdminShell({
             </div>
 
             {/* Staff Initials Badge */}
-            <div className="hidden items-center gap-2 border border-line bg-ivory px-2.5 py-1.5 md:flex">
-              <span className="flex h-6 w-6 items-center justify-center bg-bronze text-[10px] font-medium text-ivory">
+            <div className="hidden items-center gap-2 border border-border-default bg-bg-input px-2.5 py-1.5 xl:flex">
+              <span className="flex h-6 w-6 items-center justify-center bg-accent text-[10px] font-medium text-fg-on-accent">
                 {initials(`${admin.firstName} ${admin.lastName}`)}
               </span>
-              <span className="text-[11px] font-medium text-ink">
+              <span className="text-[11px] font-medium text-fg-primary">
                 {admin.firstName}
               </span>
             </div>
           </div>
         </header>
 
-        {/* Main Workspace Content */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>

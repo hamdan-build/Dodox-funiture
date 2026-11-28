@@ -6,9 +6,13 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Lock, ShieldCheck } from "lucide-react";
 import { apiRequest } from "@/components/admin/api-client";
 import { adminInputClass, adminPrimaryBtn } from "@/components/admin/ui";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { ThemeSwitcher } from "@/components/ui/theme-switcher";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const { dict } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -42,48 +46,53 @@ export default function AdminLoginPage() {
       router.refresh();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not sign in. Please try again.",
+        err instanceof Error ? err.message : dict.admin.auth.loginErrorFallback,
       );
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f4efe5] px-4 py-12">
-      <div className="w-full max-w-md border border-line bg-parchment p-7 sm:p-9">
+    <div className="flex min-h-screen flex-col justify-between bg-bg-app px-4 py-8 text-fg-primary">
+      <div className="mx-auto flex w-full max-w-md items-center justify-end gap-2">
+        <LanguageSwitcher variant="popover" />
+        <ThemeSwitcher variant="popover" />
+      </div>
+
+      <div className="mx-auto my-8 w-full max-w-md border border-border-default bg-bg-card p-7 sm:p-9">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.24em] text-bronze">
-              DODOX Furniture
+            <p className="text-[10px] uppercase tracking-[0.24em] text-accent">
+              {dict.admin.auth.brandEyebrow}
             </p>
-            <h1 className="mt-1 font-display text-3xl text-ink">
-              Atelier Administration
+            <h1 className="mt-1 font-display text-3xl text-fg-primary">
+              {dict.admin.auth.loginTitle}
             </h1>
           </div>
-          <span className="flex h-10 w-10 items-center justify-center border border-line bg-ivory text-bronze">
-            <Lock size={16} />
+          <span className="flex h-10 w-10 items-center justify-center border border-border-default bg-bg-input text-accent">
+            <Lock size={16} aria-hidden="true" />
           </span>
         </div>
 
-        <p className="mt-2 text-[12px] leading-relaxed text-muted">
-          Authorized staff access only. Sessions are audited and rate-limited.
+        <p className="mt-2 text-[12px] leading-relaxed text-fg-muted">
+          {dict.admin.auth.loginSubtitle}
         </p>
 
         {bootstrapAvailable ? (
-          <div className="mt-4 border border-bronze/40 bg-peach/50 p-3.5 text-[11.5px] text-ink">
+          <div className="mt-4 border border-accent/40 bg-bg-selected p-3.5 text-[11.5px] text-fg-primary">
             <p className="flex items-center gap-1.5 font-medium">
-              <ShieldCheck size={14} className="text-bronze" />
-              First-time setup available
+              <ShieldCheck size={14} className="text-accent" aria-hidden="true" />
+              {dict.admin.auth.firstSetupAvailable}
             </p>
-            <p className="mt-1 text-ink-soft">
-              No staff accounts exist in D1 yet.{" "}
+            <p className="mt-1 text-fg-secondary">
+              {dict.admin.auth.firstSetupBody}{" "}
               <Link
                 href="/admin/bootstrap"
-                className="font-medium text-bronze underline"
+                className="font-medium text-accent underline"
               >
-                Bootstrap initial Super Admin
+                {dict.admin.auth.bootstrapLink}
               </Link>{" "}
-              using your server bootstrap token.
+              {dict.admin.auth.bootstrapUsingToken}
             </p>
           </div>
         ) : null}
@@ -92,9 +101,9 @@ export default function AdminLoginPage() {
           <div>
             <label
               htmlFor="admin-email"
-              className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.16em] text-ink/70"
+              className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.16em] text-fg-secondary"
             >
-              Staff Email
+              {dict.admin.auth.staffEmail}
             </label>
             <input
               id="admin-email"
@@ -112,15 +121,15 @@ export default function AdminLoginPage() {
             <div className="mb-1.5 flex items-center justify-between">
               <label
                 htmlFor="admin-password"
-                className="text-[10px] font-medium uppercase tracking-[0.16em] text-ink/70"
+                className="text-[10px] font-medium uppercase tracking-[0.16em] text-fg-secondary"
               >
-                Password
+                {dict.admin.auth.password}
               </label>
               <Link
                 href="/admin/forgot-password"
-                className="text-[10px] uppercase tracking-[0.12em] text-bronze hover:underline"
+                className="text-[10px] uppercase tracking-[0.12em] text-accent hover:underline"
               >
-                Forgot password?
+                {dict.admin.auth.forgotPassword}
               </Link>
             </div>
             <input
@@ -137,7 +146,7 @@ export default function AdminLoginPage() {
           {error ? (
             <p
               role="alert"
-              className="border border-[#8b3528]/30 bg-[#f5deda] px-3 py-2 text-[11.5px] text-[#8b3528]"
+              className="border border-status-error-border bg-status-error-bg px-3 py-2 text-[11.5px] text-status-error-fg"
             >
               {error}
             </p>
@@ -148,20 +157,22 @@ export default function AdminLoginPage() {
             disabled={submitting}
             className={`${adminPrimaryBtn} h-11 w-full`}
           >
-            {submitting ? "Signing in…" : "Sign in to Admin"}
-            <ArrowRight size={13} />
+            {submitting ? dict.admin.auth.signingIn : dict.admin.auth.signInBtn}
+            <ArrowRight size={13} aria-hidden="true" />
           </button>
         </form>
 
-        <div className="mt-6 border-t border-line/70 pt-4 text-center">
+        <div className="mt-6 border-t border-border-default pt-4 text-center">
           <Link
             href="/"
-            className="text-[10px] uppercase tracking-[0.16em] text-muted hover:text-bronze"
+            className="text-[10px] uppercase tracking-[0.16em] text-fg-muted hover:text-accent"
           >
-            ← Return to public storefront
+            {dict.admin.auth.returnStorefront}
           </Link>
         </div>
       </div>
+
+      <div aria-hidden="true" />
     </div>
   );
 }

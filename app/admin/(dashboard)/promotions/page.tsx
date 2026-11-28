@@ -4,18 +4,18 @@ import { useCallback, useEffect, useState } from "react";
 import { Edit2, Plus, Tag, Trash2 } from "lucide-react";
 import { adminFetch, ClientApiError } from "@/components/admin/api-client";
 import {
-  AdminEmptyState,
-  AdminModal,
-  AdminPageHeader,
   adminCompactBtn,
   adminDangerIconBtn,
   adminDarkBtn,
+  AdminEmptyState,
   adminInputClass,
+  AdminModal,
+  AdminPageHeader,
   adminSecondaryBtn,
   adminSelectClass,
   StatusBadge,
 } from "@/components/admin/ui";
-import { formatRwf } from "@/lib/utils";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { useUiStore } from "@/store/ui";
 
 interface CouponRow {
@@ -49,6 +49,8 @@ interface PromotionRow {
 }
 
 export default function AdminPromotionsPage() {
+  const { dict, formatRwf } = useI18n();
+  const pr = dict.admin.promotions;
   const pushToast = useUiStore((s) => s.pushToast);
   const [coupons, setCoupons] = useState<CouponRow[]>([]);
   const [promotions, setPromotions] = useState<PromotionRow[]>([]);
@@ -81,15 +83,17 @@ export default function AdminPromotionsPage() {
       setPromotions(res.promotions);
     } catch (err) {
       pushToast({
-        title: "Failed to load coupons",
+        title: pr.toastLoadError,
         description:
-          err instanceof ClientApiError ? err.message : "Network error",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [pushToast]);
+  }, [pushToast, pr.toastLoadError, dict.checkout.toastErrorFallback]);
 
   useEffect(() => {
     void load();
@@ -147,7 +151,7 @@ export default function AdminPromotionsPage() {
         }),
       });
       pushToast({
-        title: editingId ? "Coupon updated" : "Coupon created",
+        title: editingId ? pr.toastUpdated : pr.toastCreated,
         description: code.toUpperCase(),
         variant: "success",
       });
@@ -155,9 +159,11 @@ export default function AdminPromotionsPage() {
       await load();
     } catch (err) {
       pushToast({
-        title: "Save failed",
+        title: dict.admin.productEditor.toastSaveFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Invalid coupon fields",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -171,16 +177,18 @@ export default function AdminPromotionsPage() {
         method: "DELETE",
       });
       pushToast({
-        title: "Coupon deleted",
+        title: pr.toastDeleted,
         description: couponCode,
         variant: "info",
       });
       await load();
     } catch (err) {
       pushToast({
-        title: "Delete failed",
+        title: dict.admin.products.toastOpFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Could not delete",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     }
@@ -189,79 +197,85 @@ export default function AdminPromotionsPage() {
   return (
     <div>
       <AdminPageHeader
-        eyebrow="Module 7 · Pricing Incentives"
-        title="Discounts & Coupons"
-        description="Manage authoritative server-validated coupon codes (integer RWF fixed amounts or percentage rules, minimum subtotal gates, caps, and showroom demo toggles)."
+        eyebrow={pr.eyebrow}
+        title={pr.title}
+        description={pr.desc}
         actions={
           <button
             type="button"
             onClick={openNewCoupon}
             className={adminDarkBtn}
           >
-            <Plus size={13} /> New Coupon Code
+            <Plus size={13} aria-hidden="true" /> {pr.newCoupon}
           </button>
         }
       />
 
-      <div className="overflow-x-auto border border-line bg-parchment">
+      <div className="overflow-x-auto border border-border-default bg-bg-card">
         <table className="w-full border-collapse text-left text-[12px]">
           <thead>
-            <tr className="border-b border-line bg-shell/60 text-[9.5px] uppercase tracking-[0.16em] text-muted">
-              <th className="px-4 py-3">Code & Label</th>
-              <th className="px-4 py-3">Benefit</th>
-              <th className="px-4 py-3 text-right">Min Subtotal</th>
-              <th className="px-4 py-3 text-right">Redemptions</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3 text-right">Actions</th>
+            <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+              <th className="px-4 py-3">{pr.colCodeLabel}</th>
+              <th className="px-4 py-3">{pr.colBenefit}</th>
+              <th className="px-4 py-3 text-right">{pr.colMinSubtotal}</th>
+              <th className="px-4 py-3 text-right">{pr.colRedemptions}</th>
+              <th className="px-4 py-3">{dict.common.status}</th>
+              <th className="px-4 py-3 text-right">{dict.common.actions}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line/70">
+          <tbody className="divide-y divide-border-subtle">
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-muted">
-                  Loading coupons...
+                <td
+                  colSpan={6}
+                  className="px-4 py-10 text-center text-fg-muted"
+                >
+                  {dict.common.loading}
                 </td>
               </tr>
             ) : !coupons.length ? (
               <tr>
                 <td colSpan={6} className="p-4">
-                  <AdminEmptyState
-                    title="No coupons configured"
-                    description="Create fixed RWF or percentage discount codes for checkout."
-                  />
+                  <AdminEmptyState title={pr.emptyTitle} description={pr.emptyDesc} />
                 </td>
               </tr>
             ) : (
               coupons.map((c) => (
-                <tr key={c.id} className="hover:bg-shell/35">
+                <tr key={c.id} className="hover:bg-bg-hover/65">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <Tag size={13} className="text-bronze" />
-                      <span className="font-mono text-[12px] font-semibold text-ink">
+                      <Tag
+                        size={13}
+                        className="text-accent"
+                        aria-hidden="true"
+                      />
+                      <span className="font-mono text-[12px] font-semibold text-fg-primary">
                         {c.code}
                       </span>
                       {c.isDemo ? (
-                        <span className="border border-bronze/40 bg-peach/50 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-peach-ink">
-                          Demo Code
+                        <span className="border border-accent/40 bg-peach px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-peach-ink">
+                          {pr.demoBadge}
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-0.5 text-[11.5px] text-muted">{c.label}</p>
+                    <p className="mt-0.5 text-[11.5px] text-fg-muted">
+                      {c.label}
+                    </p>
                   </td>
-                  <td className="px-4 py-3 font-mono text-ink">
+                  <td className="px-4 py-3 font-mono text-fg-primary">
                     {c.discountType === "fixed"
                       ? formatRwf(c.value)
-                      : `${c.value}% off`}
+                      : `${c.value}%`}
                     {c.maximumDiscount ? (
-                      <span className="block text-[10.5px] text-muted">
+                      <span className="block text-[10.5px] text-fg-muted">
                         Cap: {formatRwf(c.maximumDiscount)}
                       </span>
                     ) : null}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-muted">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-fg-muted">
                     {c.minimumSubtotal > 0 ? formatRwf(c.minimumSubtotal) : "—"}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-ink">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-fg-primary">
                     {c.usageCount}
                     {c.usageLimit ? ` / ${c.usageLimit}` : " / ∞"}
                   </td>
@@ -275,15 +289,16 @@ export default function AdminPromotionsPage() {
                         onClick={() => openEditCoupon(c)}
                         className={adminCompactBtn}
                       >
-                        <Edit2 size={11} /> Edit
+                        <Edit2 size={11} aria-hidden="true" />{" "}
+                        {dict.common.edit}
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleDeleteCoupon(c.id, c.code)}
                         className={adminDangerIconBtn}
-                        aria-label={`Delete ${c.code}`}
+                        aria-label={`${dict.common.delete} ${c.code}`}
                       >
-                        <Trash2 size={12} />
+                        <Trash2 size={12} aria-hidden="true" />
                       </button>
                     </div>
                   </td>
@@ -296,17 +311,22 @@ export default function AdminPromotionsPage() {
 
       {promotions.length > 0 ? (
         <div className="mt-8">
-          <h2 className="mb-3 font-display text-2xl text-ink">
-            Seasonal Campaigns
+          <h2 className="mb-3 font-display text-2xl text-fg-primary">
+            {pr.seasonalCampaigns}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {promotions.map((p) => (
-              <div key={p.id} className="border border-line bg-parchment p-4">
+              <div
+                key={p.id}
+                className="border border-border-default bg-bg-card p-4"
+              >
                 <div className="flex items-center justify-between">
-                  <h3 className="font-medium text-ink">{p.name}</h3>
+                  <h3 className="font-medium text-fg-primary">{p.name}</h3>
                   <StatusBadge status={p.isActive ? "active" : "inactive"} />
                 </div>
-                <p className="mt-1 text-[12px] text-muted">{p.description}</p>
+                <p className="mt-1 text-[12px] text-fg-muted">
+                  {p.description}
+                </p>
               </div>
             ))}
           </div>
@@ -315,15 +335,14 @@ export default function AdminPromotionsPage() {
 
       <AdminModal
         open={couponModal}
-        title={editingId ? `Edit Coupon · ${code}` : "Create Coupon Code"}
-        subtitle="Validated server-side during cart quote & checkout submission."
+        title={editingId ? `${pr.editCouponTitle} · ${code}` : pr.createCouponTitle}
         onClose={() => setCouponModal(false)}
       >
         <form onSubmit={handleSaveCoupon} className="space-y-3.5">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Code *
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {pr.codeLabel} *
               </span>
               <input
                 type="text"
@@ -335,15 +354,14 @@ export default function AdminPromotionsPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Display Label *
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {pr.displayLabel} *
               </span>
               <input
                 type="text"
                 required
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
-                placeholder="Showroom House Courtesy"
                 className={`mt-1 ${adminInputClass}`}
               />
             </label>
@@ -351,8 +369,8 @@ export default function AdminPromotionsPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Discount Type
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {pr.discountType}
               </span>
               <select
                 value={discountType}
@@ -361,13 +379,13 @@ export default function AdminPromotionsPage() {
                 }
                 className={`mt-1 ${adminSelectClass}`}
               >
-                <option value="fixed">Fixed Amount (RWF)</option>
-                <option value="percent">Percentage (%)</option>
+                <option value="fixed">{pr.fixedRwf}</option>
+                <option value="percent">{pr.percentType}</option>
               </select>
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                {discountType === "fixed" ? "Amount (RWF)" : "Percentage (1–100)"}
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {discountType === "fixed" ? pr.amountRwf : pr.percentRange}
               </span>
               <input
                 type="number"
@@ -383,8 +401,8 @@ export default function AdminPromotionsPage() {
 
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Min Subtotal (RWF)
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {pr.colMinSubtotal}
               </span>
               <input
                 type="number"
@@ -395,36 +413,34 @@ export default function AdminPromotionsPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Max Discount Cap
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {pr.maxDiscountCap}
               </span>
               <input
                 type="number"
                 min={0}
                 value={maximumDiscount}
                 onChange={(e) => setMaximumDiscount(e.target.value)}
-                placeholder="Optional"
                 className={`mt-1 ${adminInputClass}`}
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Total Usage Cap
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {pr.totalUsageCap}
               </span>
               <input
                 type="number"
                 min={0}
                 value={usageLimit}
                 onChange={(e) => setUsageLimit(e.target.value)}
-                placeholder="Unlimited"
                 className={`mt-1 ${adminInputClass}`}
               />
             </label>
           </div>
 
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              Description
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {dict.admin.categories.description}
             </span>
             <input
               type="text"
@@ -434,41 +450,37 @@ export default function AdminPromotionsPage() {
             />
           </label>
 
-          <div className="flex flex-wrap gap-5 pt-1 text-[12px] text-ink">
+          <div className="flex flex-wrap gap-5 pt-1 text-[12px] text-fg-primary">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="accent-bronze"
+                className="accent-accent"
               />
-              Active at checkout
+              {pr.activeAtCheckout}
             </label>
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={isDemo}
                 onChange={(e) => setIsDemo(e.target.checked)}
-                className="accent-bronze"
+                className="accent-accent"
               />
-              Mark as public Demo Promo Code
+              {pr.markAsDemo}
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <div className="flex justify-end gap-2 border-t border-border-default pt-4">
             <button
               type="button"
               onClick={() => setCouponModal(false)}
               className={adminSecondaryBtn}
             >
-              Cancel
+              {dict.common.cancel}
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className={adminDarkBtn}
-            >
-              {saving ? "Saving..." : "Save Coupon"}
+            <button type="submit" disabled={saving} className={adminDarkBtn}>
+              {saving ? dict.common.saving : pr.saveCoupon}
             </button>
           </div>
         </form>

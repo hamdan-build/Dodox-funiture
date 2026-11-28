@@ -11,7 +11,8 @@ import {
   adminTextareaClass,
   StatusBadge,
 } from "@/components/admin/ui";
-import { formatDate, formatRwf } from "@/lib/utils";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { translateStatus } from "@/lib/i18n";
 import { useUiStore } from "@/store/ui";
 
 interface OrderDetailPayload {
@@ -76,17 +77,17 @@ interface OrderDetailPayload {
   }>;
 }
 
-const ALL_STATUSES = [
-  { value: "received", label: "Received" },
-  { value: "under_review", label: "Under Review" },
-  { value: "confirmed", label: "Confirmed (Reserves Stock)" },
-  { value: "in_production", label: "In Production" },
-  { value: "ready", label: "Ready for Delivery" },
-  { value: "out_for_delivery", label: "Out for Delivery" },
-  { value: "delivered", label: "Delivered (Deducts Stock)" },
-  { value: "cancelled", label: "Cancelled (Releases Stock)" },
-  { value: "rejected", label: "Rejected (Releases Stock)" },
-];
+const ALL_STATUS_VALUES = [
+  "received",
+  "under_review",
+  "confirmed",
+  "in_production",
+  "ready",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
+  "rejected",
+] as const;
 
 export default function AdminOrderDetailPage({
   params,
@@ -94,6 +95,8 @@ export default function AdminOrderDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const { dict, f, formatRwf, formatDate } = useI18n();
+  const o = dict.admin.orders;
   const pushToast = useUiStore((s) => s.pushToast);
 
   const [detail, setDetail] = useState<OrderDetailPayload | null>(null);
@@ -117,14 +120,14 @@ export default function AdminOrderDetailPage({
       setNextStatus(data.order.status);
     } catch (err) {
       pushToast({
-        title: "Failed to load order",
+        title: o.toastLoadError,
         description: err instanceof Error ? err.message : undefined,
         variant: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [id, pushToast]);
+  }, [id, pushToast, o.toastLoadError]);
 
   useEffect(() => {
     loadDetail();
@@ -149,12 +152,15 @@ export default function AdminOrderDetailPage({
       setDetail(updated);
       setStatusNote("");
       pushToast({
-        title: `Order ${updated.order.reference} updated to ${nextStatus}`,
+        title: f(o.toastOrderUpdated, {
+          ref: updated.order.reference,
+          status: translateStatus(dict, nextStatus),
+        }),
         variant: "success",
       });
     } catch (err) {
       pushToast({
-        title: "Status update failed",
+        title: o.toastStatusFailed,
         description: err instanceof Error ? err.message : undefined,
         variant: "error",
       });
@@ -177,10 +183,10 @@ export default function AdminOrderDetailPage({
       );
       setDetail(updated);
       setInternalNote("");
-      pushToast({ title: "Internal note saved", variant: "success" });
+      pushToast({ title: o.toastNoteSaved, variant: "success" });
     } catch (err) {
       pushToast({
-        title: "Failed to add note",
+        title: o.toastNoteFailed,
         description: err instanceof Error ? err.message : undefined,
         variant: "error",
       });
@@ -190,36 +196,40 @@ export default function AdminOrderDetailPage({
   };
 
   if (loading || !detail) {
-    return <div className="h-80 animate-pulse border border-line bg-parchment" />;
+    return (
+      <div className="h-80 animate-pulse border border-border-default bg-bg-card" />
+    );
   }
 
   const { order, address, items, history, notes } = detail;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5 print:border-b-2">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-5 print:border-b-2">
         <div>
           <Link
             href="/admin/orders"
-            className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-muted hover:text-ink print:hidden"
+            className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-fg-muted hover:text-fg-primary print:hidden"
           >
-            <ArrowLeft size={13} />
-            Back to Orders
+            <ArrowLeft size={13} aria-hidden="true" />
+            {o.backToOrders}
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-3xl text-ink">{order.reference}</h1>
+            <h1 className="font-display text-3xl text-fg-primary">
+              {order.reference}
+            </h1>
             <StatusBadge status={order.status} />
             <StatusBadge
               status={order.paymentStatus}
               label={
                 order.paymentStatus === "confirmed_offline"
-                  ? "Confirmed Offline"
-                  : "Unpaid Order Request"
+                  ? o.confirmedOffline
+                  : o.unpaidRequest
               }
             />
           </div>
-          <p className="mt-1 text-xs text-muted">
-            Submitted {formatDate(order.createdAt)} · No online payment collected
+          <p className="mt-1 text-xs text-fg-muted">
+            {f(o.submittedNoPayment, { date: formatDate(order.createdAt) })}
           </p>
         </div>
 
@@ -228,42 +238,44 @@ export default function AdminOrderDetailPage({
           onClick={() => window.print()}
           className={`${adminSecondaryBtn} print:hidden`}
         >
-          <Printer size={14} />
-          Print Order Sheet
+          <Printer size={14} aria-hidden="true" />
+          {o.printSheet}
         </button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left 2 Columns: Line items, Address, Audit History */}
         <div className="space-y-6 lg:col-span-2">
-          {/* Items */}
-          <section className="border border-line/80 bg-parchment p-5">
-            <h2 className="font-display text-xl text-ink">
-              Requested Pieces ({order.itemCount})
+          <section className="border border-border-default bg-bg-card p-5">
+            <h2 className="font-display text-xl text-fg-primary">
+              {f(o.requestedPiecesHeading, { count: order.itemCount })}
             </h2>
-            <div className="mt-4 divide-y divide-line/60">
+            <div className="mt-4 divide-y divide-border-subtle">
               {items.map((item) => (
                 <div key={item.id} className="flex items-center gap-4 py-3.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.productImage}
                     alt={item.productName}
-                    className="h-16 w-14 shrink-0 border border-line object-cover print:hidden"
+                    className="h-16 w-14 shrink-0 border border-border-default object-cover print:hidden"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-ink">{item.productName}</p>
-                    <p className="text-xs text-muted">
+                    <p className="font-medium text-fg-primary">
+                      {item.productName}
+                    </p>
+                    <p className="text-xs text-fg-muted">
                       SKU: {item.productSku ?? "—"} · {item.variantSummary}
                     </p>
-                    <p className="text-[11px] text-muted">
-                      Lead time snapshot: {item.leadTimeAtOrder}
+                    <p className="text-[11px] text-fg-muted">
+                      {f(o.leadTimeSnapshot, {
+                        leadTime: item.leadTimeAtOrder,
+                      })}
                     </p>
                   </div>
                   <div className="text-right text-xs">
-                    <p className="text-muted">
+                    <p className="text-fg-muted">
                       {formatRwf(item.unitPrice)} × {item.quantity}
                     </p>
-                    <p className="mt-0.5 font-medium text-ink">
+                    <p className="mt-0.5 font-medium text-fg-primary">
                       {formatRwf(item.lineTotal)}
                     </p>
                   </div>
@@ -271,29 +283,41 @@ export default function AdminOrderDetailPage({
               ))}
             </div>
 
-            <div className="mt-4 space-y-2 border-t border-line pt-4 text-xs">
+            <div className="mt-4 space-y-2 border-t border-border-default pt-4 text-xs">
               <div className="flex justify-between">
-                <span className="text-muted">Subtotal</span>
-                <span>{formatRwf(order.subtotalAmount)}</span>
+                <span className="text-fg-muted">{dict.common.subtotal}</span>
+                <span className="text-fg-primary">
+                  {formatRwf(order.subtotalAmount)}
+                </span>
               </div>
               {order.discountAmount > 0 && (
-                <div className="flex justify-between text-bronze">
-                  <span>Discount ({order.couponCode})</span>
+                <div className="flex justify-between text-accent">
+                  <span>
+                    {f(dict.cart.drawerPrivilege, {
+                      code: order.couponCode ?? "",
+                    })}
+                  </span>
                   <span>−{formatRwf(order.discountAmount)}</span>
                 </div>
               )}
               {order.careProtectionAmount > 0 && (
                 <div className="flex justify-between">
-                  <span className="text-muted">Atelier Care Protection</span>
-                  <span>{formatRwf(order.careProtectionAmount)}</span>
+                  <span className="text-fg-muted">{dict.cart.careTitle}</span>
+                  <span className="text-fg-primary">
+                    {formatRwf(order.careProtectionAmount)}
+                  </span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-muted">VAT Included</span>
-                <span className="text-muted">{formatRwf(order.vatAmount)}</span>
+                <span className="text-fg-muted">
+                  {dict.checkout.confirmVatIncluded}
+                </span>
+                <span className="text-fg-muted">
+                  {formatRwf(order.vatAmount)}
+                </span>
               </div>
-              <div className="flex justify-between border-t border-line/70 pt-2.5 text-sm font-medium text-ink">
-                <span>Grand Total</span>
+              <div className="flex justify-between border-t border-border-default pt-2.5 text-sm font-medium text-fg-primary">
+                <span>{o.grandTotal}</span>
                 <span className="font-display text-2xl">
                   {formatRwf(order.totalAmount)}
                 </span>
@@ -301,165 +325,166 @@ export default function AdminOrderDetailPage({
             </div>
           </section>
 
-          {/* Delivery & Client */}
-          <section className="border border-line/80 bg-parchment p-5">
-            <h2 className="flex items-center gap-2 font-display text-xl text-ink">
-              <MapPin size={16} className="text-bronze" />
-              Client & Delivery Specification
+          <section className="border border-border-default bg-bg-card p-5">
+            <h2 className="flex items-center gap-2 font-display text-xl text-fg-primary">
+              <MapPin size={16} className="text-accent" aria-hidden="true" />
+              {o.clientDeliverySpec}
             </h2>
             <div className="mt-3 grid gap-4 text-xs sm:grid-cols-2">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Client Contact
+                <p className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {o.clientContact}
                 </p>
-                <p className="mt-1 font-medium text-ink">
+                <p className="mt-1 font-medium text-fg-primary">
                   {order.customerFirstName} {order.customerLastName}
                 </p>
-                <p className="text-ink-soft">{order.customerEmail}</p>
-                <p className="text-ink-soft">{order.customerPhone}</p>
+                <p className="text-fg-secondary">{order.customerEmail}</p>
+                <p className="text-fg-secondary">{order.customerPhone}</p>
                 {order.customerId && (
                   <Link
-                    href={`/admin/customers?highlight=${order.customerId}`}
-                    className="mt-2 inline-block text-[10px] uppercase tracking-[0.14em] text-bronze underline print:hidden"
+                    href={`/admin/customers/${order.customerId}`}
+                    className="mt-2 inline-block text-[10px] uppercase tracking-[0.14em] text-accent underline print:hidden"
                   >
-                    Open customer profile
+                    {o.openCustomerProfile}
                   </Link>
                 )}
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Delivery Address
+                <p className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {dict.checkout.deliveryAddress}
                 </p>
                 {address ? (
-                  <p className="mt-1 leading-relaxed text-ink-soft">
+                  <p className="mt-1 leading-relaxed text-fg-secondary">
                     {address.addressLine}
                     {address.landmark ? `, ${address.landmark}` : ""}
                     <br />
                     {address.district}, {address.city}
                   </p>
                 ) : null}
-                <p className="mt-1.5 text-[10px] uppercase tracking-[0.12em] text-bronze">
+                <p className="mt-1.5 text-[10px] uppercase tracking-[0.12em] text-accent">
                   {order.deliveryMethod === "kigali-white-glove"
-                    ? "Kigali White-Glove Delivery"
-                    : "Regional Courier (Quote Required)"}
+                    ? dict.checkout.methodWhiteGloveTitle
+                    : dict.checkout.confirmRegionalQuote}
                 </p>
               </div>
             </div>
             {order.customerNotes && (
-              <div className="mt-4 border-t border-line/60 pt-3 text-xs">
-                <p className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Client Delivery Notes
+              <div className="mt-4 border-t border-border-subtle pt-3 text-xs">
+                <p className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {o.clientDeliveryNotes}
                 </p>
-                <p className="mt-1 text-ink-soft">{order.customerNotes}</p>
+                <p className="mt-1 text-fg-secondary">{order.customerNotes}</p>
               </div>
             )}
           </section>
 
-          {/* Status History */}
-          <section className="border border-line/80 bg-parchment p-5">
-            <h2 className="font-display text-xl text-ink">
-              Fulfilment Audit Trail
+          <section className="border border-border-default bg-bg-card p-5">
+            <h2 className="font-display text-xl text-fg-primary">
+              {o.auditTrailHeading}
             </h2>
             <ol className="mt-4 space-y-3 text-xs">
               {history.map((h) => (
                 <li
                   key={h.id}
-                  className="border-l-2 border-bronze/50 pl-3.5 py-0.5"
+                  className="border-l-2 border-accent/55 py-0.5 pl-3.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <StatusBadge status={h.toStatus} />
-                      <span className="text-[11px] text-muted">
-                        by {h.actorName}
+                      <span className="text-[11px] text-fg-muted">
+                        {h.actorName}
                       </span>
                     </div>
-                    <span className="text-[11px] text-muted">
+                    <span className="text-[11px] text-fg-muted">
                       {formatDate(h.createdAt)}
                     </span>
                   </div>
-                  <p className="mt-1 text-ink-soft">{h.note}</p>
+                  <p className="mt-1 text-fg-secondary">{h.note}</p>
                 </li>
               ))}
             </ol>
           </section>
         </div>
 
-        {/* Right Column: Status Transition & Staff Notes */}
         <div className="space-y-6 print:hidden">
           <form
             onSubmit={handleStatusUpdate}
-            className="space-y-4 border border-line/80 bg-parchment p-5"
+            className="space-y-4 border border-border-default bg-bg-card p-5"
           >
-            <h2 className="font-display text-xl text-ink">
-              Update Order Status
+            <h2 className="font-display text-xl text-fg-primary">
+              {o.updateStatusHeading}
             </h2>
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Next Status
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {o.nextStatusLabel}
               </label>
               <select
                 value={nextStatus}
                 onChange={(e) => setNextStatus(e.target.value)}
                 className={adminSelectClass}
               >
-                {ALL_STATUSES.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
+                {ALL_STATUS_VALUES.map((st) => (
+                  <option key={st} value={st}>
+                    {translateStatus(dict, st)}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Status Note
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {o.statusNoteLabel}
               </label>
               <textarea
                 rows={3}
                 value={statusNote}
                 onChange={(e) => setStatusNote(e.target.value)}
-                placeholder="Optional note recorded in order timeline…"
+                placeholder={o.statusNotePlaceholder}
                 className={adminTextareaClass}
               />
             </div>
-            <label className="flex items-center gap-2 text-xs text-ink">
+            <label className="flex items-center gap-2 text-xs text-fg-primary">
               <input
                 type="checkbox"
                 checked={customerVisible}
                 onChange={(e) => setCustomerVisible(e.target.checked)}
+                className="accent-accent"
               />
-              Show this note on client /track-order timeline
+              {o.showOnTrackOrder}
             </label>
-            <label className="flex items-center gap-2 text-xs text-ink">
+            <label className="flex items-center gap-2 text-xs text-fg-primary">
               <input
                 type="checkbox"
                 checked={notifyCustomer}
                 onChange={(e) => setNotifyCustomer(e.target.checked)}
+                className="accent-accent"
               />
-              Send status update email to client
+              {o.sendStatusEmail}
             </label>
             <button
               type="submit"
               disabled={savingStatus}
               className={`${adminPrimaryBtn} w-full`}
             >
-              {savingStatus ? "Updating…" : "Save Status Update"}
+              {savingStatus ? o.updatingStatus : o.saveStatusBtn}
             </button>
           </form>
 
-          <section className="space-y-4 border border-line/80 bg-parchment p-5">
-            <h2 className="flex items-center gap-2 font-display text-xl text-ink">
-              <MessageSquarePlus size={16} className="text-bronze" />
-              Internal Staff Notes
+          <section className="space-y-4 border border-border-default bg-bg-card p-5">
+            <h2 className="flex items-center gap-2 font-display text-xl text-fg-primary">
+              <MessageSquarePlus
+                size={16}
+                className="text-accent"
+                aria-hidden="true"
+              />
+              {o.internalNotesHeading}
             </h2>
-            <p className="text-[11px] text-muted">
-              Private notes visible only to authenticated DODOX staff.
-            </p>
+            <p className="text-[11px] text-fg-muted">{o.internalNotesHint}</p>
             <form onSubmit={handleAddInternalNote} className="space-y-2.5">
               <textarea
                 rows={3}
                 value={internalNote}
                 onChange={(e) => setInternalNote(e.target.value)}
-                placeholder="Log call notes, timber batch, payment reference…"
+                placeholder={o.internalNotesPlaceholder}
                 className={adminTextareaClass}
               />
               <button
@@ -467,16 +492,21 @@ export default function AdminOrderDetailPage({
                 disabled={savingNote}
                 className={`${adminSecondaryBtn} w-full`}
               >
-                {savingNote ? "Saving…" : "Add Private Note"}
+                {savingNote ? dict.common.saving : o.addPrivateNoteBtn}
               </button>
             </form>
 
             {notes.length > 0 && (
-              <div className="space-y-2.5 border-t border-line pt-3">
+              <div className="space-y-2.5 border-t border-border-default pt-3">
                 {notes.map((n) => (
-                  <div key={n.id} className="border border-line/60 bg-ivory p-3 text-xs">
-                    <p className="whitespace-pre-wrap text-ink">{n.body}</p>
-                    <p className="mt-1.5 text-[10px] text-muted">
+                  <div
+                    key={n.id}
+                    className="border border-border-default bg-bg-input p-3 text-xs"
+                  >
+                    <p className="whitespace-pre-wrap text-fg-primary">
+                      {n.body}
+                    </p>
+                    <p className="mt-1.5 text-[10px] text-fg-muted">
                       {n.authorName} · {formatDate(n.createdAt)}
                     </p>
                   </div>

@@ -1,38 +1,45 @@
 import Link from "next/link";
+import { Compass } from "lucide-react";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Compass } from "lucide-react";
+import { getServerI18n } from "@/lib/i18n/server";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { dict } = await getServerI18n();
+  const p = dict.pages;
+
   return (
     <div className="container-shell py-16 sm:py-24">
-      <h1 className="sr-only">Page not found</h1>
+      <h1 className="sr-only">{p.notFoundSrTitle}</h1>
       <EmptyState
-        icon={<Compass size={22} strokeWidth={1.3} />}
-        title="This room does not exist"
-        description="The page you are looking for may have moved, or the piece may no longer be part of the collection. The atelier can help you find something close."
-        action="Explore the collection"
+        icon={<Compass size={22} strokeWidth={1.3} aria-hidden="true" />}
+        title={p.notFoundTitle}
+        description={p.notFoundDesc}
+        action={p.notFoundExplore}
         actionHref="/shop"
         secondary={
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/"
-              className="text-[10px] uppercase tracking-[0.14em] text-bronze underline decoration-line underline-offset-4"
+              className="text-[10px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
             >
-              Return home
+              {dict.common.returnHome}
             </Link>
             <Link
               href="/contact"
-              className="text-[10px] uppercase tracking-[0.14em] text-bronze underline decoration-line underline-offset-4"
+              className="text-[10px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
             >
-              Ask the concierge
+              {p.notFoundAskConcierge}
             </Link>
           </div>
         }
       />
       <div className="mx-auto mt-8 max-w-md text-center">
-        <Link href="/custom-atelier" className={buttonStyles({ variant: "light" })}>
-          Begin a bespoke commission
+        <Link
+          href="/custom-atelier"
+          className={buttonStyles({ variant: "light" })}
+        >
+          {p.notFoundCommission}
         </Link>
       </div>
     </div>

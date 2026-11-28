@@ -2,10 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Trash2, Upload } from "lucide-react";
-import {
-  adminFetch,
-  adminUploadFile,
-} from "@/components/admin/api-client";
+import { adminFetch, adminUploadFile } from "@/components/admin/api-client";
 import {
   adminDangerIconBtn,
   adminDarkBtn,
@@ -20,6 +17,7 @@ import {
   ConfirmDialog,
   StatusBadge,
 } from "@/components/admin/ui";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { useUiStore } from "@/store/ui";
 import type { Product } from "@/types";
 
@@ -56,6 +54,8 @@ interface AdminCollection {
 }
 
 export default function AdminCategoriesAndCollectionsPage() {
+  const { dict, f } = useI18n();
+  const c = dict.admin.categories;
   const pushToast = useUiStore((s) => s.pushToast);
   const addToast = useCallback(
     (t: { title: string; description?: string; tone?: "error" | "success" }) =>
@@ -121,14 +121,14 @@ export default function AdminCategoriesAndCollectionsPage() {
       setProducts(res.products);
     } catch (err) {
       addToast({
-        title: "Failed to load taxonomy",
+        title: c.toastLoadError,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [addToast]);
+  }, [addToast, c.toastLoadError]);
 
   useEffect(() => {
     loadAll();
@@ -156,19 +156,19 @@ export default function AdminCategoriesAndCollectionsPage() {
           method: "POST",
           body: JSON.stringify(payload),
         });
-        addToast({ title: "Category created" });
+        addToast({ title: c.toastCatCreated });
       } else {
         await adminFetch(`/api/admin/categories/${catModal.id}`, {
           method: "PUT",
           body: JSON.stringify(payload),
         });
-        addToast({ title: "Category updated" });
+        addToast({ title: c.toastCatUpdated });
       }
       setCatModal(null);
       await loadAll();
     } catch (err) {
       addToast({
-        title: "Failed to save category",
+        title: dict.admin.productEditor.toastSaveFailed,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
@@ -198,19 +198,19 @@ export default function AdminCategoriesAndCollectionsPage() {
           method: "POST",
           body: JSON.stringify(payload),
         });
-        addToast({ title: "Collection created" });
+        addToast({ title: c.toastColCreated });
       } else {
         await adminFetch(`/api/admin/collections/${colModal.id}`, {
           method: "PUT",
           body: JSON.stringify(payload),
         });
-        addToast({ title: "Collection updated" });
+        addToast({ title: c.toastColUpdated });
       }
       setColModal(null);
       await loadAll();
     } catch (err) {
       addToast({
-        title: "Failed to save collection",
+        title: dict.admin.productEditor.toastSaveFailed,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
@@ -228,12 +228,14 @@ export default function AdminCategoriesAndCollectionsPage() {
           ? `/api/admin/categories/${deleteTarget.id}`
           : `/api/admin/collections/${deleteTarget.id}`;
       await adminFetch(path, { method: "DELETE" });
-      addToast({ title: `Deleted "${deleteTarget.name}"` });
+      addToast({
+        title: f(c.toastDeleted, { name: deleteTarget.name }),
+      });
       setDeleteTarget(null);
       await loadAll();
     } catch (err) {
       addToast({
-        title: "Delete blocked",
+        title: c.toastDeleteBlocked,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
@@ -245,9 +247,9 @@ export default function AdminCategoriesAndCollectionsPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        eyebrow="Module 3 · Taxonomy & Merchandising"
-        title="Categories & Curated Collections"
-        description="Organize room categories, display ordering, hero imagery, and signature collections."
+        eyebrow={c.eyebrow}
+        title={c.title}
+        description={c.desc}
         actions={
           tab === "categories" ? (
             <button
@@ -269,8 +271,8 @@ export default function AdminCategoriesAndCollectionsPage() {
               }
               className={adminDarkBtn}
             >
-              <Plus className="h-3.5 w-3.5" />
-              New Category
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              {c.newCategory}
             </button>
           ) : (
             <button
@@ -291,15 +293,19 @@ export default function AdminCategoriesAndCollectionsPage() {
               }
               className={adminDarkBtn}
             >
-              <Plus className="h-3.5 w-3.5" />
-              New Collection
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              {c.newCollection}
             </button>
           )
         }
       />
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-line pb-3" role="tablist" aria-label="Taxonomy sections">
+      <div
+        className="flex flex-wrap gap-1.5 border-b border-border-default pb-3"
+        role="tablist"
+        aria-label={c.title}
+      >
         <button
           type="button"
           role="tab"
@@ -307,7 +313,7 @@ export default function AdminCategoriesAndCollectionsPage() {
           onClick={() => setTab("categories")}
           className={adminTabClass(tab === "categories")}
         >
-          Room Categories ({categories.length})
+          {f(c.tabCategories, { count: categories.length })}
         </button>
         <button
           type="button"
@@ -316,20 +322,20 @@ export default function AdminCategoriesAndCollectionsPage() {
           onClick={() => setTab("collections")}
           className={adminTabClass(tab === "collections")}
         >
-          Curated Collections ({collections.length})
+          {f(c.tabCollections, { count: collections.length })}
         </button>
       </div>
 
       {loading ? (
-        <div className="h-64 animate-pulse border border-line bg-parchment" />
+        <div className="h-64 animate-pulse border border-border-default bg-bg-card" />
       ) : tab === "categories" ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {categories.map((cat) => (
             <div
               key={cat.id}
-              className="flex flex-col overflow-hidden border border-line bg-parchment"
+              className="flex flex-col overflow-hidden border border-border-default bg-bg-card"
             >
-              <div className="relative h-40 bg-sand/60">
+              <div className="relative h-40 bg-bg-raised">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={cat.imageUrl}
@@ -345,29 +351,34 @@ export default function AdminCategoriesAndCollectionsPage() {
               <div className="flex flex-1 flex-col justify-between p-4">
                 <div>
                   <div className="flex items-center justify-between">
-                    <h3 className="font-display text-xl text-ink">
+                    <h3 className="font-display text-xl text-fg-primary">
                       {cat.name}
                     </h3>
-                    <span className="font-mono text-[11px] text-muted">
+                    <span className="font-mono text-[11px] text-fg-muted">
                       #{cat.sortOrder}
                     </span>
                   </div>
-                  <p className="mt-0.5 font-mono text-[11px] text-bronze">
+                  <p className="mt-0.5 font-mono text-[11px] text-accent">
                     /shop?category={cat.slug}
                   </p>
-                  <p className="mt-2 line-clamp-2 text-xs text-ink-soft">
+                  <p className="mt-2 line-clamp-2 text-xs text-fg-secondary">
                     {cat.tagline || cat.description}
                   </p>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-line/70 pt-3 text-xs">
-                  <span className="text-muted">
-                    {cat.productCount} piece{cat.productCount === 1 ? "" : "s"}
+                <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3 text-xs">
+                  <span className="text-fg-muted">
+                    {f(
+                      cat.productCount === 1
+                        ? dict.admin.orders.piecesSingular
+                        : dict.admin.orders.piecesPlural,
+                      { count: cat.productCount },
+                    )}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      aria-label={`Edit category ${cat.name}`}
+                      aria-label={`${dict.common.edit}: ${cat.name}`}
                       onClick={() =>
                         setCatModal({
                           mode: "edit",
@@ -386,11 +397,11 @@ export default function AdminCategoriesAndCollectionsPage() {
                       }
                       className={adminIconBtn}
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
-                      aria-label={`Delete category ${cat.name}`}
+                      aria-label={`${dict.common.delete}: ${cat.name}`}
                       onClick={() =>
                         setDeleteTarget({
                           kind: "category",
@@ -400,7 +411,7 @@ export default function AdminCategoriesAndCollectionsPage() {
                       }
                       className={adminDangerIconBtn}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -413,17 +424,17 @@ export default function AdminCategoriesAndCollectionsPage() {
           {collections.map((col) => (
             <div
               key={col.id}
-              className="flex flex-col justify-between border border-line bg-parchment p-5"
+              className="flex flex-col justify-between border border-border-default bg-bg-card p-5"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-2xl text-ink">
+                  <h3 className="font-display text-2xl text-fg-primary">
                     {col.name}
                   </h3>
                   <div className="flex items-center gap-1.5">
                     {col.isFeatured && (
-                      <span className="border border-bronze/30 bg-shell px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-ink">
-                        Featured
+                      <span className="border border-accent/35 bg-bg-raised px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-fg-primary">
+                        {dict.admin.products.featuredBadge}
                       </span>
                     )}
                     <StatusBadge
@@ -431,22 +442,21 @@ export default function AdminCategoriesAndCollectionsPage() {
                     />
                   </div>
                 </div>
-                <p className="mt-1 font-mono text-[11px] text-bronze">
+                <p className="mt-1 font-mono text-[11px] text-accent">
                   /shop?collection={col.slug}
                 </p>
-                <p className="mt-2 text-xs text-ink-soft">
-                  {col.description || col.tagline || "Curated DODOX collection."}
+                <p className="mt-2 text-xs text-fg-secondary">
+                  {col.description || col.tagline}
                 </p>
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-line/70 pt-3 text-xs">
-                <span className="text-muted">
-                  {col.productCount} assigned piece
-                  {col.productCount === 1 ? "" : "s"}
+              <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3 text-xs">
+                <span className="text-fg-muted">
+                  {f(c.assignedPieces, { count: col.productCount })}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    aria-label={`Edit collection ${col.name}`}
+                    aria-label={`${dict.common.edit}: ${col.name}`}
                     onClick={() =>
                       setColModal({
                         mode: "edit",
@@ -464,11 +474,11 @@ export default function AdminCategoriesAndCollectionsPage() {
                     }
                     className={adminIconBtn}
                   >
-                    <Pencil className="h-3.5 w-3.5" />
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
-                    aria-label={`Delete collection ${col.name}`}
+                    aria-label={`${dict.common.delete}: ${col.name}`}
                     onClick={() =>
                       setDeleteTarget({
                         kind: "collection",
@@ -478,7 +488,7 @@ export default function AdminCategoriesAndCollectionsPage() {
                     }
                     className={adminDangerIconBtn}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -490,15 +500,19 @@ export default function AdminCategoriesAndCollectionsPage() {
       {/* Category Modal */}
       <AdminModal
         open={Boolean(catModal)}
-        title={catModal?.mode === "create" ? "Create Category" : "Edit Category"}
+        title={
+          catModal?.mode === "create"
+            ? c.createCategoryTitle
+            : c.editCategoryTitle
+        }
         onClose={() => setCatModal(null)}
       >
         {catModal && (
           <form onSubmit={handleSaveCategory} className="space-y-3.5">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Name *
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {c.nameLabel} *
                 </label>
                 <input
                   type="text"
@@ -511,8 +525,8 @@ export default function AdminCategoriesAndCollectionsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Short Nav Label *
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {c.shortNavLabel} *
                 </label>
                 <input
                   type="text"
@@ -529,8 +543,8 @@ export default function AdminCategoriesAndCollectionsPage() {
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Slug
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {c.slugLabel}
                 </label>
                 <input
                   type="text"
@@ -542,8 +556,8 @@ export default function AdminCategoriesAndCollectionsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Parent Category
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {c.parentCategory}
                 </label>
                 <select
                   value={catModal.parentId}
@@ -552,19 +566,19 @@ export default function AdminCategoriesAndCollectionsPage() {
                   }
                   className={adminSelectClass}
                 >
-                  <option value="">Top-level</option>
+                  <option value="">{c.topLevel}</option>
                   {categories
-                    .filter((c) => c.id !== catModal.id)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
+                    .filter((cat) => cat.id !== catModal.id)
+                    .map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
                       </option>
                     ))}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Sort Order
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {c.sortOrder}
                 </label>
                 <input
                   type="number"
@@ -581,8 +595,8 @@ export default function AdminCategoriesAndCollectionsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Tagline
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {c.tagline}
               </label>
               <input
                 type="text"
@@ -595,8 +609,8 @@ export default function AdminCategoriesAndCollectionsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Description
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {c.description}
               </label>
               <textarea
                 rows={2}
@@ -610,20 +624,20 @@ export default function AdminCategoriesAndCollectionsPage() {
 
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <label className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Hero Image URL *
+                <label className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {c.heroImageUrl} *
                 </label>
-                <label className="inline-flex cursor-pointer items-center gap-1 text-xs text-bronze underline transition-colors hover:text-bronze-dark">
-                  <Upload className="h-3 w-3" />
-                  Upload to R2
+                <label className="inline-flex cursor-pointer items-center gap-1 text-xs text-accent underline transition-colors hover:text-accent-hover">
+                  <Upload className="h-3 w-3" aria-hidden="true" />
+                  {c.uploadToR2}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/avif"
                     onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      if (!f) return;
+                      const file = e.target.files?.[0];
+                      if (!file) return;
                       const fd = new FormData();
-                      fd.append("file", f);
+                      fd.append("file", file);
                       fd.append("folder", "categories");
                       const res = await adminUploadFile<{
                         asset: { publicUrl: string };
@@ -648,32 +662,28 @@ export default function AdminCategoriesAndCollectionsPage() {
               />
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-ink">
+            <label className="flex items-center gap-2 text-xs text-fg-primary">
               <input
                 type="checkbox"
                 checked={catModal.isPublished}
                 onChange={(e) =>
                   setCatModal({ ...catModal, isPublished: e.target.checked })
                 }
-                className="accent-bronze"
+                className="accent-accent"
               />
-              Published on Storefront
+              {c.publishedOnStorefront}
             </label>
 
-            <div className="flex justify-end gap-2 border-t border-line pt-4">
+            <div className="flex justify-end gap-2 border-t border-border-default pt-4">
               <button
                 type="button"
                 onClick={() => setCatModal(null)}
                 className={adminSecondaryBtn}
               >
-                Cancel
+                {dict.common.cancel}
               </button>
-              <button
-                type="submit"
-                disabled={busy}
-                className={adminDarkBtn}
-              >
-                {busy ? "Saving…" : "Save Category"}
+              <button type="submit" disabled={busy} className={adminDarkBtn}>
+                {busy ? dict.common.saving : c.saveCategory}
               </button>
             </div>
           </form>
@@ -684,7 +694,9 @@ export default function AdminCategoriesAndCollectionsPage() {
       <AdminModal
         open={Boolean(colModal)}
         title={
-          colModal?.mode === "create" ? "Create Collection" : "Edit Collection"
+          colModal?.mode === "create"
+            ? c.createCollectionTitle
+            : c.editCollectionTitle
         }
         onClose={() => setColModal(null)}
       >
@@ -692,8 +704,8 @@ export default function AdminCategoriesAndCollectionsPage() {
           <form onSubmit={handleSaveCollection} className="space-y-3.5">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Collection Name *
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {c.collectionName} *
                 </label>
                 <input
                   type="text"
@@ -706,8 +718,8 @@ export default function AdminCategoriesAndCollectionsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Slug
+                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  {c.slugLabel}
                 </label>
                 <input
                   type="text"
@@ -721,8 +733,8 @@ export default function AdminCategoriesAndCollectionsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Tagline
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {c.tagline}
               </label>
               <input
                 type="text"
@@ -735,8 +747,8 @@ export default function AdminCategoriesAndCollectionsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Description
+              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {c.description}
               </label>
               <textarea
                 rows={2}
@@ -749,16 +761,16 @@ export default function AdminCategoriesAndCollectionsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Assigned Pieces ({colModal.productIds.length})
+              <label className="mb-1.5 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {f(c.assignedPieces, { count: colModal.productIds.length })}
               </label>
-              <div className="max-h-44 space-y-1.5 overflow-y-auto border border-line bg-ivory p-3">
+              <div className="max-h-44 space-y-1.5 overflow-y-auto border border-border-default bg-bg-input p-3">
                 {products.map((prod) => {
                   const checked = colModal.productIds.includes(prod.id);
                   return (
                     <label
                       key={prod.id}
-                      className="flex items-center gap-2 text-xs text-ink"
+                      className="flex items-center gap-2 text-xs text-fg-primary"
                     >
                       <input
                         type="checkbox"
@@ -769,7 +781,7 @@ export default function AdminCategoriesAndCollectionsPage() {
                             : colModal.productIds.filter((x) => x !== prod.id);
                           setColModal({ ...colModal, productIds: next });
                         }}
-                        className="accent-bronze"
+                        className="accent-accent"
                       />
                       <span>{prod.name}</span>
                     </label>
@@ -778,7 +790,7 @@ export default function AdminCategoriesAndCollectionsPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-5 pt-1 text-xs text-ink">
+            <div className="flex items-center gap-5 pt-1 text-xs text-fg-primary">
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -786,9 +798,9 @@ export default function AdminCategoriesAndCollectionsPage() {
                   onChange={(e) =>
                     setColModal({ ...colModal, isFeatured: e.target.checked })
                   }
-                  className="accent-bronze"
+                  className="accent-accent"
                 />
-                Featured Collection
+                {c.featuredCollection}
               </label>
               <label className="flex items-center gap-2">
                 <input
@@ -797,26 +809,22 @@ export default function AdminCategoriesAndCollectionsPage() {
                   onChange={(e) =>
                     setColModal({ ...colModal, isPublished: e.target.checked })
                   }
-                  className="accent-bronze"
+                  className="accent-accent"
                 />
-                Published
+                {c.publishedLabel}
               </label>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-line pt-4">
+            <div className="flex justify-end gap-2 border-t border-border-default pt-4">
               <button
                 type="button"
                 onClick={() => setColModal(null)}
                 className={adminSecondaryBtn}
               >
-                Cancel
+                {dict.common.cancel}
               </button>
-              <button
-                type="submit"
-                disabled={busy}
-                className={adminDarkBtn}
-              >
-                {busy ? "Saving…" : "Save Collection"}
+              <button type="submit" disabled={busy} className={adminDarkBtn}>
+                {busy ? dict.common.saving : c.saveCollection}
               </button>
             </div>
           </form>
@@ -825,9 +833,9 @@ export default function AdminCategoriesAndCollectionsPage() {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title={`Delete ${deleteTarget?.kind === "category" ? "Category" : "Collection"}?`}
-        description={`Remove "${deleteTarget?.name}" from Cloudflare D1?`}
-        confirmLabel="Delete"
+        title={`${dict.common.delete} "${deleteTarget?.name ?? ""}"?`}
+        description={`${dict.common.delete} "${deleteTarget?.name ?? ""}"?`}
+        confirmLabel={dict.common.delete}
         destructive
         loading={busy}
         onCancel={() => setDeleteTarget(null)}

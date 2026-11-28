@@ -1,117 +1,184 @@
+"use client";
+
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
-import { NewsletterForm } from "@/components/forms/newsletter-form";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
-import { footerNav, siteConfig, whatsappLink } from "@/data/site";
+import { NewsletterForm } from "@/components/forms/newsletter-form";
+import { ThemeSwitcher } from "@/components/ui/theme-switcher";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { siteConfig } from "@/data/site";
 
 export function SiteFooter() {
+  const { dict, f } = useI18n();
+  const year = new Date().getFullYear();
+
+  const columns = [
+    {
+      heading: dict.nav.footerColCollections,
+      links: [
+        { label: dict.nav.allFurniture, href: "/shop" },
+        { label: dict.nav.footerLinkLiving, href: "/shop?category=living-room" },
+        { label: dict.nav.footerLinkBedroom, href: "/shop?category=bedroom" },
+        { label: dict.nav.footerLinkDining, href: "/shop?category=dining" },
+        { label: dict.nav.footerLinkOffice, href: "/shop?category=office" },
+        { label: dict.nav.footerLinkOutdoor, href: "/shop?category=outdoor" },
+      ],
+    },
+    {
+      heading: dict.nav.footerColHouse,
+      links: [
+        { label: dict.nav.footerLinkAbout, href: "/about" },
+        { label: dict.nav.footerLinkAtelier, href: "/custom-atelier" },
+        { label: dict.nav.footerLinkJournal, href: "/journal" },
+        { label: dict.nav.footerLinkShowroom, href: "/contact" },
+      ],
+    },
+    {
+      heading: dict.nav.footerColClientCare,
+      links: [
+        { label: dict.nav.trackOrder, href: "/track-order" },
+        { label: dict.nav.footerLinkShipping, href: "/contact#shipping" },
+        { label: dict.nav.footerLinkWhiteGlove, href: "/about#white-glove" },
+        { label: dict.nav.footerLinkWarranty, href: "/about#warranty" },
+        { label: dict.nav.wishlist, href: "/wishlist" },
+        { label: dict.nav.shoppingBag, href: "/cart" },
+      ],
+    },
+  ];
+
   return (
-    <footer className="border-t border-line bg-shell/50">
-      <div className="container-shell pb-24 pt-14 sm:pt-16 lg:pb-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.4fr] lg:gap-8">
+    <footer className="border-t border-border-default bg-bg-raised text-fg-primary">
+      <div className="container-shell py-14 sm:py-16 lg:py-20">
+        <div className="grid gap-10 border-b border-border-default pb-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-16">
+          <div>
+            <p className="eyebrow">{dict.nav.footerPrivateEyebrow}</p>
+            <h2 className="mt-3 font-display text-3xl leading-[1.1] text-fg-primary sm:text-4xl">
+              {dict.nav.footerPrivateTitle}
+            </h2>
+            <p className="mt-3 max-w-lg text-[13px] leading-relaxed text-fg-muted">
+              {dict.nav.footerPrivateDesc}
+            </p>
+          </div>
+          <NewsletterForm variant="footer" />
+        </div>
+
+        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-12">
           <div>
             <Logo />
-            <p className="mt-5 max-w-xs text-[12px] leading-[1.85] text-ink-soft/80">
-              A considered house of furniture for modern Rwandan homes. Sample
-              pieces are drawn for this demonstration storefront and imagined as
-              handcrafted in Kigali.
+            <p className="mt-5 max-w-xs text-[13px] leading-relaxed text-fg-muted">
+              {siteConfig.description}
             </p>
-            <ul className="mt-6 space-y-2.5 text-[12px] text-ink-soft/80">
+            <ul className="mt-6 space-y-2.5 text-[12px] text-fg-secondary">
               <li className="flex items-start gap-2.5">
-                <MapPin size={13} strokeWidth={1.4} className="mt-0.5 shrink-0 text-bronze" />
-                {siteConfig.contact.showroomAddress}
+                <MapPin
+                  size={14}
+                  strokeWidth={1.4}
+                  className="mt-0.5 shrink-0 text-accent"
+                  aria-hidden="true"
+                />
+                <span>{siteConfig.contact.showroomAddress}</span>
               </li>
-              <li>
+              <li className="flex items-center gap-2.5">
+                <Phone
+                  size={14}
+                  strokeWidth={1.4}
+                  className="shrink-0 text-accent"
+                  aria-hidden="true"
+                />
                 <a
                   href={siteConfig.contact.phoneHref}
-                  className="flex items-center gap-2.5 transition-colors hover:text-bronze"
+                  className="transition-colors hover:text-accent"
                 >
-                  <Phone size={13} strokeWidth={1.4} className="shrink-0 text-bronze" />
                   {siteConfig.contact.phone}
                 </a>
               </li>
-              <li>
+              <li className="flex items-center gap-2.5">
+                <Mail
+                  size={14}
+                  strokeWidth={1.4}
+                  className="shrink-0 text-accent"
+                  aria-hidden="true"
+                />
                 <a
                   href={`mailto:${siteConfig.contact.email}`}
-                  className="flex items-center gap-2.5 transition-colors hover:text-bronze"
+                  className="transition-colors hover:text-accent"
                 >
-                  <Mail size={13} strokeWidth={1.4} className="shrink-0 text-bronze" />
                   {siteConfig.contact.email}
                 </a>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Clock
+                  size={14}
+                  strokeWidth={1.4}
+                  className="shrink-0 text-accent"
+                  aria-hidden="true"
+                />
+                <span>{siteConfig.contact.showroomHours}</span>
               </li>
             </ul>
           </div>
 
-          {footerNav.map((column) => (
-            <nav
-              key={column.title}
-              aria-label={column.title}
-            >
-              <h2 className="font-display text-[17px] text-ink">{column.title}</h2>
-              <ul className="mt-4 space-y-2.5">
+          {columns.map((column) => (
+            <div key={column.heading}>
+              <h3 className="text-[10px] font-medium uppercase tracking-[0.2em] text-fg-muted">
+                {column.heading}
+              </h3>
+              <ul className="mt-5 space-y-2.5">
                 {column.links.map((link) => (
-                  <li key={link.href + link.label}>
+                  <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-[11.5px] leading-relaxed text-ink-soft/75 transition-colors hover:text-bronze"
+                      className="text-[13px] text-fg-secondary transition-colors hover:text-accent"
                     >
                       {link.label}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </nav>
-          ))}
-
-          <div>
-            <h2 className="font-display text-[17px] text-ink">
-              Atelier Journal &amp; Releases
-            </h2>
-            <p className="mt-3 text-[11.5px] leading-relaxed text-ink-soft/75">
-              Receive private invitations to seasonal previews and limited
-              editions.
-            </p>
-            <NewsletterForm className="mt-4" />
-            <div className="mt-6 border-t border-line pt-4">
-              <p className="text-[9px] uppercase tracking-[0.16em] text-muted">
-                Concierge
-              </p>
-              <a
-                href={whatsappLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1.5 inline-block text-[11.5px] text-ink-soft underline decoration-line underline-offset-4 transition-colors hover:text-bronze"
-              >
-                Message the atelier on WhatsApp
-              </a>
             </div>
-          </div>
+          ))}
         </div>
 
-        <div className="mt-12 border-t border-line pt-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[10px] uppercase tracking-[0.12em] text-muted">
-              © {new Date().getFullYear()} DODOX Furniture. All rights reserved.
-              Kigali, Rwanda.
-            </p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[9px] uppercase tracking-[0.16em] text-muted">
-              <Link href="/about" className="transition-colors hover:text-bronze">
-                Architectural Journey
-              </Link>
-              <span className="h-3 w-px bg-line" aria-hidden="true" />
-              <Link href="/about" className="transition-colors hover:text-bronze">
-                Ethical Forestry
-              </Link>
-              <span className="h-3 w-px bg-line" aria-hidden="true" />
-              <Link href="/contact" className="transition-colors hover:text-bronze">
-                Kigali Showroom
-              </Link>
-            </div>
+        <div className="flex flex-col gap-4 border-t border-border-default py-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-3">
+            <LanguageSwitcher variant="segmented" />
+            <ThemeSwitcher variant="segmented" />
           </div>
-          <p className="mt-4 max-w-3xl text-[10px] leading-relaxed text-muted/80">
-            {siteConfig.demoNotice} Business details, imagery and product claims
-            shown here are placeholders and require verification before launch.
+          <p className="max-w-xl text-[11px] leading-relaxed text-fg-muted">
+            {dict.nav.footerDemoNotice}
           </p>
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-border-default pt-6 text-[11px] text-fg-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            {f(dict.nav.footerCopyright, { year, name: siteConfig.name })}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[10px] uppercase tracking-[0.16em]">
+            <span>
+              {f(dict.nav.footerCraftedIn, {
+                city: siteConfig.contact.city,
+                country: siteConfig.contact.country,
+              })}
+            </span>
+            <span>{dict.nav.footerPricesInRwf}</span>
+            <a
+              href={siteConfig.social.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-accent"
+            >
+              Instagram
+            </a>
+            <a
+              href={siteConfig.social.pinterest}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-accent"
+            >
+              Pinterest
+            </a>
+          </div>
         </div>
       </div>
     </footer>

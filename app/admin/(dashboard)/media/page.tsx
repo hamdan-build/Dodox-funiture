@@ -9,10 +9,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import {
-  adminFetch,
-  adminUploadFile,
-} from "@/components/admin/api-client";
+import { adminFetch, adminUploadFile } from "@/components/admin/api-client";
 import {
   adminDangerIconBtn,
   adminDarkBtn,
@@ -26,6 +23,7 @@ import {
   adminSelectClass,
   ConfirmDialog,
 } from "@/components/admin/ui";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { useUiStore } from "@/store/ui";
 
 interface MediaAssetItem {
@@ -42,9 +40,19 @@ interface MediaAssetItem {
   createdAt: string;
 }
 
-const FOLDERS = ["all", "products", "categories", "collections", "journal", "banners", "atelier-references"];
+const FOLDERS = [
+  "all",
+  "products",
+  "categories",
+  "collections",
+  "journal",
+  "banners",
+  "atelier-references",
+];
 
 export default function AdminMediaLibraryPage() {
+  const { dict, f } = useI18n();
+  const m = dict.admin.media;
   const pushToast = useUiStore((s) => s.pushToast);
   const addToast = useCallback(
     (t: { title: string; description?: string; tone?: "error" | "success" }) =>
@@ -78,14 +86,14 @@ export default function AdminMediaLibraryPage() {
       setAssets(res.assets);
     } catch (err) {
       addToast({
-        title: "Failed to load media library",
+        title: m.toastLoadError,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [folderFilter, query, addToast]);
+  }, [folderFilter, query, addToast, m.toastLoadError]);
 
   useEffect(() => {
     loadAssets();
@@ -100,17 +108,20 @@ export default function AdminMediaLibraryPage() {
         const fd = new FormData();
         fd.append("file", file);
         fd.append("folder", uploadFolder);
-        fd.append("altText", file.name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "));
+        fd.append(
+          "altText",
+          file.name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "),
+        );
         await adminUploadFile("/api/admin/media", fd);
         successCount += 1;
       }
       addToast({
-        title: `Uploaded ${successCount} image${successCount === 1 ? "" : "s"} to Cloudflare R2`,
+        title: f(m.toastUploaded, { count: successCount }),
       });
       await loadAssets();
     } catch (err) {
       addToast({
-        title: "Upload failed",
+        title: dict.admin.productEditor.toastUploadFailed,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
@@ -131,12 +142,12 @@ export default function AdminMediaLibraryPage() {
           folder: editing.folder,
         }),
       });
-      addToast({ title: "Media metadata updated" });
+      addToast({ title: m.toastUpdated });
       setEditing(null);
       await loadAssets();
     } catch (err) {
       addToast({
-        title: "Update failed",
+        title: dict.admin.productEditor.toastSaveFailed,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
@@ -152,12 +163,12 @@ export default function AdminMediaLibraryPage() {
       await adminFetch(`/api/admin/media/${deleting.id}`, {
         method: "DELETE",
       });
-      addToast({ title: "Media asset removed" });
+      addToast({ title: m.toastDeleted });
       setDeleting(null);
       await loadAssets();
     } catch (err) {
       addToast({
-        title: "Delete failed",
+        title: dict.admin.products.toastOpFailed,
         description: err instanceof Error ? err.message : undefined,
         tone: "error",
       });
@@ -175,28 +186,28 @@ export default function AdminMediaLibraryPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        eyebrow="Module 12 · Cloudflare R2 Storage"
-        title="Media Library"
-        description="Upload JPEG, PNG, WebP, or AVIF assets (max 8 MB) directly to Cloudflare R2 with magic-byte validation, alt-text management, and product reference tracking."
+        eyebrow={m.eyebrow}
+        title={m.title}
+        description={m.desc}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={uploadFolder}
               onChange={(e) => setUploadFolder(e.target.value)}
-              aria-label="Target upload folder"
-              className="h-9 border border-line bg-parchment px-3 text-xs text-ink transition-colors hover:border-taupe focus:border-bronze focus:outline-none"
+              aria-label={m.folderPrefix}
+              className="h-9 border border-border-input bg-bg-card px-3 text-xs text-fg-primary transition-colors hover:border-border-strong focus:border-border-focus focus:outline-none"
             >
-              {FOLDERS.filter((f) => f !== "all").map((f) => (
-                <option key={f} value={f}>
-                  Folder: {f}
+              {FOLDERS.filter((fl) => fl !== "all").map((fl) => (
+                <option key={fl} value={fl}>
+                  {m.folderPrefix}: {fl}
                 </option>
               ))}
             </select>
             <label
-              className={`cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bronze ${adminDarkBtn}`}
+              className={`cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring ${adminDarkBtn}`}
             >
-              <Upload className="h-3.5 w-3.5" />
-              {uploading ? "Uploading…" : "Upload to R2"}
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              {uploading ? m.uploading : m.uploadToR2}
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/avif"
@@ -211,8 +222,12 @@ export default function AdminMediaLibraryPage() {
       />
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-parchment p-4">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Media folder filters">
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-border-default bg-bg-card p-4">
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="group"
+          aria-label={m.folderPrefix}
+        >
           {FOLDERS.map((folder) => (
             <button
               key={folder}
@@ -221,7 +236,7 @@ export default function AdminMediaLibraryPage() {
               onClick={() => setFolderFilter(folder)}
               className={adminFilterPillClass(folderFilter === folder)}
             >
-              {folder}
+              {folder === "all" ? dict.common.all : folder}
             </button>
           ))}
         </div>
@@ -229,7 +244,7 @@ export default function AdminMediaLibraryPage() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Filter by filename or alt text…"
+          placeholder={m.searchPlaceholder}
           className={`max-w-xs ${adminInputClass}`}
         />
       </div>
@@ -237,79 +252,85 @@ export default function AdminMediaLibraryPage() {
       {loading ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-56 animate-pulse border border-line bg-parchment" />
+            <div
+              key={i}
+              className="h-56 animate-pulse border border-border-default bg-bg-card"
+            />
           ))}
         </div>
       ) : assets.length === 0 ? (
-        <AdminEmptyState
-          title="No media assets match this view"
-          description="Upload studio photography to Cloudflare R2 using the Upload button above."
-        />
+        <AdminEmptyState title={m.emptyTitle} description={m.emptyDesc} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {assets.map((asset) => (
             <article
               key={asset.id}
-              className="group flex flex-col overflow-hidden border border-line bg-parchment"
+              className="group flex flex-col overflow-hidden border border-border-default bg-bg-card"
             >
-              <div className="relative aspect-4/3 overflow-hidden bg-sand/60">
+              <div className="relative aspect-4/3 overflow-hidden bg-bg-raised">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={asset.publicUrl}
                   alt={asset.altText || asset.filename}
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                 />
-                <span className="absolute left-2 top-2 bg-ink/85 px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-ivory">
+                <span className="absolute left-2 top-2 bg-espresso/85 px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-cream">
                   {asset.storageDriver.toUpperCase()} · {asset.folder}
                 </span>
               </div>
               <div className="flex flex-1 flex-col justify-between p-3.5">
                 <div>
-                  <p className="truncate text-xs font-medium text-ink" title={asset.filename}>
+                  <p
+                    className="truncate text-xs font-medium text-fg-primary"
+                    title={asset.filename}
+                  >
                     {asset.filename}
                   </p>
-                  <p className="mt-0.5 line-clamp-1 text-[11px] text-muted">
-                    {asset.altText || "No alt text set"}
+                  <p className="mt-0.5 line-clamp-1 text-[11px] text-fg-muted">
+                    {asset.altText || m.noAltText}
                   </p>
                 </div>
-                <div className="mt-3 flex items-center justify-between border-t border-line/70 pt-2.5 text-[11px] text-muted">
+                <div className="mt-3 flex items-center justify-between border-t border-border-subtle pt-2.5 text-[11px] text-fg-muted">
                   <span>
                     {asset.sizeBytes > 0
                       ? `${Math.max(1, Math.round(asset.sizeBytes / 1024))} KB · `
                       : ""}
-                    {asset.assignedCount} product ref{asset.assignedCount === 1 ? "" : "s"}
+                    {f(m.productRefs, { count: asset.assignedCount })}
                   </span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => copyUrl(asset)}
-                      title="Copy asset URL"
-                      aria-label={`Copy URL for ${asset.filename}`}
+                      title={asset.publicUrl}
+                      aria-label={asset.filename}
                       className={adminIconBtn}
                     >
                       {copiedId === asset.id ? (
-                        <Check className="h-3.5 w-3.5 text-forest" />
+                        <Check
+                          className="h-3.5 w-3.5 text-status-success-fg"
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                       )}
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditing({ ...asset })}
-                      title="Edit alt text & folder"
-                      aria-label={`Edit metadata for ${asset.filename}`}
+                      title={dict.common.edit}
+                      aria-label={`${dict.common.edit}: ${asset.filename}`}
                       className={adminIconBtn}
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeleting(asset)}
-                      title="Delete asset"
-                      aria-label={`Delete ${asset.filename}`}
+                      title={dict.common.delete}
+                      aria-label={`${dict.common.delete}: ${asset.filename}`}
                       className={adminDangerIconBtn}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -322,25 +343,28 @@ export default function AdminMediaLibraryPage() {
       {/* Edit Modal */}
       <AdminModal
         open={Boolean(editing)}
-        title="Edit Media Asset Metadata"
+        title={m.editMetadataTitle}
         onClose={() => setEditing(null)}
       >
         {editing && (
           <form onSubmit={handleSaveEdit} className="space-y-4">
-            <div className="flex items-center gap-3 border border-line bg-ivory p-3">
-              <ImageIcon className="h-5 w-5 text-bronze" />
+            <div className="flex items-center gap-3 border border-border-default bg-bg-input p-3">
+              <ImageIcon
+                className="h-5 w-5 text-accent"
+                aria-hidden="true"
+              />
               <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-ink">
+                <p className="truncate text-xs font-medium text-fg-primary">
                   {editing.filename}
                 </p>
-                <p className="truncate font-mono text-[11px] text-muted">
+                <p className="truncate font-mono text-[11px] text-fg-muted">
                   {editing.publicUrl}
                 </p>
               </div>
             </div>
             <div>
-              <label className="mb-1.5 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Alt Text (Accessibility & SEO)
+              <label className="mb-1.5 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {m.altText}
               </label>
               <input
                 type="text"
@@ -352,8 +376,8 @@ export default function AdminMediaLibraryPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[10px] uppercase tracking-[0.14em] text-muted">
-                Folder
+              <label className="mb-1.5 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {m.folderPrefix}
               </label>
               <select
                 value={editing.folder}
@@ -362,27 +386,29 @@ export default function AdminMediaLibraryPage() {
                 }
                 className={adminSelectClass}
               >
-                {FOLDERS.filter((f) => f !== "all").map((f) => (
-                  <option key={f} value={f}>
-                    {f}
+                {FOLDERS.filter((fl) => fl !== "all").map((fl) => (
+                  <option key={fl} value={fl}>
+                    {fl}
                   </option>
                 ))}
               </select>
             </div>
-            <div className="flex justify-end gap-2 border-t border-line pt-4">
+            <div className="flex justify-end gap-2 border-t border-border-default pt-4">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
                 className={adminSecondaryBtn}
               >
-                Cancel
+                {dict.common.cancel}
               </button>
               <button
                 type="submit"
                 disabled={busyAction}
                 className={adminDarkBtn}
               >
-                {busyAction ? "Saving…" : "Save Changes"}
+                {busyAction
+                  ? dict.common.saving
+                  : dict.admin.productEditor.saveChanges}
               </button>
             </div>
           </form>
@@ -392,13 +418,16 @@ export default function AdminMediaLibraryPage() {
       {/* Confirm Delete */}
       <ConfirmDialog
         open={Boolean(deleting)}
-        title="Delete Media Asset?"
+        title={m.deleteAssetTitle}
         description={
           deleting
-            ? `Delete "${deleting.filename}" from Cloudflare R2 and detach it from ${deleting.assignedCount} product gallery reference(s)?`
+            ? f(m.deleteAssetDesc, {
+                name: deleting.filename,
+                count: deleting.assignedCount,
+              })
             : ""
         }
-        confirmLabel="Delete Asset"
+        confirmLabel={m.deleteAssetBtn}
         destructive
         loading={busyAction}
         onCancel={() => setDeleting(null)}

@@ -4,59 +4,98 @@ import { ArrowRight } from "lucide-react";
 import { buttonStyles } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ServiceIcon } from "@/components/ui/service-icon";
-import { atelierWorkflow, timberSwatches } from "@/data/site";
+import { timberSwatches } from "@/data/site";
+import { getServerI18n } from "@/lib/i18n/server";
 
-export function Craftsmanship() {
+export async function Craftsmanship() {
+  const { dict } = await getServerI18n();
+
+  const steps = [
+    {
+      step: "01",
+      title: dict.home.craftStep1Title,
+      description: dict.home.craftStep1Desc,
+    },
+    {
+      step: "02",
+      title: dict.home.craftStep2Title,
+      description: dict.home.craftStep2Desc,
+    },
+    {
+      step: "03",
+      title: dict.home.craftStep3Title,
+      description: dict.home.craftStep3Desc,
+    },
+  ];
+
+  const pills = [
+    {
+      icon: "tree",
+      label: dict.home.craftPill1Label,
+      sub: dict.home.craftPill1Sub,
+    },
+    {
+      icon: "hammer",
+      label: dict.home.craftPill2Label,
+      sub: dict.home.craftPill2Sub,
+    },
+    {
+      icon: "shield",
+      label: dict.home.craftPill3Label,
+      sub: dict.home.craftPill3Sub,
+    },
+  ];
+
   return (
-    <section className="border-t border-line/60 bg-ivory py-16 sm:py-20 lg:py-24">
+    <section className="border-t border-border-default/70 bg-bg-app py-16 sm:py-20 lg:py-24">
       <div className="container-shell">
         <SectionHeading
-          eyebrow="Bespoke architecture & joinery"
-          title="Your Vision. Our Craftsmanship."
-          description="From a full residential scheme to a single piece drawn around your room, every commission begins with a conversation and a measured drawing."
+          eyebrow={dict.home.craftEyebrow}
+          title={dict.home.craftTitle}
+          description={dict.home.craftDescription}
         />
 
         <div className="mt-9 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="flex flex-col border border-line/70 bg-parchment p-3 sm:p-4">
+          <div className="flex flex-col border border-border-default bg-bg-card p-3 sm:p-4">
             <div className="relative aspect-[16/11] w-full overflow-hidden">
               <Image
                 src="/images/atelier/drafting.jpg"
-                alt="Furniture drawings, timber samples and hand tools on an atelier workbench"
+                alt={dict.home.craftImageAlt}
                 fill
                 sizes="(max-width: 1024px) 100vw, 55vw"
                 className="object-cover"
               />
-              <div className="absolute bottom-0 left-0 bg-ink/85 px-4 py-2.5 backdrop-blur-sm">
-                <p className="text-[9px] uppercase tracking-[0.18em] text-ivory/80">
-                  Drawing, sampling, making
+              <div className="absolute bottom-0 left-0 bg-espresso/85 px-4 py-2.5 backdrop-blur-sm">
+                <p className="text-[9px] uppercase tracking-[0.18em] text-cream/85">
+                  {dict.home.craftImageBadge}
                 </p>
               </div>
             </div>
 
             <div className="px-1 pb-1 pt-6">
               <div className="flex items-baseline justify-between gap-4">
-                <h3 className="font-display text-xl text-ink">
-                  Selected Timber Species &amp; Finishes
+                <h3 className="font-display text-xl text-fg-primary">
+                  {dict.home.craftTimberHeading}
                 </h3>
-                <span className="hidden text-[9px] uppercase tracking-[0.14em] text-muted sm:block">
-                  Swatch library
+                <span className="hidden text-[9px] uppercase tracking-[0.14em] text-fg-muted sm:block">
+                  {dict.home.craftSwatchLibrary}
                 </span>
               </div>
-              <div className="mt-4 grid grid-cols-4 gap-2">
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {timberSwatches.map((swatch) => (
                   <div
                     key={swatch.name}
-                    className="border border-line/70 bg-ivory/60 p-2.5 text-center"
+                    className="border border-border-default bg-bg-app/70 p-2.5 text-center"
                   >
                     <span
-                      className="mx-auto block h-7 w-7 rounded-full border border-ink/10"
+                      className="mx-auto block h-7 w-7 rounded-full border border-border-strong"
                       style={{ backgroundColor: swatch.hex }}
                       aria-hidden="true"
                     />
-                    <p className="mt-2 text-[9px] font-medium uppercase leading-tight tracking-[0.08em] text-ink">
+                    <p className="mt-2 text-[9px] font-medium uppercase leading-tight tracking-[0.08em] text-fg-primary">
                       {swatch.name}
                     </p>
-                    <p className="mt-0.5 text-[8px] uppercase tracking-[0.06em] text-muted">
+                    <p className="mt-0.5 text-[8px] uppercase tracking-[0.06em] text-fg-muted">
                       {swatch.note}
                     </p>
                   </div>
@@ -66,17 +105,21 @@ export function Craftsmanship() {
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="border border-line/70 bg-parchment p-5 sm:p-6">
-              <h3 className="font-display text-2xl text-ink">The Bespoke Workflow</h3>
+            <div className="border border-border-default bg-bg-card p-5 sm:p-6">
+              <h3 className="font-display text-2xl text-fg-primary">
+                {dict.home.craftWorkflowHeading}
+              </h3>
               <ol className="mt-5 space-y-4">
-                {atelierWorkflow.map((step) => (
+                {steps.map((step) => (
                   <li key={step.step} className="flex gap-3.5">
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-bronze/40 text-[10px] font-medium text-bronze">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-accent/45 text-[10px] font-medium text-accent">
                       {step.step}
                     </span>
                     <div>
-                      <p className="text-[13px] font-medium text-ink">{step.title}</p>
-                      <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+                      <p className="text-[13px] font-medium text-fg-primary">
+                        {step.title}
+                      </p>
+                      <p className="mt-1 text-[11.5px] leading-relaxed text-fg-muted">
                         {step.description}
                       </p>
                     </div>
@@ -86,22 +129,20 @@ export function Craftsmanship() {
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              {[
-                { icon: "tree", label: "Sustainable", sub: "Timber sourcing" },
-                { icon: "hammer", label: "Kiln-Dried", sub: "Joinery stability" },
-                { icon: "shield", label: "10-Year", sub: "Structural warranty" },
-              ].map((item) => (
+              {pills.map((item) => (
                 <div
                   key={item.label}
-                  className="border border-line/70 bg-parchment px-2 py-4 text-center"
+                  className="border border-border-default bg-bg-card px-2 py-4 text-center"
                 >
                   <ServiceIcon
                     name={item.icon}
                     size={17}
-                    className="mx-auto text-bronze"
+                    className="mx-auto text-accent"
                   />
-                  <p className="mt-2 text-[10px] font-medium text-ink">{item.label}</p>
-                  <p className="mt-0.5 text-[8.5px] uppercase leading-tight tracking-[0.08em] text-muted">
+                  <p className="mt-2 text-[10px] font-medium text-fg-primary">
+                    {item.label}
+                  </p>
+                  <p className="mt-0.5 text-[8.5px] uppercase leading-tight tracking-[0.08em] text-fg-muted">
                     {item.sub}
                   </p>
                 </div>
@@ -109,15 +150,18 @@ export function Craftsmanship() {
             </div>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <Link href="/custom-atelier" className={buttonStyles({ className: "w-full" })}>
-                Request a Custom Piece
-                <ArrowRight size={12} strokeWidth={1.5} />
+              <Link
+                href="/custom-atelier"
+                className={buttonStyles({ className: "w-full" })}
+              >
+                {dict.home.craftRequestCta}
+                <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
               </Link>
               <Link
                 href="/contact"
                 className={buttonStyles({ variant: "light", className: "w-full" })}
               >
-                Visit the Atelier
+                {dict.home.craftVisitCta}
               </Link>
             </div>
           </div>

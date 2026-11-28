@@ -4,17 +4,19 @@ import { useCallback, useEffect, useState } from "react";
 import { KeyRound, Plus, Shield, UserCheck, UserX } from "lucide-react";
 import { adminFetch, ClientApiError } from "@/components/admin/api-client";
 import {
-  AdminModal,
-  AdminPageHeader,
   adminCompactBtn,
   adminDarkBtn,
   adminIconBtn,
   adminInputClass,
+  AdminModal,
+  AdminPageHeader,
   adminSecondaryBtn,
   adminSelectClass,
   adminTabClass,
   StatusBadge,
 } from "@/components/admin/ui";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { translateRole } from "@/lib/i18n";
 import { useUiStore } from "@/store/ui";
 
 interface StaffMember {
@@ -56,6 +58,8 @@ interface LoginAttemptEntry {
 }
 
 export default function AdminStaffAndAuditPage() {
+  const { dict, f, formatDateTime } = useI18n();
+  const st = dict.admin.staff;
   const pushToast = useUiStore((s) => s.pushToast);
   const [tab, setTab] = useState<"staff" | "roles" | "audit" | "logins">(
     "staff",
@@ -95,15 +99,17 @@ export default function AdminStaffAndAuditPage() {
       setLoginAttempts(res.loginAttempts);
     } catch (err) {
       pushToast({
-        title: "Failed to load staff & security logs",
+        title: st.toastLoadError,
         description:
-          err instanceof ClientApiError ? err.message : "Network error",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
       setLoading(false);
     }
-  }, [pushToast]);
+  }, [pushToast, st.toastLoadError, dict.checkout.toastErrorFallback]);
 
   useEffect(() => {
     void load();
@@ -124,8 +130,8 @@ export default function AdminStaffAndAuditPage() {
         }),
       });
       pushToast({
-        title: "Staff account created",
-        description: `${email} (${roleSlug})`,
+        title: st.toastCreated,
+        description: `${email} (${translateRole(dict, roleSlug)})`,
         variant: "success",
       });
       setCreateModal(false);
@@ -136,9 +142,11 @@ export default function AdminStaffAndAuditPage() {
       await load();
     } catch (err) {
       pushToast({
-        title: "Creation failed",
+        title: dict.admin.productEditor.toastSaveFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Check password rules",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -156,16 +164,18 @@ export default function AdminStaffAndAuditPage() {
         }),
       });
       pushToast({
-        title: member.isActive ? "Account suspended" : "Account reactivated",
+        title: member.isActive ? st.toastSuspended : st.toastReactivated,
         description: member.email,
         variant: "info",
       });
       await load();
     } catch (err) {
       pushToast({
-        title: "Action blocked",
+        title: dict.admin.products.toastOpFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Cannot update user",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     }
@@ -185,7 +195,7 @@ export default function AdminStaffAndAuditPage() {
         }),
       });
       pushToast({
-        title: "Staff permissions updated",
+        title: st.toastUpdated,
         description: editTarget.email,
         variant: "success",
       });
@@ -194,9 +204,11 @@ export default function AdminStaffAndAuditPage() {
       await load();
     } catch (err) {
       pushToast({
-        title: "Update failed",
+        title: dict.admin.productEditor.toastSaveFailed,
         description:
-          err instanceof ClientApiError ? err.message : "Could not update",
+          err instanceof ClientApiError
+            ? err.message
+            : dict.checkout.toastErrorFallback,
         variant: "error",
       });
     } finally {
@@ -207,27 +219,31 @@ export default function AdminStaffAndAuditPage() {
   return (
     <div>
       <AdminPageHeader
-        eyebrow="Module 15 · Governance, RBAC & Security"
-        title="Staff & Audit Logs"
-        description="Provision staff accounts across 8 granular RBAC roles, rotate PBKDF2-SHA256 credentials, and inspect immutable operational audit logs."
+        eyebrow={st.eyebrow}
+        title={st.title}
+        description={st.desc}
         actions={
           <button
             type="button"
             onClick={() => setCreateModal(true)}
             className={adminDarkBtn}
           >
-            <Plus size={13} /> Invite Staff Member
+            <Plus size={13} aria-hidden="true" /> {st.inviteStaff}
           </button>
         }
       />
 
-      <div className="mb-5 flex flex-wrap gap-1.5 border-b border-line pb-3" role="tablist" aria-label="Staff governance sections">
+      <div
+        className="mb-5 flex flex-wrap gap-1.5 border-b border-border-default pb-3"
+        role="tablist"
+        aria-label={st.title}
+      >
         {(
           [
-            ["staff", `Staff Accounts (${staff.length})`],
-            ["roles", `RBAC Role Matrix (${roles.length})`],
-            ["audit", `Activity Audit Log (${auditLogs.length})`],
-            ["logins", `Auth Events (${loginAttempts.length})`],
+            ["staff", f(st.tabStaff, { count: staff.length })],
+            ["roles", f(st.tabRoles, { count: roles.length })],
+            ["audit", f(st.tabAudit, { count: auditLogs.length })],
+            ["logins", f(st.tabLogins, { count: loginAttempts.length })],
           ] as const
         ).map(([k, label]) => (
           <button
@@ -244,50 +260,53 @@ export default function AdminStaffAndAuditPage() {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-[13px] text-muted">
-          Loading security directory...
+        <div className="py-12 text-center text-[13px] text-fg-muted">
+          {dict.common.loading}
         </div>
       ) : null}
 
       {!loading && tab === "staff" ? (
-        <div className="overflow-x-auto border border-line bg-parchment">
+        <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-line bg-shell/60 text-[9.5px] uppercase tracking-[0.16em] text-muted">
-                <th className="px-4 py-3">Staff Member</th>
-                <th className="px-4 py-3">Assigned Role</th>
-                <th className="px-4 py-3">Sessions</th>
-                <th className="px-4 py-3">Last Sign-In</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Security</th>
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+                <th className="px-4 py-3">{st.colStaff}</th>
+                <th className="px-4 py-3">{st.colRole}</th>
+                <th className="px-4 py-3">{st.colSessions}</th>
+                <th className="px-4 py-3">{st.colLastSignIn}</th>
+                <th className="px-4 py-3">{dict.common.status}</th>
+                <th className="px-4 py-3 text-right">{st.colSecurity}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line/70">
+            <tbody className="divide-y divide-border-subtle">
               {staff.map((m) => (
-                <tr key={m.id} className="hover:bg-shell/35">
+                <tr key={m.id} className="hover:bg-bg-hover/65">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-ink">
+                    <p className="font-medium text-fg-primary">
                       {m.firstName} {m.lastName}
                     </p>
-                    <p className="text-[11px] text-muted">{m.email}</p>
+                    <p className="text-[11px] text-fg-muted">{m.email}</p>
                   </td>
                   <td className="px-4 py-3">
                     {m.roles.map((r) => (
                       <span
                         key={r.id}
-                        className="inline-flex items-center gap-1 border border-bronze/35 bg-shell/60 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-ink"
+                        className="inline-flex items-center gap-1 border border-accent/35 bg-bg-raised px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-fg-primary"
                       >
-                        <Shield size={10} className="text-bronze" /> {r.name}
+                        <Shield
+                          size={10}
+                          className="text-accent"
+                          aria-hidden="true"
+                        />{" "}
+                        {translateRole(dict, r.slug)}
                       </span>
                     ))}
                   </td>
-                  <td className="px-4 py-3 font-mono text-[11.5px] text-ink">
-                    {m.activeSessions} active
+                  <td className="px-4 py-3 font-mono text-[11.5px] text-fg-primary">
+                    {f(st.activeCount, { count: m.activeSessions })}
                   </td>
-                  <td className="px-4 py-3 text-[11px] text-muted">
-                    {m.lastLoginAt
-                      ? new Date(m.lastLoginAt).toLocaleString()
-                      : "Never"}
+                  <td className="px-4 py-3 text-[11px] text-fg-muted">
+                    {m.lastLoginAt ? formatDateTime(m.lastLoginAt) : st.never}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={m.isActive ? "active" : "inactive"} />
@@ -303,19 +322,18 @@ export default function AdminStaffAndAuditPage() {
                         }}
                         className={adminCompactBtn}
                       >
-                        <KeyRound size={11} /> Role / Key
+                        <KeyRound size={11} aria-hidden="true" /> {st.roleKeyBtn}
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleToggleActive(m)}
                         className={adminIconBtn}
-                        title={m.isActive ? "Suspend account" : "Reactivate"}
-                        aria-label={m.isActive ? `Suspend ${m.email}` : `Reactivate ${m.email}`}
+                        aria-label={m.email}
                       >
                         {m.isActive ? (
-                          <UserX size={12} />
+                          <UserX size={12} aria-hidden="true" />
                         ) : (
-                          <UserCheck size={12} />
+                          <UserCheck size={12} aria-hidden="true" />
                         )}
                       </button>
                     </div>
@@ -330,16 +348,21 @@ export default function AdminStaffAndAuditPage() {
       {!loading && tab === "roles" ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {roles.map((r) => (
-            <div key={r.id} className="border border-line bg-parchment p-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-bronze">
+            <div
+              key={r.id}
+              className="border border-border-default bg-bg-card p-5"
+            >
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
                 {r.slug}
               </p>
-              <h3 className="mt-1 font-display text-xl text-ink">{r.name}</h3>
-              <p className="mt-2 text-[12px] leading-relaxed text-muted">
+              <h3 className="mt-1 font-display text-xl text-fg-primary">
+                {translateRole(dict, r.slug)}
+              </h3>
+              <p className="mt-2 text-[12px] leading-relaxed text-fg-muted">
                 {r.description}
               </p>
-              <p className="mt-4 border-t border-line/70 pt-3 font-mono text-[11px] text-ink">
-                {r.permissionCount} granular permission(s)
+              <p className="mt-4 border-t border-border-subtle pt-3 font-mono text-[11px] text-fg-primary">
+                {f(st.granularPermissions, { count: r.permissionCount })}
               </p>
             </div>
           ))}
@@ -347,29 +370,33 @@ export default function AdminStaffAndAuditPage() {
       ) : null}
 
       {!loading && tab === "audit" ? (
-        <div className="overflow-x-auto border border-line bg-parchment">
+        <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-line bg-shell/60 text-[9.5px] uppercase tracking-[0.16em] text-muted">
-                <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3">Actor</th>
-                <th className="px-4 py-3">Action</th>
-                <th className="px-4 py-3">Summary</th>
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+                <th className="px-4 py-3">
+                  {dict.admin.inventory.colTimestamp}
+                </th>
+                <th className="px-4 py-3">{st.colActor}</th>
+                <th className="px-4 py-3">{st.colAction}</th>
+                <th className="px-4 py-3">{st.colSummary}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line/70">
+            <tbody className="divide-y divide-border-subtle">
               {auditLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-shell/35">
-                  <td className="px-4 py-2.5 text-[11px] tabular-nums text-muted">
-                    {new Date(log.createdAt).toLocaleString()}
+                <tr key={log.id} className="hover:bg-bg-hover/65">
+                  <td className="px-4 py-2.5 text-[11px] tabular-nums text-fg-muted">
+                    {formatDateTime(log.createdAt)}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-[11px] text-ink">
+                  <td className="px-4 py-2.5 font-mono text-[11px] text-fg-primary">
                     {log.actorEmail ?? "system"}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-[11px] text-bronze">
+                  <td className="px-4 py-2.5 font-mono text-[11px] text-accent">
                     {log.action}
                   </td>
-                  <td className="px-4 py-2.5 text-ink-soft">{log.summary}</td>
+                  <td className="px-4 py-2.5 text-fg-secondary">
+                    {log.summary}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -378,33 +405,35 @@ export default function AdminStaffAndAuditPage() {
       ) : null}
 
       {!loading && tab === "logins" ? (
-        <div className="overflow-x-auto border border-line bg-parchment">
+        <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-line bg-shell/60 text-[9.5px] uppercase tracking-[0.16em] text-muted">
-                <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Result</th>
-                <th className="px-4 py-3">Detail</th>
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+                <th className="px-4 py-3">
+                  {dict.admin.inventory.colTimestamp}
+                </th>
+                <th className="px-4 py-3">{dict.common.email}</th>
+                <th className="px-4 py-3">{st.colResult}</th>
+                <th className="px-4 py-3">{st.colDetail}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line/70">
+            <tbody className="divide-y divide-border-subtle">
               {loginAttempts.map((att) => (
-                <tr key={att.id} className="hover:bg-shell/35">
-                  <td className="px-4 py-2.5 text-[11px] tabular-nums text-muted">
-                    {new Date(att.createdAt).toLocaleString()}
+                <tr key={att.id} className="hover:bg-bg-hover/65">
+                  <td className="px-4 py-2.5 text-[11px] tabular-nums text-fg-muted">
+                    {formatDateTime(att.createdAt)}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-[11.5px] text-ink">
+                  <td className="px-4 py-2.5 font-mono text-[11.5px] text-fg-primary">
                     {att.email}
                   </td>
                   <td className="px-4 py-2.5">
                     <StatusBadge
                       status={att.succeeded ? "confirmed" : "rejected"}
-                      label={att.succeeded ? "Success" : "Failed"}
+                      label={att.succeeded ? st.success : st.failed}
                     />
                   </td>
-                  <td className="px-4 py-2.5 text-[11.5px] text-muted">
-                    {att.reason ?? "Authenticated session issued"}
+                  <td className="px-4 py-2.5 text-[11.5px] text-fg-muted">
+                    {att.reason ?? st.success}
                   </td>
                 </tr>
               ))}
@@ -416,15 +445,14 @@ export default function AdminStaffAndAuditPage() {
       {/* Create Staff Modal */}
       <AdminModal
         open={createModal}
-        title="Create Staff Account"
-        subtitle="Password requires ≥12 characters with uppercase, lowercase, and a number or symbol."
+        title={st.createStaffTitle}
         onClose={() => setCreateModal(false)}
       >
         <form onSubmit={handleCreate} className="space-y-3.5">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                First Name *
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.checkout.firstName} *
               </span>
               <input
                 type="text"
@@ -435,8 +463,8 @@ export default function AdminStaffAndAuditPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Last Name *
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {dict.checkout.lastName} *
               </span>
               <input
                 type="text"
@@ -448,8 +476,8 @@ export default function AdminStaffAndAuditPage() {
             </label>
           </div>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              Work Email *
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {st.workEmail} *
             </span>
             <input
               type="email"
@@ -461,8 +489,8 @@ export default function AdminStaffAndAuditPage() {
             />
           </label>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              RBAC Role *
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {st.rbacRole} *
             </span>
             <select
               value={roleSlug}
@@ -471,14 +499,14 @@ export default function AdminStaffAndAuditPage() {
             >
               {roles.map((r) => (
                 <option key={r.slug} value={r.slug}>
-                  {r.name} ({r.permissionCount} permissions)
+                  {translateRole(dict, r.slug)} ({r.permissionCount})
                 </option>
               ))}
             </select>
           </label>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-              Initial Strong Password *
+            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              {st.initialPassword} *
             </span>
             <input
               type="password"
@@ -486,24 +514,19 @@ export default function AdminStaffAndAuditPage() {
               minLength={12}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 12 characters"
               className={`mt-1 ${adminInputClass}`}
             />
           </label>
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <div className="flex justify-end gap-2 border-t border-border-default pt-4">
             <button
               type="button"
               onClick={() => setCreateModal(false)}
               className={adminSecondaryBtn}
             >
-              Cancel
+              {dict.common.cancel}
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className={adminDarkBtn}
-            >
-              {saving ? "Provisioning..." : "Create Account"}
+            <button type="submit" disabled={saving} className={adminDarkBtn}>
+              {saving ? dict.common.saving : st.createAccountBtn}
             </button>
           </div>
         </form>
@@ -514,8 +537,8 @@ export default function AdminStaffAndAuditPage() {
         open={Boolean(editTarget)}
         title={
           editTarget
-            ? `Manage · ${editTarget.firstName} ${editTarget.lastName}`
-            : "Manage Staff"
+            ? `${st.manageStaffTitle} · ${editTarget.firstName} ${editTarget.lastName}`
+            : st.manageStaffTitle
         }
         subtitle={editTarget?.email}
         onClose={() => setEditTarget(null)}
@@ -523,8 +546,8 @@ export default function AdminStaffAndAuditPage() {
         {editTarget ? (
           <form onSubmit={handleUpdateStaff} className="space-y-4">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Assigned Role
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {st.colRole}
               </span>
               <select
                 value={editRole}
@@ -533,37 +556,32 @@ export default function AdminStaffAndAuditPage() {
               >
                 {roles.map((r) => (
                   <option key={r.slug} value={r.slug}>
-                    {r.name}
+                    {translateRole(dict, r.slug)}
                   </option>
                 ))}
               </select>
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-muted">
-                Rotate Password (optional — revokes active sessions)
+              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                {st.rotatePasswordLabel}
               </span>
               <input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Leave blank to keep current password"
                 className={`mt-1 ${adminInputClass}`}
               />
             </label>
-            <div className="flex justify-end gap-2 border-t border-line pt-4">
+            <div className="flex justify-end gap-2 border-t border-border-default pt-4">
               <button
                 type="button"
                 onClick={() => setEditTarget(null)}
                 className={adminSecondaryBtn}
               >
-                Cancel
+                {dict.common.cancel}
               </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className={adminDarkBtn}
-              >
-                Save Security Changes
+              <button type="submit" disabled={saving} className={adminDarkBtn}>
+                {st.saveSecurityBtn}
               </button>
             </div>
           </form>

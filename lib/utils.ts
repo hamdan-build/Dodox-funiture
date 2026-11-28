@@ -1,35 +1,38 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import {
+  DEFAULT_LOCALE,
+  formatCurrencyRwf,
+  formatCurrencyRwfShort,
+  formatLocalizedDate,
+  type Locale,
+} from "@/lib/i18n";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatRwf(value: number, withSuffix = true): string {
-  const formatted = new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 0,
-  }).format(Math.round(value));
-  return withSuffix ? `${formatted} RWF` : formatted;
+export function formatRwf(
+  value: number,
+  withSuffix = true,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  return formatCurrencyRwf(value, locale, withSuffix);
 }
 
-export function formatRwfShort(value: number): string {
-  if (value >= 1000000) {
-    const millions = value / 1000000;
-    return `${Number.isInteger(millions) ? millions : millions.toFixed(1)}M RWF`;
-  }
-  if (value >= 1000) return `${Math.round(value / 1000)}K RWF`;
-  return formatRwf(value);
+export function formatRwfShort(
+  value: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  return formatCurrencyRwfShort(value, locale);
 }
 
-export function formatDate(value: string, options?: Intl.DateTimeFormatOptions) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    ...options,
-  }).format(date);
+export function formatDate(
+  value: string,
+  options?: Intl.DateTimeFormatOptions,
+  locale: Locale = DEFAULT_LOCALE,
+) {
+  return formatLocalizedDate(value, locale, options);
 }
 
 export function initials(name: string) {

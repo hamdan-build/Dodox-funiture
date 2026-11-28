@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Expand, X } from "lucide-react";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { cn, isDynamicMediaSrc } from "@/lib/utils";
 import type { ImageAsset } from "@/types";
 
@@ -15,6 +16,7 @@ export function ProductGallery({
   name: string;
   badges?: string[];
 }) {
+  const { dict, f } = useI18n();
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState(false);
 
@@ -31,7 +33,7 @@ export function ProductGallery({
 
   return (
     <div>
-      <div className="relative overflow-hidden bg-shell">
+      <div className="relative overflow-hidden bg-bg-raised">
         <div className="relative aspect-[4/3] w-full sm:aspect-[5/4]">
           <Image
             key={current.src}
@@ -50,7 +52,7 @@ export function ProductGallery({
             {badges.map((badge) => (
               <span
                 key={badge}
-                className="bg-ivory/90 px-2.5 py-1 text-[8.5px] uppercase tracking-[0.16em] text-ink/75 backdrop-blur-sm"
+                className="border border-border-default bg-bg-card/90 px-2.5 py-1 text-[8.5px] uppercase tracking-[0.16em] text-fg-secondary backdrop-blur-sm"
               >
                 {badge}
               </span>
@@ -61,13 +63,13 @@ export function ProductGallery({
         <button
           type="button"
           onClick={() => setLightbox(true)}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center border border-line/80 bg-parchment/90 text-ink backdrop-blur-sm transition-colors hover:bg-ivory sm:right-4 sm:top-4"
-          aria-label="View image full screen"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center border border-border-default bg-bg-card/90 text-fg-primary backdrop-blur-sm transition-colors hover:bg-bg-hover sm:right-4 sm:top-4"
+          aria-label={dict.product.fullscreenAria}
         >
-          <Expand size={14} strokeWidth={1.5} />
+          <Expand size={14} strokeWidth={1.5} aria-hidden="true" />
         </button>
 
-        <div className="absolute bottom-3 left-3 bg-ink/75 px-2.5 py-1 text-[9px] uppercase tracking-[0.14em] text-ivory backdrop-blur-sm">
+        <div className="absolute bottom-3 left-3 bg-espresso/80 px-2.5 py-1 text-[9px] uppercase tracking-[0.14em] text-cream backdrop-blur-sm">
           {active + 1} / {images.length}
         </div>
       </div>
@@ -79,12 +81,15 @@ export function ProductGallery({
             type="button"
             onClick={() => setActive(index)}
             className={cn(
-              "relative aspect-square overflow-hidden border bg-shell transition-colors",
+              "relative aspect-square overflow-hidden border bg-bg-raised transition-colors",
               index === active
-                ? "border-bronze"
-                : "border-transparent hover:border-taupe",
+                ? "border-accent ring-1 ring-accent"
+                : "border-border-subtle hover:border-border-strong",
             )}
-            aria-label={`View image ${index + 1}: ${image.alt}`}
+            aria-label={f(dict.product.viewImageAria, {
+              index: index + 1,
+              alt: image.alt,
+            })}
             aria-pressed={index === active}
           >
             <Image
@@ -97,31 +102,33 @@ export function ProductGallery({
             />
           </button>
         ))}
-        <div className="hidden aspect-square flex-col items-center justify-center gap-1 border border-line/70 bg-parchment text-center sm:flex">
-          <span className="text-[8px] uppercase tracking-[0.14em] text-muted">
-            Ergonomic
+        <div className="hidden aspect-square flex-col items-center justify-center gap-1 border border-border-default bg-bg-card text-center sm:flex">
+          <span className="text-[8px] uppercase tracking-[0.14em] text-fg-muted">
+            {dict.product.ergonomic}
           </span>
-          <span className="text-[8px] uppercase tracking-[0.14em] text-muted">
-            schematic
+          <span className="text-[8px] uppercase tracking-[0.14em] text-fg-muted">
+            {dict.product.schematic}
           </span>
-          <span className="text-[7px] text-muted/70">On request</span>
+          <span className="text-[7px] text-fg-muted/80">
+            {dict.product.onRequest}
+          </span>
         </div>
       </div>
 
       {lightbox ? (
         <div
-          className="fixed inset-0 z-[85] flex items-center justify-center bg-ink/92 p-4"
+          className="fixed inset-0 z-[85] flex items-center justify-center bg-espresso/95 p-4"
           role="dialog"
           aria-modal="true"
-          aria-label={`${name} image viewer`}
+          aria-label={f(dict.product.viewerAria, { name })}
         >
           <button
             type="button"
             onClick={() => setLightbox(false)}
-            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-ivory/30 text-ivory transition-colors hover:bg-ivory hover:text-ink"
-            aria-label="Close image viewer"
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-cream/30 text-cream transition-colors hover:bg-cream hover:text-espresso"
+            aria-label={dict.product.closeViewerAria}
           >
-            <X size={18} strokeWidth={1.4} />
+            <X size={18} strokeWidth={1.4} aria-hidden="true" />
           </button>
           <div className="relative h-[80vh] w-full max-w-5xl">
             <Image
@@ -141,9 +148,9 @@ export function ProductGallery({
                 onClick={() => setActive(index)}
                 className={cn(
                   "h-1.5 w-8 transition-colors",
-                  index === active ? "bg-ivory" : "bg-ivory/30",
+                  index === active ? "bg-cream" : "bg-cream/30",
                 )}
-                aria-label={`Show image ${index + 1}`}
+                aria-label={f(dict.product.showImageAria, { index: index + 1 })}
               />
             ))}
           </div>
