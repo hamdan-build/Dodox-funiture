@@ -258,6 +258,36 @@ export function AdminShell({
   }, [pathname]);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobileOpen(false);
+      }
+    };
+
+    const desktopMedia = window.matchMedia("(min-width: 1024px)");
+    const handleMediaChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setMobileOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    desktopMedia.addEventListener("change", handleMediaChange);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      desktopMedia.removeEventListener("change", handleMediaChange);
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
     let cancelled = false;
     apiRequest<{ notifications: NotificationItem[]; unreadCount: number }>(
       "/api/admin/notifications",
@@ -333,9 +363,13 @@ export function AdminShell({
     : (admin.roleNames[0] ?? "Staff");
 
   const renderSidebarContent = () => (
-    <div className="flex h-full flex-col border-r border-border-sidebar bg-bg-sidebar text-fg-sidebar">
-      <div className="flex h-16 items-center justify-between border-b border-border-sidebar px-5">
-        <Link href="/admin" className="flex flex-col">
+    <div className="flex h-full max-h-dvh flex-col overflow-hidden border-r border-border-sidebar bg-bg-sidebar text-fg-sidebar">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-border-sidebar px-5">
+        <Link
+          href="/admin"
+          onClick={() => setMobileOpen(false)}
+          className="flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-accent"
+        >
           <span className="font-display text-xl tracking-[0.14em] text-fg-sidebar">
             DODOX
           </span>
@@ -346,14 +380,17 @@ export function AdminShell({
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="flex h-8 w-8 items-center justify-center border border-border-sidebar text-fg-sidebar/80 transition-colors hover:border-cream/40 hover:bg-bg-sidebar-hover hover:text-fg-sidebar lg:hidden"
+          className="flex h-8 w-8 shrink-0 items-center justify-center border border-border-sidebar bg-bg-sidebar-footer text-fg-sidebar-secondary transition-colors hover:border-sidebar-accent hover:bg-bg-sidebar-hover hover:text-fg-sidebar focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-accent lg:hidden"
           aria-label={dict.admin.shell.closeSidebar}
         >
           <X size={18} aria-hidden="true" />
         </button>
       </div>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+      <nav
+        aria-label={dict.admin.shell.subtitle}
+        className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-5"
+      >
         {navGroups.map((group) => {
           const visibleItems = group.items.filter((item) =>
             canAccess(item.permission),
@@ -361,7 +398,7 @@ export function AdminShell({
           if (visibleItems.length === 0) return null;
           return (
             <div key={group.title}>
-              <p className="mb-1.5 px-2.5 text-[9px] font-medium uppercase tracking-[0.22em] text-fg-sidebar-muted/75">
+              <p className="mb-1.5 px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-fg-sidebar-muted">
                 {group.title}
               </p>
               <ul className="space-y-0.5">
@@ -371,15 +408,26 @@ export function AdminShell({
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        onClick={() => setMobileOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex items-center gap-2.5 px-2.5 py-2 text-[12px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream",
+                          "group flex items-center gap-2.5 border-l-2 px-2.5 py-2 text-[12.5px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-accent",
                           active
-                            ? "bg-bg-sidebar-active font-medium text-cream"
-                            : "text-fg-sidebar/82 hover:bg-bg-sidebar-hover hover:text-fg-sidebar",
+                            ? "border-sidebar-accent bg-bg-sidebar-active font-medium text-fg-sidebar"
+                            : "border-transparent text-fg-sidebar-secondary hover:bg-bg-sidebar-hover hover:text-fg-sidebar",
                         )}
                       >
-                        <item.icon size={15} strokeWidth={1.5} aria-hidden="true" />
+                        <item.icon
+                          size={15}
+                          strokeWidth={1.6}
+                          className={cn(
+                            "shrink-0 transition-colors duration-200",
+                            active
+                              ? "text-sidebar-accent"
+                              : "text-fg-sidebar-icon group-hover:text-fg-sidebar",
+                          )}
+                          aria-hidden="true"
+                        />
                         <span className="truncate">{item.label}</span>
                       </Link>
                     </li>
@@ -391,21 +439,25 @@ export function AdminShell({
         })}
       </nav>
 
-      <div className="border-t border-border-sidebar p-4">
+      <div className="shrink-0 border-t border-border-sidebar bg-bg-sidebar-footer p-4">
         <Link
           href="/"
           target="_blank"
-          className="flex items-center justify-between border border-border-sidebar bg-cream/[0.04] px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-fg-sidebar/85 transition-colors duration-200 hover:border-cream/40 hover:bg-bg-sidebar-hover hover:text-fg-sidebar"
+          className="flex items-center justify-between border border-border-sidebar bg-bg-sidebar px-3 py-2 text-[10px] font-medium uppercase tracking-[0.14em] text-fg-sidebar-secondary transition-colors duration-200 hover:border-sidebar-accent hover:bg-bg-sidebar-hover hover:text-fg-sidebar focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-accent"
         >
           <span>{dict.admin.shell.publicStorefront}</span>
-          <ExternalLink size={12} aria-hidden="true" />
+          <ExternalLink
+            size={12}
+            className="text-fg-sidebar-icon"
+            aria-hidden="true"
+          />
         </Link>
         <div className="mt-3 flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate text-[12px] font-medium text-fg-sidebar">
               {admin.firstName} {admin.lastName}
             </p>
-            <p className="truncate text-[10px] text-fg-sidebar-muted">
+            <p className="truncate text-[10.5px] text-fg-sidebar-muted">
               {primaryRoleLabel}
             </p>
           </div>
@@ -413,7 +465,7 @@ export function AdminShell({
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="flex h-8 w-8 shrink-0 items-center justify-center border border-border-sidebar text-fg-sidebar/85 transition-colors duration-200 hover:border-cream/45 hover:bg-bg-sidebar-hover hover:text-fg-sidebar disabled:opacity-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center border border-border-sidebar bg-bg-sidebar text-fg-sidebar-secondary transition-colors duration-200 hover:border-sidebar-accent hover:bg-bg-sidebar-hover hover:text-fg-sidebar focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-accent disabled:opacity-50"
             title={dict.admin.shell.signOut}
             aria-label={dict.admin.shell.signOut}
           >
@@ -432,17 +484,18 @@ export function AdminShell({
 
       {mobileOpen ? (
         <div
-          className="fixed inset-0 z-50 lg:hidden"
+          id="admin-mobile-sidebar"
+          className="fixed inset-0 z-50 flex lg:hidden"
           role="dialog"
           aria-modal="true"
+          aria-label={dict.admin.shell.subtitle}
         >
-          <button
-            type="button"
-            aria-label={dict.admin.shell.closeNav}
+          <div
+            aria-hidden="true"
             onClick={() => setMobileOpen(false)}
             className="fixed inset-0 bg-overlay backdrop-blur-[1px]"
           />
-          <div className="relative h-full w-72 max-w-[85vw]">
+          <div className="relative z-10 h-full w-[82vw] max-w-[320px] shadow-[var(--shadow-modal)] animate-slide-in-left">
             {renderSidebarContent()}
           </div>
         </div>
@@ -454,6 +507,8 @@ export function AdminShell({
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
+              aria-expanded={mobileOpen}
+              aria-controls="admin-mobile-sidebar"
               className="flex h-9 w-9 shrink-0 items-center justify-center border border-border-default bg-bg-input text-fg-primary transition-colors duration-200 hover:border-border-strong hover:bg-bg-hover lg:hidden"
               aria-label={dict.admin.shell.openNav}
             >
