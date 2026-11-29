@@ -31,7 +31,10 @@
   /* Semantic surface tokens */
   --surface-app: #f7f2e8;
   --surface-admin-app: #f4efe5;
-  --surface-sidebar: #221e19;
+  --surface-sidebar: #fbf8f1;
+  --surface-sidebar-footer: #f7f2e8;
+  --surface-sidebar-hover: #efe6d5;
+  --surface-sidebar-active: #f1e4d3;
   --surface-header: #f7f2e8;
   --surface-admin-header: #fbf8f1;
   --surface-card: #fbf8f1;
@@ -44,6 +47,14 @@
   --surface-input: #fbf8f1;
   --surface-tooltip: #221e19;
   --surface-overlay: rgba(24, 20, 15, 0.52);
+
+  /* Semantic sidebar foreground & border tokens (Light — DODOX Parchment & Bronze) */
+  --fg-sidebar: #221e19;
+  --fg-sidebar-secondary: #4c443a;
+  --fg-sidebar-muted: #6e5539;
+  --fg-sidebar-icon: #6e5539;
+  --accent-sidebar: #664b2d;
+  --border-sidebar: #ded2be;
 
   /* Semantic foreground & text tokens */
   --fg-primary: #221e19;
@@ -127,6 +138,9 @@ html.dark {
   --surface-app: #171512;
   --surface-admin-app: #171512;
   --surface-sidebar: #1d1a16;
+  --surface-sidebar-footer: #1a1713;
+  --surface-sidebar-hover: #29241e;
+  --surface-sidebar-active: #30281e;
   --surface-header: #1d1a16;
   --surface-admin-header: #1d1a16;
   --surface-card: #211e19;
@@ -139,6 +153,14 @@ html.dark {
   --surface-input: #1b1814;
   --surface-tooltip: #342d24;
   --surface-overlay: rgba(8, 7, 5, 0.74);
+
+  /* Semantic sidebar foreground & border tokens (Dark — Charcoal Atelier) */
+  --fg-sidebar: #f4eee4;
+  --fg-sidebar-secondary: #c9bdab;
+  --fg-sidebar-muted: #a99b87;
+  --fg-sidebar-icon: #a99b87;
+  --accent-sidebar: #c49a68;
+  --border-sidebar: #514638;
 
   /* Semantic foreground & text tokens */
   --fg-primary: #f4eee4;
@@ -224,7 +246,11 @@ html.dark {
   /* Explicit semantic surface utilities */
   --color-bg-app: var(--surface-app);
   --color-bg-admin: var(--surface-admin-app);
+  --color-bg-surface: var(--surface-admin-header);
   --color-bg-sidebar: var(--surface-sidebar);
+  --color-bg-sidebar-footer: var(--surface-sidebar-footer);
+  --color-bg-sidebar-hover: var(--surface-sidebar-hover);
+  --color-bg-sidebar-active: var(--surface-sidebar-active);
   --color-bg-header: var(--surface-header);
   --color-bg-admin-header: var(--surface-admin-header);
   --color-bg-card: var(--surface-card);
@@ -237,6 +263,15 @@ html.dark {
   --color-bg-input: var(--surface-input);
   --color-bg-tooltip: var(--surface-tooltip);
   --color-overlay: var(--surface-overlay);
+
+  /* Explicit semantic sidebar foreground & border utilities */
+  --color-fg-sidebar: var(--fg-sidebar);
+  --color-fg-sidebar-secondary: var(--fg-sidebar-secondary);
+  --color-fg-sidebar-muted: var(--fg-sidebar-muted);
+  --color-fg-sidebar-icon: var(--fg-sidebar-icon);
+  --color-sidebar-accent: var(--accent-sidebar);
+  --color-border-sidebar: var(--border-sidebar);
+  --color-fg-sidebar-accent: #c9b79c;
 
   /* Explicit semantic foreground utilities */
   --color-fg-primary: var(--fg-primary);

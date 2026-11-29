@@ -7,7 +7,7 @@ export function AnnouncementBar() {
   const { dict } = useI18n();
 
   return (
-    <div className="border-b border-white/10 bg-bg-sidebar text-cream">
+    <div className="border-b border-white/10 bg-espresso text-cream">
       <div className="container-shell flex min-h-9 items-center justify-between gap-4 py-1.5 text-[10px] uppercase tracking-[0.18em]">
         <p className="truncate text-cream/90">{dict.nav.announcement1}</p>
         <div className="hidden items-center gap-6 text-cream/75 md:flex">
