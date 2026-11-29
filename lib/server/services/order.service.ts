@@ -41,6 +41,10 @@ import {
   calculateAuthoritativeOrderQuote,
   type PricingLineRequest,
 } from "@/lib/server/services/pricing.service";
+import {
+  getOperationalAlertsSetting,
+  getOrderReferencePrefix,
+} from "@/lib/server/services/settings.service";
 
 export const ORDER_STATUSES = [
   "received",
@@ -78,14 +82,16 @@ export const ORDER_STATUS_LABELS: Record<OrderStatusType, string> = {
 async function nextOrderReference(db: DbClient): Promise<string> {
   const year = new Date().getUTCFullYear();
   const now = nowIso();
+  const prefix = await getOrderReferencePrefix(db);
   await db
     .insert(orderReferenceSequences)
-    .values({ year, prefix: "DODOX", lastNumber: 0, updatedAt: now })
+    .values({ year, prefix, lastNumber: 0, updatedAt: now })
     .onConflictDoNothing();
 
   await db
     .update(orderReferenceSequences)
     .set({
+      prefix,
       lastNumber: sql`${orderReferenceSequences.lastNumber} + 1`,
       updatedAt: now,
     })
@@ -98,7 +104,7 @@ async function nextOrderReference(db: DbClient): Promise<string> {
     .limit(1);
 
   const seq = row[0]?.lastNumber ?? 1;
-  return `DODOX-${year}-${String(seq).padStart(6, "0")}`;
+  return `${prefix}-${year}-${String(seq).padStart(6, "0")}`;
 }
 
 export interface CreateOrderRequestInput {
@@ -362,7 +368,11 @@ export async function createOrderRequest(input: CreateOrderRequestInput) {
     }),
   ];
 
-  if (env.ADMIN_NOTIFICATION_EMAIL) {
+  const alertsCfg = await getOperationalAlertsSetting(
+    db,
+    env.ADMIN_NOTIFICATION_EMAIL,
+  );
+  if (alertsCfg.notifyOnNewOrder && alertsCfg.adminNotificationEmail) {
     const adminMail = buildAdminAlertEmail({
       eventTitle: `New Order Request · ${reference}`,
       summary: `${firstName} ${lastName} (${email} · ${phone}) submitted an order request for ${quote.itemCount} item(s) totalling ${quote.total.toLocaleString("en-US")} RWF.`,
@@ -370,7 +380,7 @@ export async function createOrderRequest(input: CreateOrderRequestInput) {
     });
     emailTasks.push(
       dispatchEmailSafe({
-        to: env.ADMIN_NOTIFICATION_EMAIL,
+        to: alertsCfg.adminNotificationEmail,
         subject: adminMail.subject,
         html: adminMail.html,
         text: adminMail.text,

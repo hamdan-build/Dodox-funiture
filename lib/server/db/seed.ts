@@ -3,13 +3,12 @@ import { categories as seedCategories } from "@/data/categories";
 import { journalPosts as seedJournal, testimonials as seedTestimonials } from "@/data/journal";
 import { products as seedProducts } from "@/data/products";
 import {
-  careProtection as seedCareProtection,
   demoPromoCodes,
   footerNav,
   primaryNav,
-  privilegeThreshold,
   siteConfig,
 } from "@/data/site";
+import { DEFAULT_SITE_SETTINGS } from "@/lib/settings/defaults";
 import type { DbClient } from "@/lib/server/db/client";
 import * as schema from "@/lib/server/db/schema";
 import { nowIso, slugify } from "@/lib/server/ids";
@@ -20,38 +19,11 @@ import {
 
 let seedPromise: Promise<void> | null = null;
 
-/**
- * Ensures RBAC roles/permissions and baseline DODOX catalogue/content exist in D1.
- * Safe and idempotent to call on cold start or from CLI scripts.
- * Never creates default staff accounts or credentials.
- */
-export async function ensureSeeded(db: DbClient): Promise<void> {
-  const existingRoles = await db
-    .select({ value: count() })
-    .from(schema.roles);
-  const existingProducts = await db
-    .select({ value: count() })
-    .from(schema.products);
-
-  if (
-    (existingRoles[0]?.value ?? 0) >= ROLE_DEFINITIONS.length &&
-    (existingProducts[0]?.value ?? 0) > 0
-  ) {
-    return;
-  }
-
-  if (!seedPromise) {
-    seedPromise = runFullSeed(db).finally(() => {
-      seedPromise = null;
-    });
-  }
-  await seedPromise;
-}
-
-export async function runFullSeed(db: DbClient): Promise<void> {
+export async function ensureRolesAndPermissionsSeeded(
+  db: DbClient,
+): Promise<void> {
   const now = nowIso();
 
-  // 1. Seed Permissions & Roles
   for (const perm of PERMISSIONS) {
     await db
       .insert(schema.permissions)
@@ -88,6 +60,73 @@ export async function runFullSeed(db: DbClient): Promise<void> {
         .onConflictDoNothing();
     }
   }
+}
+
+export async function ensureSiteSettingsSeeded(db: DbClient): Promise<void> {
+  const now = nowIso();
+  for (const setting of DEFAULT_SITE_SETTINGS) {
+    await db
+      .insert(schema.siteSettings)
+      .values({
+        key: setting.key,
+        valueJson: JSON.stringify(setting.value),
+        groupName: setting.groupName,
+        label: setting.label,
+        isPublic: setting.isPublic,
+        updatedByUserId: null,
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
+  }
+}
+
+/**
+ * Ensures RBAC roles/permissions and baseline DODOX catalogue/content exist in D1.
+ * Safe and idempotent to call on cold start or from CLI scripts.
+ * Never creates default staff accounts or credentials, and never overwrites existing settings.
+ */
+export async function ensureSeeded(db: DbClient): Promise<void> {
+  const [existingRoles, existingPerms, existingProducts, existingSettings] =
+    await Promise.all([
+      db.select({ value: count() }).from(schema.roles),
+      db.select({ value: count() }).from(schema.permissions),
+      db.select({ value: count() }).from(schema.products),
+      db.select({ value: count() }).from(schema.siteSettings),
+    ]);
+
+  const hasRoles = (existingRoles[0]?.value ?? 0) >= ROLE_DEFINITIONS.length;
+  const hasPerms = (existingPerms[0]?.value ?? 0) >= PERMISSIONS.length;
+  const hasProducts = (existingProducts[0]?.value ?? 0) > 0;
+  const hasSettings =
+    (existingSettings[0]?.value ?? 0) >= DEFAULT_SITE_SETTINGS.length;
+
+  if (hasRoles && hasPerms && hasProducts && hasSettings) {
+    return;
+  }
+
+  if (hasProducts) {
+    if (!hasRoles || !hasPerms) {
+      await ensureRolesAndPermissionsSeeded(db);
+    }
+    if (!hasSettings) {
+      await ensureSiteSettingsSeeded(db);
+    }
+    return;
+  }
+
+  if (!seedPromise) {
+    seedPromise = runFullSeed(db).finally(() => {
+      seedPromise = null;
+    });
+  }
+  await seedPromise;
+}
+
+export async function runFullSeed(db: DbClient): Promise<void> {
+  const now = nowIso();
+
+  // 1. Seed Permissions & Roles
+  await ensureRolesAndPermissionsSeeded(db);
 
   // 2. Seed Categories
   const categoryIdBySlug = new Map<string, string>();
@@ -821,149 +860,5 @@ export async function runFullSeed(db: DbClient): Promise<void> {
     .onConflictDoNothing();
 
   // 12. Seed Site Settings (preserving exact placeholder contact info — no invented data)
-  const initialSettings: {
-    key: string;
-    value: unknown;
-    groupName: string;
-    label: string;
-    isPublic: boolean;
-  }[] = [
-    {
-      key: "store_name",
-      value: siteConfig.name,
-      groupName: "general",
-      label: "Store Name",
-      isPublic: true,
-    },
-    {
-      key: "logo_url",
-      value: "/icon.svg",
-      groupName: "general",
-      label: "Brand Logo URL",
-      isPublic: true,
-    },
-    {
-      key: "contact_email",
-      value: siteConfig.contact.email,
-      groupName: "contact",
-      label: "Concierge Email (Placeholder — verify before launch)",
-      isPublic: true,
-    },
-    {
-      key: "contact_phone",
-      value: siteConfig.contact.phone,
-      groupName: "contact",
-      label: "Concierge Telephone (Placeholder — verify before launch)",
-      isPublic: true,
-    },
-    {
-      key: "whatsapp_number",
-      value: siteConfig.contact.whatsappNumber,
-      groupName: "contact",
-      label: "WhatsApp Number (Digits only — verify before launch)",
-      isPublic: true,
-    },
-    {
-      key: "showroom_address",
-      value: siteConfig.contact.showroomAddress,
-      groupName: "contact",
-      label: "Showroom Address (Placeholder — verify before launch)",
-      isPublic: true,
-    },
-    {
-      key: "showroom_hours",
-      value: siteConfig.contact.showroomHours,
-      groupName: "contact",
-      label: "Showroom Opening Hours",
-      isPublic: true,
-    },
-    {
-      key: "social_links",
-      value: siteConfig.social,
-      groupName: "social",
-      label: "Social Media Profiles",
-      isPublic: true,
-    },
-    {
-      key: "currency",
-      value: "RWF",
-      groupName: "commerce",
-      label: "Store Currency (ISO 4217)",
-      isPublic: true,
-    },
-    {
-      key: "vat_config",
-      value: {
-        rateBps: 1800,
-        pricesIncludeVat: true,
-        ownerVerificationNote:
-          "Default 18% (1800 bps) migrated from frontend demonstration; verify legal applicability with tax counsel before production.",
-      },
-      groupName: "commerce",
-      label: "VAT Configuration",
-      isPublic: true,
-    },
-    {
-      key: "delivery_config",
-      value: {
-        kigaliWhiteGloveFee: 0,
-        regionalCourierFee: 0,
-        regionalQuotedAfterReview: true,
-        privilegeThreshold,
-        careProtectionPrice: seedCareProtection.price,
-        careProtectionTitle: seedCareProtection.title,
-        careProtectionDescription: seedCareProtection.description,
-      },
-      groupName: "commerce",
-      label: "Delivery & Care Protection Settings",
-      isPublic: true,
-    },
-    {
-      key: "order_reference_prefix",
-      value: "DODOX",
-      groupName: "commerce",
-      label: "Order Reference Prefix",
-      isPublic: false,
-    },
-    {
-      key: "seo_defaults",
-      value: {
-        defaultTitle: siteConfig.title,
-        titleSuffix: siteConfig.name,
-        defaultDescription: siteConfig.description,
-        ogImage: "/images/hero/hero-living-room.jpg",
-      },
-      groupName: "seo",
-      label: "Default SEO Metadata",
-      isPublic: true,
-    },
-    {
-      key: "announcement_banner",
-      value: {
-        enabled: true,
-        messages: [...siteConfig.announcement],
-        mobileMessage: "Complimentary Kigali white-glove delivery",
-        ctaLabel: "Visit the Nyarutarama showroom",
-        ctaHref: "/contact",
-      },
-      groupName: "content",
-      label: "Top Announcement Bar",
-      isPublic: true,
-    },
-  ];
-
-  for (const setting of initialSettings) {
-    await db
-      .insert(schema.siteSettings)
-      .values({
-        key: setting.key,
-        valueJson: JSON.stringify(setting.value),
-        groupName: setting.groupName,
-        label: setting.label,
-        isPublic: setting.isPublic,
-        updatedByUserId: null,
-        updatedAt: now,
-      })
-      .onConflictDoNothing();
-  }
+  await ensureSiteSettingsSeeded(db);
 }
