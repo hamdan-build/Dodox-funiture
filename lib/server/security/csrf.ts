@@ -13,8 +13,9 @@ export function verifyCsrfRequest(request: Request): void {
 
   const origin = request.headers.get("origin");
   const referer = request.headers.get("referer");
-  const host =
+  const rawHost =
     request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const host = rawHost?.split(",")[0]?.trim() || null;
 
   // Non-browser API test clients without Origin/Referer must pass X-Requested-With
   if (!origin && !referer) {

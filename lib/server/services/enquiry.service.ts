@@ -27,6 +27,7 @@ import {
   createAdminNotification,
   recordActivityLog,
 } from "@/lib/server/services/audit.service";
+import { getOperationalAlertsSetting } from "@/lib/server/services/settings.service";
 
 function makeReference(prefix: string): string {
   const year = new Date().getUTCFullYear();
@@ -118,6 +119,11 @@ export async function submitAtelierEnquiry(params: {
     furnitureType,
   });
 
+  const alertsCfg = await getOperationalAlertsSetting(
+    db,
+    env.ADMIN_NOTIFICATION_EMAIL,
+  );
+
   await Promise.all([
     dispatchEmailSafe({
       to: email,
@@ -125,7 +131,7 @@ export async function submitAtelierEnquiry(params: {
       html: clientMail.html,
       text: clientMail.text,
     }),
-    env.ADMIN_NOTIFICATION_EMAIL
+    alertsCfg.notifyOnAtelierEnquiry && alertsCfg.adminNotificationEmail
       ? (() => {
           const adminMail = buildAdminAlertEmail({
             eventTitle: `New Atelier Commission · ${reference}`,
@@ -133,7 +139,7 @@ export async function submitAtelierEnquiry(params: {
             adminUrl: `${env.SITE_URL}/admin/enquiries/atelier`,
           });
           return dispatchEmailSafe({
-            to: env.ADMIN_NOTIFICATION_EMAIL,
+            to: alertsCfg.adminNotificationEmail,
             subject: adminMail.subject,
             html: adminMail.html,
             text: adminMail.text,
@@ -301,6 +307,11 @@ export async function submitContactMessage(params: {
     subjectLine: subject,
   });
 
+  const alertsCfg = await getOperationalAlertsSetting(
+    db,
+    env.ADMIN_NOTIFICATION_EMAIL,
+  );
+
   await Promise.all([
     dispatchEmailSafe({
       to: email,
@@ -308,7 +319,7 @@ export async function submitContactMessage(params: {
       html: ack.html,
       text: ack.text,
     }),
-    env.ADMIN_NOTIFICATION_EMAIL
+    alertsCfg.notifyOnContactMessage && alertsCfg.adminNotificationEmail
       ? (() => {
           const alert = buildAdminAlertEmail({
             eventTitle: `Contact Message · ${reference}`,
@@ -316,7 +327,7 @@ export async function submitContactMessage(params: {
             adminUrl: `${env.SITE_URL}/admin/enquiries/contact`,
           });
           return dispatchEmailSafe({
-            to: env.ADMIN_NOTIFICATION_EMAIL,
+            to: alertsCfg.adminNotificationEmail,
             subject: alert.subject,
             html: alert.html,
             text: alert.text,

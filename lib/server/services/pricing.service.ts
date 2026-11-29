@@ -68,23 +68,56 @@ export async function getPricingConfig(db: DbClient) {
   const settings = await db.select().from(siteSettings);
   const map = new Map(settings.map((s) => [s.key, s.valueJson]));
 
-  const parseSettingNumber = (key: string, fallback: number): number => {
+  const parseSettingJson = (key: string): unknown => {
     const raw = map.get(key);
-    if (!raw) return fallback;
+    if (!raw) return undefined;
     try {
-      const parsed = Number(JSON.parse(raw));
-      return Number.isFinite(parsed) && parsed >= 0
-        ? Math.round(parsed)
-        : fallback;
+      return JSON.parse(raw);
     } catch {
-      return fallback;
+      return undefined;
     }
   };
 
+  const parseSettingNumber = (
+    key: string,
+    nestedValue: unknown,
+    fallback: number,
+  ): number => {
+    const direct = parseSettingJson(key);
+    if (direct !== undefined) {
+      const parsed = Number(direct);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        return Math.round(parsed);
+      }
+    }
+    if (nestedValue !== undefined) {
+      const parsed = Number(nestedValue);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        return Math.round(parsed);
+      }
+    }
+    return fallback;
+  };
+
+  const vatObj = parseSettingJson("vat_config") as
+    | Record<string, unknown>
+    | undefined;
+  const delivObj = parseSettingJson("delivery_config") as
+    | Record<string, unknown>
+    | undefined;
+
   return {
-    vatRateBps: parseSettingNumber("vat_rate_bps", 1800), // 18.00%
-    careProtectionPrice: parseSettingNumber("care_protection_price", 65000),
-    privilegeThreshold: parseSettingNumber("privilege_threshold", 2500000),
+    vatRateBps: parseSettingNumber("vat_rate_bps", vatObj?.rateBps, 1800), // 18.00%
+    careProtectionPrice: parseSettingNumber(
+      "care_protection_price",
+      delivObj?.careProtectionPrice,
+      65000,
+    ),
+    privilegeThreshold: parseSettingNumber(
+      "privilege_threshold",
+      delivObj?.privilegeThreshold,
+      2000000,
+    ),
   };
 }
 
