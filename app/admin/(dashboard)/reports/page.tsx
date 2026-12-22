@@ -49,6 +49,14 @@ interface AnalyticsPayload {
       available: number;
       threshold: number;
     }[];
+    outOfStockCount: number;
+    outOfStockItems: {
+      sku: string;
+      productName: string;
+      available: number;
+      threshold: number;
+    }[];
+    madeToOrderCount: number;
   };
   conciergeFunnel: {
     totalCustomers: number;
@@ -156,6 +164,7 @@ export default function AdminReportsPage() {
                   data.inventoryValuation.reservedRetailValueRwf,
                 ),
                 low: data.inventoryValuation.lowStockCount,
+                out: data.inventoryValuation.outOfStockCount,
               })}
               icon={<Boxes size={16} aria-hidden="true" />}
             />
@@ -234,7 +243,7 @@ export default function AdminReportsPage() {
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
             <div className="border border-border-default bg-bg-card p-5">
               <h2 className="font-display text-2xl text-fg-primary">
                 {r.conciergeReach}
@@ -298,6 +307,36 @@ export default function AdminReportsPage() {
                       </div>
                       <span className="font-mono text-[11.5px] text-fg-muted">
                         {item.available} (min {item.threshold})
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="border border-border-default bg-bg-card p-5">
+              <h2 className="font-display text-2xl text-fg-primary">
+                {dict.product.outOfStockShort}
+              </h2>
+              {!data.inventoryValuation.outOfStockItems.length ? (
+                <p className="mt-4 text-[12px] text-fg-muted">
+                  {dict.admin.dashboard.allAboveThreshold}
+                </p>
+              ) : (
+                <div className="mt-4 divide-y divide-border-subtle text-[12px]">
+                  {data.inventoryValuation.outOfStockItems.map((item) => (
+                    <div
+                      key={item.sku}
+                      className="flex items-center justify-between py-2"
+                    >
+                      <div>
+                        <span className="font-mono text-[10.5px] text-accent">
+                          {item.sku}
+                        </span>
+                        <p className="text-fg-primary">{item.productName}</p>
+                      </div>
+                      <span className="font-mono text-[11.5px] text-status-error-fg">
+                        {item.available} / {item.threshold}
                       </span>
                     </div>
                   ))}

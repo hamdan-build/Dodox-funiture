@@ -99,7 +99,7 @@ export default async function ProductPage({
     description: product.description,
     image: product.images[0]?.src ? [absoluteUrl(product.images[0].src)] : [],
     sku: product.sku ?? product.id,
-    brand: { "@type": "Brand", name: "DODOX Furniture" },
+    brand: { "@type": "Brand", name: siteConfig.name },
     material: product.materials.join(", "),
     color: product.colors.map((color) => color.name).join(", "),
     offers: {
@@ -384,7 +384,7 @@ export default async function ProductPage({
       <section className="relative hidden h-[260px] lg:block">
         <Image
           src="/images/rooms/living-room.jpg"
-          alt="DODOX living room composition"
+          alt="Xirel living room composition"
           fill
           sizes="100vw"
           className="object-cover object-center"

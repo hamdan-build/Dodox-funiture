@@ -3,7 +3,7 @@ import type { Dictionary } from "./en";
 export const swDictionary: Dictionary = {
   common: {
     brandSubtitle: "Samani",
-    homeAria: "DODOX Samani — mwanzo",
+    homeAria: "Xirel Samani — mwanzo",
     themeLabel: "Mandhari",
     themeLight: "Angavu",
     themeDark: "Giza",
@@ -97,6 +97,7 @@ export const swDictionary: Dictionary = {
     rejected: "Imekataliwa",
     pending: "Inasubiri",
     unpaid: "Haijalipwa",
+    unpaid_request: "Haijalipwa",
     payment_pending: "Malipo yanasubiri",
     confirmed_offline: "Imethibitishwa nje ya mtandao",
     awaiting_transfer: "Inasubiri malipo",
@@ -143,7 +144,7 @@ export const swDictionary: Dictionary = {
     skipToContent: "Ruka hadi maudhui makuu",
     announcement1: "Usafirishaji na ufungaji wa kitaalamu bure ndani ya Kigali",
     announcement2: "Samani maalum zinazochorwa kulingana na chumba chako",
-    announcement3: "Tembelea chumba cha maonyesho Nyarutarama · Jumatatu–Jumamosi",
+    announcement3: "Tembelea chumba cha maonyesho cha Miduha Center · Jumatatu–Jumamosi",
     atelierLink: "Karakana",
     showroomLink: "Maonyesho",
     allFurniture: "Samani Zote",
@@ -170,9 +171,9 @@ export const swDictionary: Dictionary = {
     searchCollectionAria: "Tafuta kwenye mkusanyiko",
     wishlistCountAria: "Orodha ya pendwa ({count} zimehifadhiwa)",
     bagCountAria: "Kikapu cha manunuzi (bidhaa {count})",
-    atelierNavigationTitle: "Menyu ya DODOX",
+    atelierNavigationTitle: "Menyu ya Xirel",
     atelierConciergeLabel: "Mshauri wa karakana",
-    searchDialogTitle: "Tafuta kwenye mkusanyiko wa DODOX",
+    searchDialogTitle: "Tafuta kwenye mkusanyiko wa Xirel",
     searchDialogCloseAria: "Funga utafutaji",
     searchInputPlaceholder:
       "Tafuta samani, mbao au vyumba — mf. sofa, mwaloni, meza ya chakula…",
@@ -201,16 +202,16 @@ export const swDictionary: Dictionary = {
     footerPrivateDesc:
       "Matoleo ya msimu, mbao mpya na mialiko ya kutembelea chumba cha maonyesho — hutumwa kwa kiasi.",
     footerColCollections: "Mikusanyiko",
-    footerColHouse: "Nyumba ya DODOX",
+    footerColHouse: "Nyumba ya Xirel",
     footerColClientCare: "Huduma kwa Wateja",
     footerLinkLiving: "Sebuleni",
     footerLinkBedroom: "Chumba cha Kulala",
     footerLinkDining: "Sehemu ya Chakula",
     footerLinkOffice: "Ofisi ya Nyumbani",
     footerLinkOutdoor: "Samani za Nje",
-    footerLinkAbout: "Kuhusu DODOX",
+    footerLinkAbout: "Kuhusu Xirel",
     footerLinkAtelier: "Karakana Maalum",
-    footerLinkJournal: "Jarida la DODOX",
+    footerLinkJournal: "Jarida la Xirel",
     footerLinkShowroom: "Chumba cha Maonyesho Kigali",
     footerLinkShipping: "Usafirishaji na Uwasilishaji",
     footerLinkWhiteGlove: "Huduma ya Ufungaji Chumbani",
@@ -279,7 +280,7 @@ export const swDictionary: Dictionary = {
     craftRequestCta: "Omba Samani Maalum",
     craftVisitCta: "Tembelea Karakana",
     standardEyebrow: "Kiwango cha karakana",
-    standardTitle: "Kiwango cha Ubora cha DODOX",
+    standardTitle: "Kiwango cha Ubora cha Xirel",
     standardDescription:
       "Msimamo thabiti katika malighafi halisi, uwiano wa usanifu na uwasilishaji makini — msingi wa kila samani tunayounda.",
     standard1Title: "Uwiano wa Kisanifu",
@@ -299,7 +300,7 @@ export const swDictionary: Dictionary = {
     testimonialsReadJournal: "Soma jarida",
     testimonialsDisclaimer:
       "Shuhuda hizi ni mifano ya maonyesho ya mfumo. Badilisha na maoni halisi yaliyothibitishwa kabla ya uzinduzi rasmi.",
-    journalEyebrow: "Jarida la DODOX",
+    journalEyebrow: "Jarida la Xirel",
     journalTitle: " Makala Kutoka Karakana",
     journalDescription:
       "Mafunzo ya malighafi, upangaji wa vyumba na sanaa ya kuishi na vitu vilivyotengenezwa vizuri.",
@@ -311,6 +312,10 @@ export const swDictionary: Dictionary = {
   },
 
   catalog: {
+    categoryNotFoundTitle: "Kategoria haipo",
+    categoryNotFoundDesc:
+      "Kategoria hiyo haipo (au haijachapishwa tena). Angalia mfululizo mzima badala yake.",
+    categoryNotFoundCta: "Angalia samani zote",
     shopBreadcrumbAll: "Samani Zote",
     shopEyebrow: "Mkusanyiko wa Karakana ya Kigali",
     shopTitle: "Mkusanyiko Wetu wa Samani",
@@ -371,7 +376,7 @@ export const swDictionary: Dictionary = {
     atelierBannerEyebrow: "Huduma ya karakana maalum",
     atelierBannerTitle: "Unahitaji vipimo maalum au aina fulani ya mbao?",
     atelierBannerDesc:
-      "Karakana yetu ya Nyarutarama hutengeneza samani zinazolingana na ramani ya chumba chako — kuanzia kubadilisha kipimo kimoja hadi chumba kamili.",
+      "Karakana yetu ya Miduha Center hutengeneza samani zinazolingana na ramani ya chumba chako — kuanzia kubadilisha kipimo kimoja hadi chumba kamili.",
     requestAtelierQuote: "Omba makadirio maalum",
     visitFlagship: "Tembelea maonyesho",
     loadMore: "Onyesha samani zaidi ({remaining} zimesalia)",
@@ -443,7 +448,7 @@ export const swDictionary: Dictionary = {
     pillTrialValue: "Siku 30",
     conciergeCardTitle: "Ichunguze moja kwa moja na mshauri wetu wa Kigali",
     conciergeCardDesc:
-      "Panga maonyesho ya video ya ana kwa ana kutoka chumba cha maonyesho cha Nyarutarama.",
+      "Panga maonyesho ya video ya ana kwa ana kutoka chumba cha maonyesho cha Miduha Center.",
     requestVideo: "Omba maonyesho ya video",
     pieceEyebrow: "Kuhusu samani hii",
     pieceTitle: "Imeundwa kuendana na maisha yako",
@@ -458,13 +463,13 @@ export const swDictionary: Dictionary = {
       "Usafirishaji nje ya Kigali hupigiwa makadirio tofauti baada ya ombi kukaguliwa.",
     accWarranty: "Dhamana na utunzaji",
     accWarrantyBody:
-      "Viungio vya mbao vinalindwa na dhamana ya karakana ya DODOX. Masharti huthibitishwa kwa maandishi pamoja na oda yako.",
+      "Viungio vya mbao vinalindwa na dhamana ya karakana ya Xirel. Masharti huthibitishwa kwa maandishi pamoja na oda yako.",
     requestConfig: "Omba muundo huu",
     bookVisit: "Weka miadi ya kutembelea maonyesho",
-    privilegeEyebrow: "Huduma maalum ya DODOX",
+    privilegeEyebrow: "Huduma maalum ya Xirel",
     privilegeTitle: "Ushauri wa kina kabla hujaamua.",
     privilegeDesc:
-      "Maombi ya oda hukaguliwa na mshauri wa DODOX atakayethibitisha muundo, muda wa utengenezaji na utaratibu wa malipo ya ndani moja kwa moja nawe. Hakuna malipo mtandaoni.",
+      "Maombi ya oda hukaguliwa na mshauri wa Xirel atakayethibitisha muundo, muda wa utengenezaji na utaratibu wa malipo ya ndani moja kwa moja nawe. Hakuna malipo mtandaoni.",
     speakAtelier: "Zungumza na karakana",
     contactConcierge: "Wasiliana na mshauri",
     promiseEyebrow: "Ahadi ya karakana",
@@ -542,7 +547,7 @@ export const swDictionary: Dictionary = {
     whiteGloveTitle: "Ufunguaji makini na uunganishaji chumbani",
     includedFree: "Bure kabisa",
     whiteGloveDesc:
-      "Inafanywa na timu ya DODOX Kigali: kuwekwa chumbani, kusawazishwa na kuondoa vifungashio vyote.",
+      "Inafanywa na timu ya Xirel Kigali: kuwekwa chumbani, kusawazishwa na kuondoa vifungashio vyote.",
     careTitle: "Mpango wa Miaka 5 wa Utunzaji wa Mbao na Vitambaa",
     careDesc:
       "Ukaguzi wa kila mwaka, huduma ya kuondoa madoa na ulinzi wa viungio jijini Kigali.",
@@ -614,7 +619,7 @@ export const swDictionary: Dictionary = {
     deliveryMethod: "Njia ya uwasilishaji",
     methodWhiteGloveTitle: "Uwasilishaji wa kitaalamu Kigali",
     methodWhiteGloveDesc:
-      "Uwekaji chumbani, uunganishaji, usawazishaji na kuondoa vifungashio kupitia timu ya DODOX.",
+      "Uwekaji chumbani, uunganishaji, usawazishaji na kuondoa vifungashio kupitia timu ya Xirel.",
     methodWhiteGloveMeta: "Bila malipo ya ziada",
     methodRegionalTitle: "Usafirishaji wa mikoani",
     methodRegionalDesc:
@@ -630,7 +635,7 @@ export const swDictionary: Dictionary = {
     submittingRequest: "Inatuma ombi…",
     submitRequest: "Tuma ombi la oda",
     secureRecordNote:
-      "Hakuna malipo mtandaoni — ombi lako linahifadhiwa kwa usalama na DODOX Kigali kwa ajili ya uthibitisho wa mshauri.",
+      "Hakuna malipo mtandaoni — ombi lako linahifadhiwa kwa usalama na Xirel Kigali kwa ajili ya uthibitisho wa mshauri.",
     itemsSingular: "Bidhaa {count}",
     itemsPlural: "Bidhaa {count}",
     kigaliLogisticsShort: "Usafirishaji Kigali",
@@ -679,12 +684,19 @@ export const swDictionary: Dictionary = {
     confirmLogisticsShort: "Usafirishaji",
     confirmVatIncluded: "VAT imejumuishwa",
     confirmNoPaymentNote:
-      "Hakuna malipo yanayokusanywa mtandaoni. Mshauri wa DODOX Kigali atapitia upatikanaji, muda na utaratibu wa malipo moja kwa moja nawe.",
+      "Hakuna malipo yanayokusanywa mtandaoni. Mshauri wa Xirel Kigali atapitia upatikanaji, muda na utaratibu wa malipo moja kwa moja nawe.",
     confirmWhatsappCta: "Tuma ujumbe WhatsApp",
     confirmContinueCollection: "Endelea kuchunguza mkusanyiko",
   },
 
   forms: {
+    turnstile: {
+      loading: "Inapakia uthibitisho…",
+      required:
+        "Tafadhali kamilisha uthibitisho wa usalama kabla ya kutuma.",
+      failed: "Uthibitisho umeshindwa.",
+      retry: "Jaribu uthibitisho tena",
+    },
     validation: {
       phoneMin: "Weka nambari ya simu tunayoweza kukupata.",
       phoneMax: "Nambari hiyo ya simu inaonekana ndefu mno.",
@@ -719,7 +731,7 @@ export const swDictionary: Dictionary = {
       subscribe: "Jiunge",
       privacyNote: "Mialiko maalum na matoleo ya msimu pekee. Jiondoe wakati wowote.",
       onListTitle: "Umejiunga kikamilifu.",
-      onListDesc: "Asante kwa kujiunga na orodha maalum ya Karakana ya DODOX Kigali.",
+      onListDesc: "Asante kwa kujiunga na orodha maalum ya Karakana ya Xirel Kigali.",
       toastSuccessTitle: "Umejiunga na orodha ya karakana",
       toastSuccessDesc: "Mialiko na makala za jarida zitatumwa kwenda {email}.",
       toastErrorTitle: "Usajili umeshindikana",
@@ -824,15 +836,15 @@ export const swDictionary: Dictionary = {
       contactPhone: "Simu",
       contactWhatsapp: "WhatsApp",
       consentLabel:
-        "Ninakubali kuwasiliana na karakana ya DODOX kuhusu ombi hili la samani maalum.",
+        "Ninakubali kuwasiliana na karakana ya Xirel kuhusu ombi hili la samani maalum.",
       sendingEnquiry: "Inatuma maelezo…",
       requestQuotation: "Omba makadirio ya bei",
       footerNote:
-        "Inapitiwa moja kwa moja na wabunifu wa DODOX Kigali · Hakuna malipo ya awali mtandaoni.",
+        "Inapitiwa moja kwa moja na wabunifu wa Xirel Kigali · Hakuna malipo ya awali mtandaoni.",
       receivedEyebrow: "Ombi limepokelewa",
       thankYou: "Asante, {name}.",
       receivedBody:
-        "Muhtasari wa mradi wako umehifadhiwa kwa kumbukumbu {reference}. Mbunifu wa DODOX ataupitia na kukujibu ndani ya siku moja ya kazi.",
+        "Muhtasari wa mradi wako umehifadhiwa kwa kumbukumbu {reference}. Mbunifu wa Xirel ataupitia na kukujibu ndani ya siku moja ya kazi.",
       summaryPiece: "Samani",
       summarySize: "Ukubwa wa makadirio",
       summaryMaterial: "Malighafi",
@@ -857,9 +869,9 @@ export const swDictionary: Dictionary = {
       preparing: "Inaandaa ufuatiliaji wa oda",
       findHeading: "Tafuta ombi lako",
       findDesc:
-        "Weka kumbukumbu ya oda ya DODOX pamoja na barua pepe au nambari ya simu uliyotumia.",
+        "Weka kumbukumbu ya oda ya Xirel pamoja na barua pepe au nambari ya simu uliyotumia.",
       refLabel: "Kumbukumbu ya oda",
-      refPlaceholder: "DODOX-2026-000001",
+      refPlaceholder: "XIREL-2026-000001",
       contactLabel: "Barua pepe au simu",
       contactPlaceholder: "wewe@mfano.com au +250 …",
       verifying: "Inahakiki…",
@@ -879,7 +891,7 @@ export const swDictionary: Dictionary = {
       reopenNote:
         "Wasiliana na mshauri wetu wa Kigali ikiwa ungependa kufungua upya au kurekebisha oda hii.",
       stage1Title: "Ombi la oda limepokelewa",
-      stage1Desc: "Limeingizwa DODOX Kigali na linasubiri kupitiwa na mshauri.",
+      stage1Desc: "Limeingizwa Xirel Kigali na linasubiri kupitiwa na mshauri.",
       stage2Title: "Uhakiki na uthibitisho wa karakana",
       stage2Desc:
         "Vipimo, muda wa kazi, upatikanaji na utaratibu wa malipo ya ndani vimethibitishwa.",
@@ -888,13 +900,13 @@ export const swDictionary: Dictionary = {
         "Mbao zilizokaushwa na vitambaa vinatengenezwa na kukaguliwa katika karakana yetu ya Kigali.",
       stage4Title: "Uwasilishaji na ufungaji wa kitaalamu",
       stage4Desc:
-        "Uwekaji chumbani, uunganishaji na kuondoa vifungashio kupitia timu ya DODOX.",
+        "Uwekaji chumbani, uunganishaji na kuondoa vifungashio kupitia timu ya Xirel.",
       conciergeUpdates: "Taarifa za mshauri",
       requestSummary: "Muhtasari wa ombi",
       totalRequest: "Jumla ya ombi",
       notFoundTitle: "Hakuna ombi lililopatikana",
       notFoundDesc:
-        "Hakikisha kumbukumbu ya DODOX ni sahihi na umetumia barua pepe au simu ileile uliyoweka wakati wa kuagiza.",
+        "Hakikisha kumbukumbu ya Xirel ni sahihi na umetumia barua pepe au simu ileile uliyoweka wakati wa kuagiza.",
       askConcierge: "Uliza mshauri",
     },
   },
@@ -913,23 +925,23 @@ export const swDictionary: Dictionary = {
     errorDesc:
       "Jaribu tena au rudi kwenye mkusanyiko. Tatizo likiendelea, wasiliana na mshauri wetu moja kwa moja.",
     aboutBreadcrumb: "Kuhusu Sisi",
-    aboutEyebrow: "Nyumba ya DODOX",
+    aboutEyebrow: "Nyumba ya Xirel",
     aboutTitle: "Nyumba ya usanifu makini wa samani, yenye makao jijini Kigali.",
     aboutIntro:
-      "DODOX inabuni na kuunda samani kwa ajili ya nyumba za kisasa nchini Rwanda: sofa za kisanifu, meza za mbao imara, makabati tulivu na mapambo yanayokamilisha chumba. Msingi wetu ni mmoja — samani ichorwe kwa umakini, itengenezwe kwa uaminifu na iwasilishwe kwa heshima.",
+      "Xirel inabuni na kuunda samani kwa ajili ya nyumba za kisasa nchini Rwanda: sofa za kisanifu, meza za mbao imara, makabati tulivu na mapambo yanayokamilisha chumba. Msingi wetu ni mmoja — samani ichorwe kwa umakini, itengenezwe kwa uaminifu na iwasilishwe kwa heshima.",
     aboutExploreCta: "Chunguza mkusanyiko",
     aboutVisitCta: "Tembelea maonyesho",
     aboutStoryEyebrow: "Simulizi yetu",
     aboutStoryTitle: "Imeandikwa taratibu, kwa mbao na kitani.",
     aboutStoryP1:
-      "DODOX ilianza kutokana na uhalisia ulio wazi: kupamba nyumba jijini Kigali mara nyingi kulimaanisha kuchagua kati ya samani za kuagizwa nje zilizobuniwa kwa mazingira mengine au ufundi wa kawaida usio na mwongozo wa usanifu.",
+      "Xirel ilianza kutokana na uhalisia ulio wazi: kupamba nyumba jijini Kigali mara nyingi kulimaanisha kuchagua kati ya samani za kuagizwa nje zilizobuniwa kwa mazingira mengine au ufundi wa kawaida usio na mwongozo wa usanifu.",
     aboutStoryP2:
       "Majina ya mikusanyiko yetu yanatokana na mandhari na lugha ya Rwanda: Imanzi, Kigali, Virunga, Akagera, Gishwati, Muhabura. Kila samani inabuniwa kama sehemu ya chumba kizima na si bidhaa pekee — ikitengenezwa kudumu na kukarabatiwa badala ya kutupwa.",
     aboutStoryP3:
       "Tunatumia mbao imara, mawe ya asili, ukili uliofumwa kwa mkono na vitambaa asilia vinavyozidi kupendeza kadiri miaka inavyopita.",
     aboutDemoStrong: "Taarifa ya maonyesho:",
     aboutDemoBody:
-      "simulizi hii imeandaliwa kwa ajili ya muundo wa tovuti. Tarehe rasmi za kuanzishwa na vyeti lazima vithibitishwe na DODOX kabla ya kuchapishwa rasmi.",
+      "simulizi hii imeandaliwa kwa ajili ya muundo wa tovuti. Tarehe rasmi za kuanzishwa na vyeti lazima vithibitishwe na Xirel kabla ya kuchapishwa rasmi.",
     aboutMaterialLibrary: "Maktaba ya malighafi",
     aboutPrinciplesEyebrow: "Misingi ya ubunifu",
     aboutPrinciplesTitle: "Mambo manne tusiyoyalegeza",
@@ -948,7 +960,7 @@ export const swDictionary: Dictionary = {
     aboutWgEyebrow: "Huduma ya ufungaji chumbani",
     aboutWgTitle: "Uwasilishaji ni sehemu ya usanifu.",
     aboutWgDesc:
-      "Jijini Kigali, uletaji, uwekaji chumbani, uunganishaji na uondoaji wa vifungashio huratibiwa na timu ya DODOX.",
+      "Jijini Kigali, uletaji, uwekaji chumbani, uunganishaji na uondoaji wa vifungashio huratibiwa na timu ya Xirel.",
     aboutWgNote:
       "Maelezo ya huduma na usafirishaji wa mikoani ni ya mfano hadi yatakapothibitishwa rasmi.",
     aboutWg1Title: "Uwekaji kwenye chumba husika",
@@ -974,7 +986,7 @@ export const swDictionary: Dictionary = {
     aboutCommit3Body:
       "mwongozo wa usafi hutolewa kwa kila samani; ukarabati wa vitambaa hufanyiwa tathmini maalum.",
     aboutCommitDisclaimer:
-      "Maandishi ya maonyesho. Masharti rasmi ya dhamana huthibitishwa na DODOX kabla ya kuchapishwa.",
+      "Maandishi ya maonyesho. Masharti rasmi ya dhamana huthibitishwa na Xirel kabla ya kuchapishwa.",
     aboutMeetEyebrow: "Kutana na karakana",
     aboutMeetTitle: "Utambulisho bora zaidi ni mazungumzo kwenye chumba cha maonyesho.",
     aboutMeetDesc:
@@ -986,8 +998,8 @@ export const swDictionary: Dictionary = {
     contactTitle: "Zungumza nasi au tembelea chumba cha maonyesho.",
     contactDesc:
       "Maswali kuhusu samani, mradi maalum, usafirishaji au ombi la oda — timu yetu iko tayari kukuhudumia.",
-    contactShowroomSub: "Nyarutarama · Kigali",
-    contactShowroomTitle: "Chumba cha maonyesho cha DODOX",
+    contactShowroomSub: "Miduha Center · Kigali",
+    contactShowroomTitle: "Chumba cha maonyesho cha Xirel",
     contactDetailsTitle: "Taarifa za karakana",
     contactShowroomLabel: "Maonyesho",
     contactHoursLabel: "Saa za kazi",
@@ -1003,7 +1015,7 @@ export const swDictionary: Dictionary = {
     contactShippingEyebrow: "Usafirishaji na uwasilishaji",
     contactShippingTitle: "Jinsi samani zinavyokufikia",
     contactShippingDesc:
-      "Ndani ya Kigali, uwasilishaji na ufungaji hufanywa moja kwa moja na timu ya DODOX. Nje ya Kigali, usafirishaji huratibiwa na mshirika maalum.",
+      "Ndani ya Kigali, uwasilishaji na ufungaji hufanywa moja kwa moja na timu ya Xirel. Nje ya Kigali, usafirishaji huratibiwa na mshirika maalum.",
     contactShipFaq1Q: "Uwasilishaji wa kitaalamu Kigali",
     contactShipFaq1A:
       "Inajumuisha kuwekwa kwenye chumba unachopenda, uunganishaji, usawazishaji na kuondoa vifungashio baada ya uthibitisho wa mshauri.",
@@ -1062,26 +1074,26 @@ export const swDictionary: Dictionary = {
     journalBreadcrumb: "Jarida",
     journalFeaturedPrefix: "Makala kuu · {category}",
     journalReadStory: "Soma makala",
-    journalEyebrow: "Jarida la DODOX",
+    journalEyebrow: "Jarida la Xirel",
     journalHeroTitle: "Mawazo kuhusu malighafi, upangaji wa vyumba na maisha tulivu.",
     journalHeroDesc:
       "Kutoka karakana: jinsi samani zinavyochorwa, tabia za mbao imara na namna vyumba vinavyokamilika.",
     journalSampleNote:
       "Makala hizi ni maudhui ya mfano yaliyoandikwa kwa ajili ya tovuti hii ya maonyesho.",
     journalEmptyCategory: "Hakuna makala kwenye kipengele hiki kwa sasa.",
-    journalBylineSuffix: "Uhariri wa Karakana ya DODOX",
+    journalBylineSuffix: "Uhariri wa Karakana ya Xirel",
     journalEditorialStrong: "Makala ya karakana:",
-    journalEditorialBody: "imechaguliwa kutoka kumbukumbu ya jarida la DODOX Kigali.",
+    journalEditorialBody: "imechaguliwa kutoka kumbukumbu ya jarida la Xirel Kigali.",
     journalAllEntries: "Makala zote za jarida",
     journalExploreCollection: "Chunguza mkusanyiko",
     journalContinueReading: "Endelea kusoma",
   },
 
   auth: {
-    portalEyebrow: "DODOX · Utawala",
+    portalEyebrow: "Xirel · Utawala",
     signInTitle: "Ingia Kwenye Mfumo wa Utawala",
     signInDesc:
-      "Kwa wafanyakazi walioidhinishwa wa DODOX Kigali pekee. Vitendo vyote vinarekodiwa kwenye kumbukumbu za ukaguzi.",
+      "Kwa wafanyakazi walioidhinishwa wa Xirel Kigali pekee. Vitendo vyote vinarekodiwa kwenye kumbukumbu za ukaguzi.",
     bootstrapReadyNotice:
       "Bado hakuna Msimamizi Mkuu. Kamilisha usakinishaji wa awali wa mara moja kwanza.",
     bootstrapLink: "Anzisha Msimamizi Mkuu →",
@@ -1095,10 +1107,10 @@ export const swDictionary: Dictionary = {
     bootstrapEyebrow: "Usanidi wa Mara Moja",
     bootstrapTitle: "Anzisha Akaunti ya Msimamizi Mkuu",
     bootstrapDesc:
-      "Unda akaunti kuu ya mmiliki wa DODOX. Ukurasa huu hujifunga moja kwa moja mara tu Msimamizi Mkuu wa kwanza anapoundwa.",
+      "Unda akaunti kuu ya mmiliki wa Xirel. Ukurasa huu hujifunga moja kwa moja mara tu Msimamizi Mkuu wa kwanza anapoundwa.",
     bootstrapLockedTitle: "Usanidi Tayari Umekamilika",
     bootstrapLockedDesc:
-      "Akaunti ya Msimamizi Mkuu tayari imeundwa katika mazingira haya ya DODOX. Tafadhali ingia kwa vitambulisho vyako.",
+      "Akaunti ya Msimamizi Mkuu tayari imeundwa katika mazingira haya ya Xirel. Tafadhali ingia kwa vitambulisho vyako.",
     goToLogin: "Endelea kuingia",
     fullNameLabel: "Jina kamili",
     confirmPasswordLabel: "Thibitisha nenosiri",
@@ -1108,7 +1120,7 @@ export const swDictionary: Dictionary = {
     forgotEyebrow: "Urejeshaji wa Akaunti",
     forgotTitle: "Weka Upya Nenosiri la Mfanyakazi",
     forgotDesc:
-      "Weka barua pepe yako ya kazini ya DODOX. Ikiwa akaunti hai ipo, maelekezo ya kuweka upya yatatolewa.",
+      "Weka barua pepe yako ya kazini ya Xirel. Ikiwa akaunti hai ipo, maelekezo ya kuweka upya yatatolewa.",
     forgotSentTitle: "Angalia maelekezo ya urejeshaji",
     forgotSentDesc:
       "Ikiwa {email} ni akaunti hai ya mfanyakazi, kiungo cha matumizi ya mara moja kimerekodiwa.",
@@ -1128,7 +1140,7 @@ export const swDictionary: Dictionary = {
 
   admin: {
     shell: {
-      brandSubtitle: "Utawala wa DODOX",
+      brandSubtitle: "Utawala wa Xirel",
       subtitle: "Uendeshaji wa Karakana",
       openNavAria: "Fungua menyu ya utawala",
       closeNavAria: "Funga menyu",
@@ -1185,7 +1197,7 @@ export const swDictionary: Dictionary = {
       signOut: "Toka",
       signingOut: "Inatoka…",
       signedOutTitle: "Umetoka kwenye mfumo",
-      signedOutDesc: "Kipindi chako cha usimamizi cha DODOX kimefungwa.",
+      signedOutDesc: "Kipindi chako cha usimamizi cha Xirel kimefungwa.",
       searchPlaceholder: "Tafuta oda, SKU, wateja, miradi…",
       searchAria: "Utafutaji mkuu wa usimamizi",
       clearSearch: "Futa utafutaji",
@@ -1204,14 +1216,14 @@ export const swDictionary: Dictionary = {
       kigaliDesk: "Mfumo wa Karakana Kigali",
     },
     auth: {
-      brandEyebrow: "DODOX · Utawala",
+      brandEyebrow: "Xirel · Utawala",
       loginTitle: "Ingia Kwenye Mfumo wa Karakana",
       loginSubtitle:
-        "Kwa wafanyakazi walioidhinishwa wa DODOX Kigali pekee. Vitendo vyote vinarekodiwa.",
+        "Kwa wafanyakazi walioidhinishwa wa Xirel Kigali pekee. Vitendo vyote vinarekodiwa.",
       loginErrorFallback: "Barua pepe au nenosiri si sahihi.",
       firstSetupAvailable: "Usanidi wa awali unapatikana",
       firstSetupBody:
-        "Bado hakuna akaunti ya Msimamizi Mkuu katika mazingira haya ya DODOX.",
+        "Bado hakuna akaunti ya Msimamizi Mkuu katika mazingira haya ya Xirel.",
       bootstrapLink: "Anzisha Msimamizi Mkuu →",
       bootstrapUsingToken:
         "Inahitaji tokeni ya awali ya usanidi iwapo imewekwa.",
@@ -1228,7 +1240,7 @@ export const swDictionary: Dictionary = {
       bootstrapEyebrow: "Usanidi wa Mara Moja",
       bootstrapTitle: "Anzisha Msimamizi Mkuu",
       bootstrapSubtitle:
-        "Unda akaunti kuu ya mmiliki wa DODOX. Ukurasa huu hujifunga mara tu Msimamizi Mkuu wa kwanza anapoundwa.",
+        "Unda akaunti kuu ya mmiliki wa Xirel. Ukurasa huu hujifunga mara tu Msimamizi Mkuu wa kwanza anapoundwa.",
       bootstrapTokenLabel: "Tokeni ya usanidi wa awali (ikiwa imewekwa)",
       bootstrapTokenPlaceholder:
         "Hiari isipokuwa ADMIN_BOOTSTRAP_SECRET imewekwa",
@@ -1241,7 +1253,7 @@ export const swDictionary: Dictionary = {
       recoveryEyebrow: "Urejeshaji wa Akaunti",
       recoveryTitle: "Weka Upya Nenosiri la Mfanyakazi",
       recoveryDesc:
-        "Weka barua pepe yako ya kazini ya DODOX. Ikiwa akaunti hai ipo, kiungo cha kuweka upya kitatumwa.",
+        "Weka barua pepe yako ya kazini ya Xirel. Ikiwa akaunti hai ipo, kiungo cha kuweka upya kitatumwa.",
       recoverySentBody:
         "Ikiwa {email} ni ya mfanyakazi hai, kiungo cha matumizi ya mara moja kimetumwa.",
       returnSignIn: "Rudi kuingia",
@@ -1285,7 +1297,8 @@ export const swDictionary: Dictionary = {
       kpiTotalRequests: "Jumla ya Maombi",
       kpiTotalSub: "uzalishaji {prod} · tayari {ready}",
       kpiCatalogStock: "Katalogi na Stoo",
-      kpiCatalogSub: "hisa ndogo {low} · wateja {clients}",
+      kpiCatalogSub:
+        "hisa ndogo {low} · hazipo {out} · kwa oda {mto} · wateja {clients}",
       stripPending: "Zinasubiri Uhakiki",
       stripProduction: "Zinatengenezwa",
       stripReady: "Tayari / Njiani",
@@ -1366,7 +1379,7 @@ export const swDictionary: Dictionary = {
       kpiRequested: "Jumla Iliyoombwa",
       kpiRequestedSub: "Maombi {count} katika siku {days}",
       kpiStockValue: "Thamani ya Stoo ya Maonyesho",
-      kpiStockSub: "imetengwa {reserved} · hisa ndogo {low}",
+      kpiStockSub: "imetengwa {reserved} · hisa ndogo {low} · hazipo {out}",
       kpiAtelier: "Makadirio ya Karakana",
       kpiAtelierSub: "{quoted} zimekadiria kati ya {total}",
       pipelineBreakdown: "Mgawanyo wa Oda kwa Hatua",
@@ -1407,6 +1420,13 @@ export const swDictionary: Dictionary = {
       backToOrders: "Rudi kwenye maombi ya oda",
       confirmedOffline: "Imethibitishwa nje ya mtandao",
       unpaidRequest: "Ombi ambalo halijalipwa",
+      paymentHeading: "Malipo ya nje ya mtandao",
+      paymentLabel: "Hali ya malipo",
+      paymentCurrent: "Sasa: {status}",
+      paymentUpdateBtn: "Rekodi malipo",
+      updatingPayment: "Inarekodi…",
+      toastPaymentUpdated: "Malipo ya {ref} yarekodiwe: {status}",
+      toastPaymentFailed: "Imeshindikana kurekodi malipo",
       submittedNoPayment: "Ilitumwa {date} · Hakuna malipo ya mtandaoni",
       printSheet: "Chapisha karatasi",
       requestedPiecesHeading: "Samani Zilizoombwa",
@@ -1421,14 +1441,14 @@ export const swDictionary: Dictionary = {
       nextStatusLabel: "Hatua inayofuata",
       statusNoteLabel: "Maelezo ya mshauri / karakana",
       statusNotePlaceholder:
-        "mf. Samani imetengwa Nyarutarama; uwasilishaji umepangwa Alhamisi saa 8:00 mchana.",
+        "mf. Samani imetengwa Miduha Center; uwasilishaji umepangwa Alhamisi saa 8:00 mchana.",
       showOnTrackOrder: "Onyesha sasisho hili kwenye ukurasa wa ufuatiliaji wa mteja",
       sendStatusEmail: "Tuma barua pepe ya taarifa kwa mteja",
       updatingStatus: "Inasasisha hatua…",
       saveStatusBtn: "Hifadhi hatua mpya",
       internalNotesHeading: "Maelezo ya Siri ya Washauri",
       internalNotesHint:
-        "Huonekana kwa wafanyakazi walioidhinishwa wa DODOX pekee — hayaonyeshwi kwa mteja.",
+        "Huonekana kwa wafanyakazi walioidhinishwa wa Xirel pekee — hayaonyeshwi kwa mteja.",
       internalNotesPlaceholder:
         "Andika maelezo ya malipo au utengenezaji wa karakana…",
       addPrivateNoteBtn: "Hifadhi maelezo ya siri",
@@ -1679,7 +1699,7 @@ export const swDictionary: Dictionary = {
         "Ongeza mapendeleo ya mteja, sampuli za mbao alizopewa au maelezo…",
       addNoteBtn: "Ongeza maelezo",
       editClientDetails: "Taarifa za Mteja",
-      optInLabel: "Amejiunga kupokea taarifa za faragha za DODOX",
+      optInLabel: "Amejiunga kupokea taarifa za faragha za Xirel",
       saveProfileBtn: "Hifadhi wasifu wa mteja",
       toastLoadError: "Imeshindikana kupakia orodha ya wateja",
       toastProfileUpdated: "Wasifu wa mteja umesasishwa",
@@ -1847,8 +1867,8 @@ export const swDictionary: Dictionary = {
       eyebrow: "Utawala na Usalama",
       title: "Akaunti za Wafanyakazi, Majukumu na Ukaguzi",
       description:
-        "Simamia wafanyakazi walioidhinishwa wa DODOX, ruhusa za majukumu, vipindi hai na kumbukumbu za ukaguzi.",
-      desc: "Simamia akaunti za wafanyakazi wa DODOX, majukumu ya RBAC, vipindi hai na kumbukumbu za usalama.",
+        "Simamia wafanyakazi walioidhinishwa wa Xirel, ruhusa za majukumu, vipindi hai na kumbukumbu za ukaguzi.",
+      desc: "Simamia akaunti za wafanyakazi wa Xirel, majukumu ya RBAC, vipindi hai na kumbukumbu za usalama.",
       inviteStaff: "Ongeza Mfanyakazi",
       tabMembers: "Wafanyakazi",
       tabAudit: "Kumbukumbu za Ukaguzi",
@@ -1899,7 +1919,7 @@ export const swDictionary: Dictionary = {
       retryBtn: "Jaribu kupakia tena",
       unsavedNotice: "Kuna mabadiliko ambayo hayajahifadhiwa",
       defaultsFallbackNotice:
-        "Inaonyesha mipangilio ya msingi ya DODOX. Bofya Hifadhi mipangilio ili kuyahifadhi.",
+        "Inaonyesha mipangilio ya msingi ya Xirel. Bofya Hifadhi mipangilio ili kuyahifadhi.",
       permissionDeniedNotice:
         "Jukumu lako halina ruhusa ya settings.manage. Wasiliana na Super Admin au Msimamizi.",
       lastSavedAt: "Ilisasishwa mwisho {date}",
@@ -1951,7 +1971,7 @@ export const swDictionary: Dictionary = {
       fieldStoreName: "Jina la duka",
       fieldLogoUrl: "Njia au URL ya nembo ya chapa",
       fieldCurrency: "Sarafu ya duka (ISO 4217)",
-      fieldOrderPrefix: "Kiambishi cha nambari ya oda (mf. DODOX)",
+      fieldOrderPrefix: "Kiambishi cha nambari ya oda (mf. XIREL)",
       fieldAnnouncementEnabled: "Onyesha upau wa tangazo juu ya duka",
       fieldAnnouncementMessages: "Ujumbe wa tangazo kwenye kompyuta (mmoja kwa kila mstari)",
       fieldAnnouncementMobile: "Ujumbe mfupi wa tangazo kwenye simu",

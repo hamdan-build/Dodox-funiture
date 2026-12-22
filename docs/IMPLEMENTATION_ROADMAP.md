@@ -1,4 +1,4 @@
-# DODOX Furniture — Phased Implementation Roadmap
+# Xirel Furniture — Phased Implementation Roadmap
 
 ## Execution Principles
 
@@ -16,7 +16,7 @@
 - Add Cloudflare Workers + OpenNext + Drizzle configuration (`wrangler.jsonc`, `open-next.config.ts`, `drizzle.config.ts`, `.dev.vars.example`, `.env.example`).
 - Implement complete 54-table relational schema (`lib/server/db/schema.ts`) and initial SQL migration (`migrations/0001_initial_schema.sql`).
 - Build dual-compatible D1 connection layer (`lib/server/db/client.ts`) supporting Cloudflare Workers `env.DB` binding and local SQLite D1 bridge for automated tests & CLI seeding.
-- Create deterministic seed routine (`lib/server/db/seed.ts`) migrating all 20 existing DODOX products, 5 categories, collections, variants, specs, journal articles, testimonials, FAQs, navigation, banners, homepage sections, coupons, settings, and RBAC roles/permissions.
+- Create deterministic seed routine (`lib/server/db/seed.ts`) migrating all 20 existing Xirel products, 5 categories, collections, variants, specs, journal articles, testimonials, FAQs, navigation, banners, homepage sections, coupons, settings, and RBAC roles/permissions.
 - Build core server utilities: env validation, typed safe error responses, rate limiter, CSRF check, Turnstile verifier, audit logger.
 
 ### Phase 2 — Secure Admin Authentication, RBAC & Admin Layout Shell
@@ -33,7 +33,7 @@
 
 ### Phase 4 — Server-Side Pricing, Promotions, Checkout, Order Management, Tracking & Email
 - Implement centralized `pricing.service.ts` (integer RWF arithmetic, variant verification, server-side coupon engine, configurable VAT & care protection, delivery rules) and `/api/coupons/validate`.
-- Implement `order.service.ts` (sequential `DODOX-YYYY-NNNNNN` references, idempotency protection, atomic `db.batch` order creation, status state machine + history, CSV export) and Resend/Queue `email/dispatcher.ts` with all 8 notification templates.
+- Implement `order.service.ts` (sequential `XIREL-YYYY-NNNNNN` references, idempotency protection, atomic `db.batch` order creation, status state machine + history, CSV export) and Resend/Queue `email/dispatcher.ts` with all 8 notification templates.
 - Connect `/cart`, `/checkout`, `/checkout/confirmation`, and `/track-order` to real backend APIs (`/api/orders`, `/api/orders/confirmation`, `/api/orders/track`).
 - Build **Module 4: Order Management** (`/admin/orders`, `/admin/orders/[id]`, printable order sheet, CSV export) and **Module 7: Discounts & Promotions** (`/admin/promotions`).
 

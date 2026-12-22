@@ -82,14 +82,56 @@ export function translateRoomShortName(
       return dict.nav.living;
     case "bedroom":
       return dict.nav.bedroom;
-    case "dining":
+    case "dining-room":
       return dict.nav.dining;
-    case "office":
+    case "home-office":
       return dict.nav.office;
     case "outdoor":
       return dict.nav.outdoor;
     default:
       return fallback;
+  }
+}
+
+/** Short top-navigation label for a canonical category slug, if any. */
+export function translateCategoryNavLabel(
+  dict: Dictionary,
+  slug: string,
+): string | null {
+  switch (slug) {
+    case "living-room":
+      return dict.nav.living;
+    case "bedroom":
+      return dict.nav.bedroom;
+    case "dining-room":
+      return dict.nav.dining;
+    case "home-office":
+      return dict.nav.office;
+    case "outdoor":
+      return dict.nav.outdoor;
+    default:
+      return null;
+  }
+}
+
+/** Footer label for a canonical category slug, if any. */
+export function translateCategoryFooterLabel(
+  dict: Dictionary,
+  slug: string,
+): string | null {
+  switch (slug) {
+    case "living-room":
+      return dict.nav.footerLinkLiving;
+    case "bedroom":
+      return dict.nav.footerLinkBedroom;
+    case "dining-room":
+      return dict.nav.footerLinkDining;
+    case "home-office":
+      return dict.nav.footerLinkOffice;
+    case "outdoor":
+      return dict.nav.footerLinkOutdoor;
+    default:
+      return null;
   }
 }
 

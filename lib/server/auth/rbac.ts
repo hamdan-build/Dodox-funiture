@@ -24,7 +24,7 @@ export async function requireAdmin(
   }
   const admin = await getAuthenticatedAdmin(request);
   if (!admin) {
-    throw new UnauthorizedError("Please sign in to access the DODOX admin portal.");
+    throw new UnauthorizedError("Please sign in to access the Xirel admin portal.");
   }
   return admin;
 }

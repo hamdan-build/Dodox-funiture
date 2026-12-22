@@ -9,8 +9,12 @@ import {
 
 export async function GET(request: Request) {
   try {
-    await requireAdmin(request);
-    const items = await listAdminNotifications(25);
+    const admin = await requireAdmin(request);
+    // Hybrid notification model: team-shared notifications
+    // (recipient_user_id IS NULL) are visible to every staff member, while
+    // personal notifications (recipient_user_id set) are only visible to
+    // their recipient.
+    const items = await listAdminNotifications(admin.id, 25);
     const unreadCount = items.filter((item) => !item.isRead).length;
     return jsonOk({ notifications: items, unreadCount });
   } catch (error) {
@@ -25,12 +29,15 @@ const patchSchema = z.object({
 
 export async function PATCH(request: Request) {
   try {
-    await requireAdmin(request);
+    const admin = await requireAdmin(request);
     const body = await parseJsonBody(request, patchSchema);
+    // Read-state changes are scoped to notifications this user can see, so
+    // marking one user's notifications read never mutates another user's
+    // personal notifications.
     if (body.markAll) {
-      await markAllNotificationsRead();
+      await markAllNotificationsRead(admin.id);
     } else if (body.id) {
-      await markNotificationRead(body.id);
+      await markNotificationRead(body.id, admin.id);
     }
     return jsonOk({ updated: true });
   } catch (error) {

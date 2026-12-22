@@ -69,7 +69,7 @@ export function handleApiError(error: unknown) {
   }
 
   // Log server-side without ever exposing internal SQLite/D1 details or stack traces
-  console.error("[DODOX API Unhandled Error]", error);
+  console.error("[Xirel API Unhandled Error]", error);
 
   return NextResponse.json(
     {

@@ -6,7 +6,9 @@ import { Drawer } from "@/components/ui/drawer";
 import { ThemeSwitcher } from "@/components/ui/theme-switcher";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { useI18n } from "@/components/providers/i18n-provider";
+import { getCategoryNavItems } from "@/data/categories";
 import { siteConfig } from "@/data/site";
+import { translateCategoryNavLabel } from "@/lib/i18n";
 import { useUiStore } from "@/store/ui";
 
 export function MobileNav() {
@@ -14,13 +16,16 @@ export function MobileNav() {
   const open = useUiStore((state) => state.mobileNavOpen);
   const setOpen = useUiStore((state) => state.setMobileNavOpen);
 
+  // Same authoritative category source as the desktop header and footer.
+  const categoryLinks = getCategoryNavItems((slug) =>
+    translateCategoryNavLabel(dict, slug),
+  ).flatMap((item) =>
+    item.label ? [{ label: item.label, href: item.href }] : [],
+  );
+
   const primaryLinks = [
     { label: dict.nav.allFurniture, href: "/shop" },
-    { label: dict.nav.living, href: "/shop?category=living-room" },
-    { label: dict.nav.bedroom, href: "/shop?category=bedroom" },
-    { label: dict.nav.dining, href: "/shop?category=dining" },
-    { label: dict.nav.office, href: "/shop?category=office" },
-    { label: dict.nav.outdoor, href: "/shop?category=outdoor" },
+    ...categoryLinks,
     { label: dict.nav.atelier, href: "/custom-atelier" },
     { label: dict.nav.journal, href: "/journal" },
     { label: dict.nav.about, href: "/about" },

@@ -11,7 +11,7 @@ function wrapEditorialEmail(title: string, bodyHtml: string): string {
 <body style="margin:0;padding:32px 16px;background:#f7f2e8;font-family:Georgia,serif;color:#221e19;">
   <div style="max-width:600px;margin:0 auto;background:#fbf8f1;border:1px solid #ded2be;padding:36px 32px;">
     <p style="margin:0 0 8px;font-family:sans-serif;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:#6f6453;">
-      DODOX FURNITURE · KIGALI ATELIER
+      XIREL FURNITURE · KIGALI ATELIER
     </p>
     <h1 style="margin:0 0 20px;font-weight:400;font-size:26px;line-height:1.2;color:#221e19;">
       ${escapeHtml(title)}
@@ -21,7 +21,7 @@ function wrapEditorialEmail(title: string, bodyHtml: string): string {
     </div>
     <hr style="margin:28px 0 16px;border:none;border-top:1px solid #ded2be;" />
     <p style="margin:0;font-family:sans-serif;font-size:11px;color:#6f6453;">
-      DODOX Furniture · Kigali, Rwanda · Manual concierge confirmation workflow (no online payment collected).
+      Xirel Furniture · Kigali, Rwanda · Manual concierge confirmation workflow (no online payment collected).
     </p>
   </div>
 </body>
@@ -45,13 +45,13 @@ export function buildOrderReceivedEmail(params: {
   const subject = `Order Request Received · ${params.reference}`;
   const html = wrapEditorialEmail(
     `Thank you, ${params.firstName}.`,
-    `<p>Your DODOX order request has been recorded under reference <strong>${escapeHtml(params.reference)}</strong>.</p>
+    `<p>Your Xirel order request has been recorded under reference <strong>${escapeHtml(params.reference)}</strong>.</p>
      <p><strong>No payment has been collected online.</strong> Our Kigali concierge will review piece availability, lead times, and local payment arrangements with you directly.</p>
      <ul style="padding-left:18px;">${rows}</ul>
      <p><strong>Estimated Total:</strong> ${escapeHtml(formatRwf(params.totalAmount))}</p>
      <p><a href="${escapeHtml(params.trackingUrl)}" style="display:inline-block;padding:10px 18px;background:#7e5f3c;color:#f7f2e8;text-decoration:none;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;">Track Your Request</a></p>`,
   );
-  const text = `Thank you, ${params.firstName}.\n\nYour DODOX order request (${params.reference}) has been received. Total: ${formatRwf(params.totalAmount)}. No payment has been taken online.\nTrack status: ${params.trackingUrl}`;
+  const text = `Thank you, ${params.firstName}.\n\nYour Xirel order request (${params.reference}) has been received. Total: ${formatRwf(params.totalAmount)}. No payment has been taken online.\nTrack status: ${params.trackingUrl}`;
   return { subject, html, text };
 }
 
@@ -86,7 +86,7 @@ export function buildAtelierEnquiryEmail(params: {
   const html = wrapEditorialEmail(
     "We have your commission brief.",
     `<p>Hello ${escapeHtml(params.name)},</p>
-     <p>Your bespoke commission request for <strong>${escapeHtml(params.furnitureType)}</strong> is logged under reference <strong>${escapeHtml(params.reference)}</strong>. A DODOX designer will review your dimensions and finish preferences shortly.</p>`,
+     <p>Your bespoke commission request for <strong>${escapeHtml(params.furnitureType)}</strong> is logged under reference <strong>${escapeHtml(params.reference)}</strong>. A Xirel designer will review your dimensions and finish preferences shortly.</p>`,
   );
   const text = `Hello ${params.name}, your Atelier brief (${params.reference}) for ${params.furnitureType} has been received.`;
   return { subject, html, text };
@@ -110,13 +110,13 @@ export function buildContactAcknowledgementEmail(params: {
 export function buildNewsletterWelcomeEmail(params: {
   unsubscribeUrl: string;
 }) {
-  const subject = "Welcome to the DODOX Atelier List";
+  const subject = "Welcome to the Xirel Atelier List";
   const html = wrapEditorialEmail(
     "You are on the atelier list.",
-    `<p>Thank you for subscribing to private seasonal previews and editorial notes from DODOX Furniture.</p>
+    `<p>Thank you for subscribing to private seasonal previews and editorial notes from Xirel Furniture.</p>
      <p style="font-size:12px;color:#6f6453;">You may <a href="${escapeHtml(params.unsubscribeUrl)}" style="color:#7e5f3c;">unsubscribe at any time</a>.</p>`,
   );
-  const text = `Welcome to the DODOX Atelier List.\nUnsubscribe anytime: ${params.unsubscribeUrl}`;
+  const text = `Welcome to the Xirel Atelier List.\nUnsubscribe anytime: ${params.unsubscribeUrl}`;
   return { subject, html, text };
 }
 
@@ -125,11 +125,11 @@ export function buildAdminAlertEmail(params: {
   summary: string;
   adminUrl: string;
 }) {
-  const subject = `[DODOX Admin] ${params.eventTitle}`;
+  const subject = `[Xirel Admin] ${params.eventTitle}`;
   const html = wrapEditorialEmail(
     params.eventTitle,
     `<p>${escapeHtml(params.summary)}</p>
-     <p><a href="${escapeHtml(params.adminUrl)}" style="color:#7e5f3c;">Open in DODOX Admin Portal</a></p>`,
+     <p><a href="${escapeHtml(params.adminUrl)}" style="color:#7e5f3c;">Open in Xirel Admin Portal</a></p>`,
   );
   const text = `${params.eventTitle}\n${params.summary}\nAdmin: ${params.adminUrl}`;
   return { subject, html, text };
@@ -139,14 +139,14 @@ export function buildPasswordResetEmail(params: {
   firstName: string;
   resetUrl: string;
 }) {
-  const subject = "Reset your DODOX Admin password";
+  const subject = "Reset your Xirel Admin password";
   const html = wrapEditorialEmail(
     "Password Reset Request",
     `<p>Hello ${escapeHtml(params.firstName)},</p>
-     <p>A password reset was requested for your DODOX Admin account. This link expires in 30 minutes:</p>
+     <p>A password reset was requested for your Xirel Admin account. This link expires in 30 minutes:</p>
      <p><a href="${escapeHtml(params.resetUrl)}" style="display:inline-block;padding:10px 18px;background:#7e5f3c;color:#f7f2e8;text-decoration:none;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;">Reset Password</a></p>
      <p style="font-size:12px;color:#6f6453;">If you did not request this, you can safely ignore this message.</p>`,
   );
-  const text = `Hello ${params.firstName},\nReset your DODOX Admin password (valid 30 minutes): ${params.resetUrl}`;
+  const text = `Hello ${params.firstName},\nReset your Xirel Admin password (valid 30 minutes): ${params.resetUrl}`;
   return { subject, html, text };
 }

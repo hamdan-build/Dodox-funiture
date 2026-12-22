@@ -3,7 +3,7 @@ import type { Dictionary } from "./en";
 export const frDictionary: Dictionary = {
   common: {
     brandSubtitle: "Mobilier",
-    homeAria: "DODOX Mobilier — accueil",
+    homeAria: "Xirel Mobilier — accueil",
     themeLabel: "Thème",
     themeLight: "Clair",
     themeDark: "Sombre",
@@ -97,6 +97,7 @@ export const frDictionary: Dictionary = {
     rejected: "Refusée",
     pending: "En attente",
     unpaid: "Demande non réglée",
+    unpaid_request: "Demande non réglée",
     payment_pending: "Paiement en attente",
     confirmed_offline: "Confirmé hors ligne",
     awaiting_transfer: "Virement attendu",
@@ -143,7 +144,7 @@ export const frDictionary: Dictionary = {
     skipToContent: "Aller au contenu principal",
     announcement1: "Livraison gants blancs offerte dans tout Kigali",
     announcement2: "Créations sur mesure dessinées pour votre intérieur",
-    announcement3: "Visitez le showroom de Nyarutarama · Lun–Sam",
+    announcement3: "Visitez le showroom du Miduha Center · Lun–Sam",
     atelierLink: "Atelier",
     showroomLink: "Showroom",
     allFurniture: "Tout le mobilier",
@@ -172,7 +173,7 @@ export const frDictionary: Dictionary = {
     bagCountAria: "Panier ({count} articles)",
     atelierNavigationTitle: "Navigation Atelier",
     atelierConciergeLabel: "Conciergerie de l’atelier",
-    searchDialogTitle: "Rechercher dans la collection DODOX",
+    searchDialogTitle: "Rechercher dans la collection Xirel",
     searchDialogCloseAria: "Fermer la recherche",
     searchInputPlaceholder:
       "Rechercher pièces, essences, pièces de vie — ex. bouclé, chêne, table…",
@@ -208,7 +209,7 @@ export const frDictionary: Dictionary = {
     footerLinkDining: "Salle à manger",
     footerLinkOffice: "Bureau",
     footerLinkOutdoor: "Extérieur",
-    footerLinkAbout: "À propos de DODOX",
+    footerLinkAbout: "À propos de Xirel",
     footerLinkAtelier: "Atelier Sur Mesure",
     footerLinkJournal: "Le Journal",
     footerLinkShowroom: "Showroom de Kigali",
@@ -279,7 +280,7 @@ export const frDictionary: Dictionary = {
     craftRequestCta: "Demander une pièce sur mesure",
     craftVisitCta: "Visiter l’Atelier",
     standardEyebrow: "L’exigence de l’atelier",
-    standardTitle: "La Norme DODOX",
+    standardTitle: "La Norme Xirel",
     standardDescription:
       "Une approche sans compromis des matériaux nobles, des proportions architecturales et d’une livraison soignée — fidèle à chaque création.",
     standard1Title: "Proportions Architecturales",
@@ -299,7 +300,7 @@ export const frDictionary: Dictionary = {
     testimonialsReadJournal: "Lire le journal",
     testimonialsDisclaimer:
       "Témoignages illustratifs présentés pour démontrer l’interface d’avis. À remplacer par des retours clients vérifiés avant mise en production.",
-    journalEyebrow: "Le journal DODOX",
+    journalEyebrow: "Le journal Xirel",
     journalTitle: "Notes de l’Atelier",
     journalDescription:
       "Études de matières, composition d’espaces et l’art d’habiter entouré d’objets durables.",
@@ -311,6 +312,10 @@ export const frDictionary: Dictionary = {
   },
 
   catalog: {
+    categoryNotFoundTitle: "Catégorie introuvable",
+    categoryNotFoundDesc:
+      "Cette catégorie n’existe pas (ou n’est plus publiée). Découvrez plutôt toute la collection.",
+    categoryNotFoundCta: "Voir tout le mobilier",
     shopBreadcrumbAll: "Tout le mobilier",
     shopEyebrow: "Collection Atelier Kigali",
     shopTitle: "Notre Collection de Mobilier",
@@ -371,7 +376,7 @@ export const frDictionary: Dictionary = {
     atelierBannerEyebrow: "L’expérience sur mesure",
     atelierBannerTitle: "Besoin de dimensions spécifiques ou d’une essence dédiée ?",
     atelierBannerDesc:
-      "L’atelier de Nyarutarama réalise du mobilier adapté à votre plan — d’une simple cote ajustée à une pièce complète en bois massif et tissus d’éditeurs.",
+      "L’atelier du Miduha Center réalise du mobilier adapté à votre plan — d’une simple cote ajustée à une pièce complète en bois massif et tissus d’éditeurs.",
     requestAtelierQuote: "Demander un devis atelier",
     visitFlagship: "Visiter le showroom",
     loadMore: "Charger plus de pièces ({remaining} restantes)",
@@ -443,7 +448,7 @@ export const frDictionary: Dictionary = {
     pillTrialValue: "Démo 30 jours",
     conciergeCardTitle: "Découvrez-la avec notre conciergerie design à Kigali",
     conciergeCardDesc:
-      "Planifiez une présentation vidéo individuelle du modèle exposé au showroom de Nyarutarama.",
+      "Planifiez une présentation vidéo individuelle du modèle exposé au showroom du Miduha Center.",
     requestVideo: "Demander une visio",
     pieceEyebrow: "La création",
     pieceTitle: "Pensée autour de votre manière d’habiter",
@@ -458,13 +463,13 @@ export const frDictionary: Dictionary = {
       "Les livraisons hors Kigali font l’objet d’un devis dédié après examen de la demande.",
     accWarranty: "Garantie & entretien",
     accWarrantyBody:
-      "Les assemblages structurels bénéficient de la garantie atelier DODOX. Les conditions exactes sont confirmées par écrit avec votre commande.",
+      "Les assemblages structurels bénéficient de la garantie atelier Xirel. Les conditions exactes sont confirmées par écrit avec votre commande.",
     requestConfig: "Demander cette configuration",
     bookVisit: "Réserver une visite au showroom",
     privilegeEyebrow: "Le privilège atelier",
     privilegeTitle: "Un conseil attentif, avant toute décision.",
     privilegeDesc:
-      "Chaque demande est étudiée par un conseiller DODOX qui confirme avec vous les finitions, délais et modalités de règlement local. Aucun paiement n’est effectué sur ce site.",
+      "Chaque demande est étudiée par un conseiller Xirel qui confirme avec vous les finitions, délais et modalités de règlement local. Aucun paiement n’est effectué sur ce site.",
     speakAtelier: "Parler à l’atelier",
     contactConcierge: "Contacter la conciergerie",
     promiseEyebrow: "La promesse de l’atelier",
@@ -542,7 +547,7 @@ export const frDictionary: Dictionary = {
     whiteGloveTitle: "Déballage gants blancs & montage de précision",
     includedFree: "Inclus sans frais",
     whiteGloveDesc:
-      "Assuré par l’équipe DODOX Kigali : installation dans la pièce choisie, mise à niveau et recyclage des emballages.",
+      "Assuré par l’équipe Xirel Kigali : installation dans la pièce choisie, mise à niveau et recyclage des emballages.",
     careTitle: "Programme de Soin Bois & Textiles 5 Ans",
     careDesc:
       "Visite annuelle d’entretien, intervention anti-taches et couverture structurelle à Kigali.",
@@ -614,7 +619,7 @@ export const frDictionary: Dictionary = {
     deliveryMethod: "Mode de livraison",
     methodWhiteGloveTitle: "Livraison gants blancs à Kigali",
     methodWhiteGloveDesc:
-      "Installation dans la pièce choisie, montage, mise à niveau et reprise des emballages par l’équipe DODOX.",
+      "Installation dans la pièce choisie, montage, mise à niveau et reprise des emballages par l’équipe Xirel.",
     methodWhiteGloveMeta: "Offert",
     methodRegionalTitle: "Livraison régionale",
     methodRegionalDesc:
@@ -630,7 +635,7 @@ export const frDictionary: Dictionary = {
     submittingRequest: "Envoi de la demande…",
     submitRequest: "Envoyer la demande de commande",
     secureRecordNote:
-      "Aucun paiement en ligne — votre demande est enregistrée auprès de DODOX Kigali pour confirmation par notre conciergerie.",
+      "Aucun paiement en ligne — votre demande est enregistrée auprès de Xirel Kigali pour confirmation par notre conciergerie.",
     itemsSingular: "{count} article",
     itemsPlural: "{count} articles",
     kigaliLogisticsShort: "Logistique Kigali",
@@ -679,12 +684,19 @@ export const frDictionary: Dictionary = {
     confirmLogisticsShort: "Logistique",
     confirmVatIncluded: "TVA incluse",
     confirmNoPaymentNote:
-      "Aucun paiement n’est collecté en ligne. Un conseiller DODOX Kigali confirmera disponibilité, délais et règlement local directement avec vous.",
+      "Aucun paiement n’est collecté en ligne. Un conseiller Xirel Kigali confirmera disponibilité, délais et règlement local directement avec vous.",
     confirmWhatsappCta: "Écrire sur WhatsApp",
     confirmContinueCollection: "Continuer à explorer la collection",
   },
 
   forms: {
+    turnstile: {
+      loading: "Chargement de la vérification…",
+      required:
+        "Veuillez compléter la vérification de sécurité avant d’envoyer.",
+      failed: "Échec de la vérification.",
+      retry: "Réessayer la vérification",
+    },
     validation: {
       phoneMin: "Saisissez un numéro de téléphone joignable.",
       phoneMax: "Ce numéro de téléphone semble trop long.",
@@ -719,7 +731,7 @@ export const frDictionary: Dictionary = {
       subscribe: "S’inscrire",
       privacyNote: "Invitations privées et avant-premières saisonnières uniquement. Désinscription libre.",
       onListTitle: "Vous êtes inscrit(e).",
-      onListDesc: "Merci d’avoir rejoint la liste privée de l’Atelier DODOX Kigali.",
+      onListDesc: "Merci d’avoir rejoint la liste privée de l’Atelier Xirel Kigali.",
       toastSuccessTitle: "Inscrit(e) sur la liste de l’atelier",
       toastSuccessDesc: "Les invitations privées et notes du journal seront envoyées à {email}.",
       toastErrorTitle: "Échec de l’inscription",
@@ -824,7 +836,7 @@ export const frDictionary: Dictionary = {
       contactPhone: "Téléphone",
       contactWhatsapp: "WhatsApp",
       consentLabel:
-        "J’accepte d’être recontacté(e) par l’atelier DODOX concernant ce projet sur mesure.",
+        "J’accepte d’être recontacté(e) par l’atelier Xirel concernant ce projet sur mesure.",
       sendingEnquiry: "Envoi du projet…",
       requestQuotation: "Demander une étude chiffrée",
       footerNote:
@@ -832,7 +844,7 @@ export const frDictionary: Dictionary = {
       receivedEyebrow: "Demande enregistrée",
       thankYou: "Merci, {name}.",
       receivedBody:
-        "Votre projet sur mesure est enregistré sous la référence {reference}. Un designer DODOX l’étudiera et vous répondra sous un jour ouvré.",
+        "Votre projet sur mesure est enregistré sous la référence {reference}. Un designer Xirel l’étudiera et vous répondra sous un jour ouvré.",
       summaryPiece: "Pièce",
       summarySize: "Dimensions approx.",
       summaryMaterial: "Matériau privilégié",
@@ -857,9 +869,9 @@ export const frDictionary: Dictionary = {
       preparing: "Préparation du suivi de commande",
       findHeading: "Retrouver votre demande",
       findDesc:
-        "Indiquez votre référence DODOX ainsi que l’adresse e-mail ou le numéro de téléphone associé.",
+        "Indiquez votre référence Xirel ainsi que l’adresse e-mail ou le numéro de téléphone associé.",
       refLabel: "Référence de commande",
-      refPlaceholder: "DODOX-2026-000001",
+      refPlaceholder: "XIREL-2026-000001",
       contactLabel: "E-mail ou téléphone",
       contactPlaceholder: "vous@exemple.com ou +250 …",
       verifying: "Vérification…",
@@ -879,7 +891,7 @@ export const frDictionary: Dictionary = {
       reopenNote:
         "Contactez notre conciergerie à Kigali si vous souhaitez rouvrir ou ajuster cette commande.",
       stage1Title: "Demande de commande reçue",
-      stage1Desc: "Enregistrée auprès de DODOX Kigali, en attente de revue.",
+      stage1Desc: "Enregistrée auprès de Xirel Kigali, en attente de revue.",
       stage2Title: "Étude & confirmation atelier",
       stage2Desc:
         "Finitions, délais, stock showroom et modalités de règlement local confirmés.",
@@ -888,13 +900,13 @@ export const frDictionary: Dictionary = {
         "Bois séchés au four et tapisserie façonnés puis contrôlés dans notre atelier de Kigali.",
       stage4Title: "Livraison gants blancs & installation",
       stage4Desc:
-        "Mise en place dans la pièce choisie, montage et reprise des emballages par l’équipe DODOX.",
+        "Mise en place dans la pièce choisie, montage et reprise des emballages par l’équipe Xirel.",
       conciergeUpdates: "Mises à jour de la conciergerie",
       requestSummary: "Récapitulatif de la demande",
       totalRequest: "Montant total",
       notFoundTitle: "Aucune demande correspondante",
       notFoundDesc:
-        "Vérifiez votre référence DODOX et assurez-vous d’utiliser le même e-mail ou téléphone qu’à la commande.",
+        "Vérifiez votre référence Xirel et assurez-vous d’utiliser le même e-mail ou téléphone qu’à la commande.",
       askConcierge: "Contacter la conciergerie",
     },
   },
@@ -913,23 +925,23 @@ export const frDictionary: Dictionary = {
     errorDesc:
       "Veuillez réessayer ou revenir à la collection. Si le problème persiste, notre conciergerie reste à votre écoute.",
     aboutBreadcrumb: "La Maison",
-    aboutEyebrow: "La maison DODOX",
+    aboutEyebrow: "La maison Xirel",
     aboutTitle: "Une maison de mobilier d’auteur, établie à Kigali.",
     aboutIntro:
-      "DODOX dessine et façonne du mobilier pour les intérieurs contemporains au Rwanda : assises sculpturales, tables en bois massif, rangements apaisés et pièces d’appoint. Chaque création repose sur une conviction simple : dessiner avec justesse, fabriquer honnêtement et livrer avec soin.",
+      "Xirel dessine et façonne du mobilier pour les intérieurs contemporains au Rwanda : assises sculpturales, tables en bois massif, rangements apaisés et pièces d’appoint. Chaque création repose sur une conviction simple : dessiner avec justesse, fabriquer honnêtement et livrer avec soin.",
     aboutExploreCta: "Explorer la collection",
     aboutVisitCta: "Visiter le showroom",
     aboutStoryEyebrow: "Notre histoire",
     aboutStoryTitle: "Écrite lentement, dans le bois et le lin.",
     aboutStoryP1:
-      "DODOX est née d’un constat simple : meubler un intérieur à Kigali imposait souvent de choisir entre des pièces importées pensées pour d’autres climats et une fabrication locale manquant d’accompagnement architectural.",
+      "Xirel est née d’un constat simple : meubler un intérieur à Kigali imposait souvent de choisir entre des pièces importées pensées pour d’autres climats et une fabrication locale manquant d’accompagnement architectural.",
     aboutStoryP2:
       "Les noms de nos créations rendent hommage aux paysages rwandais : Imanzi, Kigali, Virunga, Akagera, Gishwati, Muhabura. Chaque meuble est pensé dans l’équilibre d’une pièce entière — généreux, sobre et réparable.",
     aboutStoryP3:
       "Nous travaillons le bois massif, la pierre, le cannage tressé à la main et les fibres naturelles dont la patine fait pleinement partie du dessin.",
     aboutDemoStrong: "Note de démonstration :",
     aboutDemoBody:
-      "ce récit de marque illustre la vitrine. Les dates fondatrices, certifications et biographies d’équipe doivent être validées par DODOX avant publication officielle.",
+      "ce récit de marque illustre la vitrine. Les dates fondatrices, certifications et biographies d’équipe doivent être validées par Xirel avant publication officielle.",
     aboutMaterialLibrary: "Matériauthèque",
     aboutPrinciplesEyebrow: "Principes de création",
     aboutPrinciplesTitle: "Quatre exigences sans compromis",
@@ -948,7 +960,7 @@ export const frDictionary: Dictionary = {
     aboutWgEyebrow: "Service gants blancs",
     aboutWgTitle: "La livraison fait partie du design.",
     aboutWgDesc:
-      "À Kigali, la livraison, la mise en place, le montage et la reprise des emballages sont assurés par l’équipe DODOX.",
+      "À Kigali, la livraison, la mise en place, le montage et la reprise des emballages sont assurés par l’équipe Xirel.",
     aboutWgNote:
       "Le périmètre de service et les conditions régionales sont présentés à titre indicatif.",
     aboutWg1Title: "Placement dans la pièce",
@@ -974,7 +986,7 @@ export const frDictionary: Dictionary = {
     aboutCommit3Body:
       "un guide d’entretien accompagne chaque pièce ; les réparations textiles sont étudiées au cas par cas.",
     aboutCommitDisclaimer:
-      "Texte de démonstration. Toute certification ou durée contractuelle doit être validée par DODOX avant publication.",
+      "Texte de démonstration. Toute certification ou durée contractuelle doit être validée par Xirel avant publication.",
     aboutMeetEyebrow: "Rencontrer l’atelier",
     aboutMeetTitle: "La meilleure introduction reste une visite au showroom.",
     aboutMeetDesc:
@@ -986,8 +998,8 @@ export const frDictionary: Dictionary = {
     contactTitle: "Échangez avec nous ou visitez le showroom.",
     contactDesc:
       "Une question sur une pièce, un projet sur mesure, une livraison ou une commande en cours — notre équipe vous répond avec attention.",
-    contactShowroomSub: "Nyarutarama · Kigali",
-    contactShowroomTitle: "Le showroom DODOX",
+    contactShowroomSub: "Miduha Center · Kigali",
+    contactShowroomTitle: "Le showroom Xirel",
     contactDetailsTitle: "Coordonnées de l’atelier",
     contactShowroomLabel: "Showroom",
     contactHoursLabel: "Horaires d’ouverture",
@@ -1062,26 +1074,26 @@ export const frDictionary: Dictionary = {
     journalBreadcrumb: "Journal",
     journalFeaturedPrefix: "À la une · {category}",
     journalReadStory: "Lire l’article",
-    journalEyebrow: "Le journal DODOX",
+    journalEyebrow: "Le journal Xirel",
     journalHeroTitle: "Notes sur la matière, l’espace et l’art d’habiter.",
     journalHeroDesc:
       "Chroniques de l’atelier : comment naissent les lignes, comment vit le bois massif et comment se compose un intérieur.",
     journalSampleNote:
       "Articles éditoriaux d’exemple rédigés pour cette vitrine de démonstration.",
     journalEmptyCategory: "Aucun article dans cette rubrique pour le moment.",
-    journalBylineSuffix: "Rédaction Atelier DODOX",
+    journalBylineSuffix: "Rédaction Atelier Xirel",
     journalEditorialStrong: "Éditorial de l’atelier :",
-    journalEditorialBody: "sélectionné dans les archives du journal DODOX Kigali.",
+    journalEditorialBody: "sélectionné dans les archives du journal Xirel Kigali.",
     journalAllEntries: "Tous les articles",
     journalExploreCollection: "Explorer la collection",
     journalContinueReading: "Poursuivre la lecture",
   },
 
   auth: {
-    portalEyebrow: "DODOX · Administration",
+    portalEyebrow: "Xirel · Administration",
     signInTitle: "Connexion au Portail Atelier",
     signInDesc:
-      "Réservé au personnel habilité DODOX Kigali. Toutes les opérations sont consignées dans le journal d’audit.",
+      "Réservé au personnel habilité Xirel Kigali. Toutes les opérations sont consignées dans le journal d’audit.",
     bootstrapReadyNotice:
       "Aucun Super Administrateur n’est encore configuré. Effectuez d’abord l’initialisation unique.",
     bootstrapLink: "Initialiser le Super Administrateur →",
@@ -1095,10 +1107,10 @@ export const frDictionary: Dictionary = {
     bootstrapEyebrow: "Configuration Initiale Unique",
     bootstrapTitle: "Initialiser le Super Administrateur",
     bootstrapDesc:
-      "Créez le compte propriétaire principal DODOX. Cette page se verrouille définitivement dès la création du premier Super Administrateur.",
+      "Créez le compte propriétaire principal Xirel. Cette page se verrouille définitivement dès la création du premier Super Administrateur.",
     bootstrapLockedTitle: "Initialisation Déjà Effectuée",
     bootstrapLockedDesc:
-      "Un compte Super Administrateur existe déjà sur cet environnement DODOX. Connectez-vous avec vos identifiants.",
+      "Un compte Super Administrateur existe déjà sur cet environnement Xirel. Connectez-vous avec vos identifiants.",
     goToLogin: "Accéder à la connexion",
     fullNameLabel: "Nom complet",
     confirmPasswordLabel: "Confirmer le mot de passe",
@@ -1108,7 +1120,7 @@ export const frDictionary: Dictionary = {
     forgotEyebrow: "Récupération de Compte",
     forgotTitle: "Réinitialiser le Mot de Passe",
     forgotDesc:
-      "Saisissez votre adresse e-mail professionnelle DODOX. Si un compte actif correspond, un lien de réinitialisation sera généré.",
+      "Saisissez votre adresse e-mail professionnelle Xirel. Si un compte actif correspond, un lien de réinitialisation sera généré.",
     forgotSentTitle: "Instructions générées",
     forgotSentDesc:
       "Si {email} correspond à un membre actif de l’équipe, un lien à usage unique a été enregistré.",
@@ -1185,7 +1197,7 @@ export const frDictionary: Dictionary = {
       signOut: "Déconnexion",
       signingOut: "Déconnexion…",
       signedOutTitle: "Session fermée",
-      signedOutDesc: "Votre session d’administration DODOX est terminée.",
+      signedOutDesc: "Votre session d’administration Xirel est terminée.",
       searchPlaceholder: "Rechercher commandes, SKU, clients, dossiers…",
       searchAria: "Recherche globale d’administration",
       clearSearch: "Effacer la recherche",
@@ -1204,14 +1216,14 @@ export const frDictionary: Dictionary = {
       kigaliDesk: "Portail Atelier Kigali",
     },
     auth: {
-      brandEyebrow: "DODOX · Administration",
+      brandEyebrow: "Xirel · Administration",
       loginTitle: "Connexion au Portail de l’Atelier",
       loginSubtitle:
-        "Réservé au personnel habilité de DODOX Kigali. Toutes les actions sont journalisées.",
+        "Réservé au personnel habilité de Xirel Kigali. Toutes les actions sont journalisées.",
       loginErrorFallback: "Adresse e-mail ou mot de passe incorrect.",
       firstSetupAvailable: "Initialisation initiale disponible",
       firstSetupBody:
-        "Aucun compte Super Administrateur n’existe encore sur cet environnement DODOX.",
+        "Aucun compte Super Administrateur n’existe encore sur cet environnement Xirel.",
       bootstrapLink: "Initialiser le Super Administrateur →",
       bootstrapUsingToken:
         "Nécessite votre jeton unique d’initialisation s’il est configuré.",
@@ -1228,7 +1240,7 @@ export const frDictionary: Dictionary = {
       bootstrapEyebrow: "Configuration Initiale Unique",
       bootstrapTitle: "Initialiser le Super Administrateur",
       bootstrapSubtitle:
-        "Créez le compte propriétaire principal de DODOX. Cet accès se verrouille définitivement après création.",
+        "Créez le compte propriétaire principal de Xirel. Cet accès se verrouille définitivement après création.",
       bootstrapTokenLabel: "Jeton d’initialisation (si configuré)",
       bootstrapTokenPlaceholder:
         "Facultatif sauf si ADMIN_BOOTSTRAP_SECRET est défini",
@@ -1241,7 +1253,7 @@ export const frDictionary: Dictionary = {
       recoveryEyebrow: "Récupération de Compte",
       recoveryTitle: "Réinitialiser le Mot de Passe",
       recoveryDesc:
-        "Saisissez votre adresse e-mail professionnelle DODOX. Si un compte actif correspond, un lien sera généré.",
+        "Saisissez votre adresse e-mail professionnelle Xirel. Si un compte actif correspond, un lien sera généré.",
       recoverySentBody:
         "Si {email} correspond à un collaborateur actif, un lien de réinitialisation à usage unique a été envoyé.",
       returnSignIn: "Retour à la connexion",
@@ -1285,7 +1297,8 @@ export const frDictionary: Dictionary = {
       kpiTotalRequests: "Total Demandes",
       kpiTotalSub: "{prod} en fabrication · {ready} prêtes",
       kpiCatalogStock: "Catalogue & Stocks",
-      kpiCatalogSub: "{low} stock faible · {clients} clients",
+      kpiCatalogSub:
+        "{low} faible · {out} en rupture · {mto} sur commande · {clients} clients",
       stripPending: "À Examiner",
       stripProduction: "En Fabrication",
       stripReady: "Prêtes / En Livraison",
@@ -1365,7 +1378,7 @@ export const frDictionary: Dictionary = {
       kpiRequested: "Volume Demandé",
       kpiRequestedSub: "{count} demandes sur {days}j",
       kpiStockValue: "Valeur du Stock Showroom",
-      kpiStockSub: "{reserved} réservé · {low} stock faible",
+      kpiStockSub: "{reserved} réservé · {low} faible · {out} en rupture",
       kpiAtelier: "Devis Atelier",
       kpiAtelierSub: "{quoted} chiffrés sur {total} dossiers",
       pipelineBreakdown: "Répartition par Étape de Traitement",
@@ -1407,6 +1420,13 @@ export const frDictionary: Dictionary = {
       backToOrders: "Retour aux demandes de commande",
       confirmedOffline: "Confirmé hors ligne",
       unpaidRequest: "Demande non réglée",
+      paymentHeading: "Paiement hors ligne",
+      paymentLabel: "Statut du paiement",
+      paymentCurrent: "Actuel : {status}",
+      paymentUpdateBtn: "Enregistrer le paiement",
+      updatingPayment: "Enregistrement…",
+      toastPaymentUpdated: "Paiement de {ref} enregistré : {status}",
+      toastPaymentFailed: "Impossible d’enregistrer le paiement",
       submittedNoPayment: "Reçue le {date} · Aucun paiement en ligne",
       printSheet: "Imprimer la fiche",
       requestedPiecesHeading: "Pièces Demandées",
@@ -1421,14 +1441,14 @@ export const frDictionary: Dictionary = {
       nextStatusLabel: "Prochaine étape",
       statusNoteLabel: "Note conciergerie / atelier",
       statusNotePlaceholder:
-        "ex. Pièce réservée au showroom de Nyarutarama ; livraison prévue jeudi à 14h00.",
+        "ex. Pièce réservée au showroom du Miduha Center ; livraison prévue jeudi à 14h00.",
       showOnTrackOrder: "Afficher cette mise à jour sur le suivi client",
       sendStatusEmail: "Envoyer un e-mail de notification au client",
       updatingStatus: "Mise à jour…",
       saveStatusBtn: "Enregistrer l’étape",
       internalNotesHeading: "Notes Privées Conciergerie",
       internalNotesHint:
-        "Visibles uniquement par l’équipe DODOX — jamais affichées au client.",
+        "Visibles uniquement par l’équipe Xirel — jamais affichées au client.",
       internalNotesPlaceholder:
         "Noter les modalités de règlement ou détails d’ébénisterie…",
       addPrivateNoteBtn: "Enregistrer la note privée",
@@ -1680,7 +1700,7 @@ export const frDictionary: Dictionary = {
         "Ajouter préférences showroom, échantillons remis ou notes d’architecture…",
       addNoteBtn: "Ajouter la note",
       editClientDetails: "Coordonnées du Client",
-      optInLabel: "Inscrit aux lettres privées DODOX",
+      optInLabel: "Inscrit aux lettres privées Xirel",
       saveProfileBtn: "Enregistrer le profil",
       toastLoadError: "Impossible de charger le répertoire clients",
       toastProfileUpdated: "Profil client mis à jour",
@@ -1850,7 +1870,7 @@ export const frDictionary: Dictionary = {
       title: "Comptes Équipe, Rôles & Journal d’Audit",
       description:
         "Gérez les collaborateurs habilités, permissions par rôle, sessions actives et traces d’audit immuables.",
-      desc: "Gérez les comptes collaborateurs DODOX, rôles RBAC, sessions actives et journaux d’audit de sécurité.",
+      desc: "Gérez les comptes collaborateurs Xirel, rôles RBAC, sessions actives et journaux d’audit de sécurité.",
       inviteStaff: "Créer un compte collaborateur",
       tabMembers: "Collaborateurs",
       tabAudit: "Journal d’audit",
@@ -1901,7 +1921,7 @@ export const frDictionary: Dictionary = {
       retryBtn: "Réessayer le chargement",
       unsavedNotice: "Modifications non enregistrées",
       defaultsFallbackNotice:
-        "Affichage des valeurs par défaut DODOX. Enregistrez pour persister la configuration.",
+        "Affichage des valeurs par défaut Xirel. Enregistrez pour persister la configuration.",
       permissionDeniedNotice:
         "Votre rôle ne dispose pas de la permission settings.manage. Contactez un Super Admin ou Administrateur.",
       lastSavedAt: "Dernière mise à jour : {date}",
@@ -1953,7 +1973,7 @@ export const frDictionary: Dictionary = {
       fieldStoreName: "Nom de la boutique",
       fieldLogoUrl: "Chemin ou URL du logo",
       fieldCurrency: "Devise de la boutique (ISO 4217)",
-      fieldOrderPrefix: "Préfixe des références commande (ex. DODOX)",
+      fieldOrderPrefix: "Préfixe des références commande (ex. XIREL)",
       fieldAnnouncementEnabled: "Afficher la barre d’annonce supérieure",
       fieldAnnouncementMessages: "Messages d’annonce bureau (un par ligne)",
       fieldAnnouncementMobile: "Message d’annonce compact mobile",

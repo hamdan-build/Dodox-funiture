@@ -48,7 +48,12 @@ interface InventoryRow {
   productSlug: string;
   productAvailability: string;
   productPrice: number;
-  stockHealth: "healthy" | "low_stock" | "out_of_stock";
+  stockHealth:
+    | "healthy"
+    | "low_stock"
+    | "out_of_stock"
+    | "made_to_order"
+    | "untracked";
 }
 
 interface MovementRow {
@@ -114,7 +119,7 @@ interface InventoryPayload {
 }
 
 export default function AdminInventoryPage() {
-  const { dict, formatRwf, formatDateTime } = useI18n();
+  const { dict, f, formatRwf, formatDateTime } = useI18n();
   const inv = dict.admin.inventory;
   const pushToast = useUiStore((s) => s.pushToast);
   const [data, setData] = useState<InventoryPayload | null>(null);
@@ -411,10 +416,19 @@ export default function AdminInventoryPage() {
         >
           {(
             [
-              ["stock", inv.tabStock],
-              ["movements", inv.tabMovements],
-              ["suppliers", inv.tabSuppliers],
-              ["po", inv.tabPo],
+              ["stock", f(inv.tabStock, { count: data?.items.length ?? 0 })],
+              [
+                "movements",
+                f(inv.tabMovements, { count: data?.movements.length ?? 0 }),
+              ],
+              [
+                "suppliers",
+                f(inv.tabSuppliers, { count: data?.suppliers.length ?? 0 }),
+              ],
+              [
+                "po",
+                f(inv.tabPo, { count: data?.purchaseOrders.length ?? 0 }),
+              ],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -549,7 +563,9 @@ export default function AdminInventoryPage() {
                               ? "out-of-stock"
                               : row.stockHealth === "low_stock"
                                 ? "under_review"
-                                : "in-stock"
+                                : row.stockHealth === "made_to_order"
+                                  ? "made-to-order"
+                                  : "in-stock"
                           }
                           label={
                             row.stockHealth === "out_of_stock"
@@ -558,7 +574,9 @@ export default function AdminInventoryPage() {
                                 : dict.catalog.availOutOfStock
                               : row.stockHealth === "low_stock"
                                 ? `${inv.filterLow} (≤${row.lowStockThreshold})`
-                                : inv.healthy
+                                : row.stockHealth === "made_to_order"
+                                  ? dict.catalog.availMadeToOrder
+                                  : inv.healthy
                           }
                         />
                       </td>

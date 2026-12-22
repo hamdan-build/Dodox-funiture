@@ -1,10 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Check } from "lucide-react";
 import { TextField } from "@/components/forms/field";
+import {
+  TurnstileWidget,
+  type TurnstileHandle,
+} from "@/components/security/turnstile-widget";
 import { buttonStyles } from "@/components/ui/button";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { createNewsletterSchema, type NewsletterInput } from "@/lib/validation";
@@ -21,6 +25,8 @@ export function NewsletterForm({
   const { dict, f } = useI18n();
   const [subscribed, setSubscribed] = useState(false);
   const pushToast = useUiStore((state) => state.pushToast);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
 
   const schema = useMemo(
     () => createNewsletterSchema(dict.forms.validation),
@@ -45,6 +51,7 @@ export function NewsletterForm({
         body: JSON.stringify({
           email: values.email,
           source: variant === "panel" ? "journal_panel" : "footer",
+          turnstileToken: turnstileToken ?? undefined,
         }),
       });
       const json = (await res.json()) as { error?: { message?: string } };
@@ -63,6 +70,8 @@ export function NewsletterForm({
         variant: "success",
       });
     } catch (err) {
+      turnstileRef.current?.reset();
+      setTurnstileToken(null);
       pushToast({
         title: dict.forms.newsletter.toastErrorTitle,
         description:
@@ -107,6 +116,13 @@ export function NewsletterForm({
       className={cn("w-full", className)}
       noValidate
     >
+      <TurnstileWidget
+        ref={turnstileRef}
+        action="newsletter"
+        size="compact"
+        onTokenChange={setTurnstileToken}
+        className="mb-3"
+      />
       <div
         className={cn(
           "flex",

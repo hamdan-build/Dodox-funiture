@@ -48,7 +48,7 @@ describe("Phase 4 — Authoritative Pricing, Order Checkout, Reservations & Secu
     );
   });
 
-  it("generates sequential DODOX-YYYY-NNNNNN references, preserves inventory until confirmed, and enforces verified /track-order", async () => {
+  it("generates sequential XIREL-YYYY-NNNNNN references, preserves inventory until confirmed, and enforces verified /track-order", async () => {
     const db = await getDb();
     const products = await getPublishedProductsFromDb();
     const piece = products.find((p) => p.availability === "in-stock") ?? products[0];
@@ -77,7 +77,7 @@ describe("Phase 4 — Authoritative Pricing, Order Checkout, Reservations & Secu
     });
 
     const year = new Date().getUTCFullYear();
-    expect(order1.reference).toBe(`DODOX-${year}-000001`);
+    expect(order1.reference).toBe(`XIREL-${year}-000001`);
 
     // CRITICAL INVARIANT: Unconfirmed order request MUST NOT reserve or deduct inventory!
     const afterRequestInv = (
@@ -140,12 +140,20 @@ describe("Phase 4 — Authoritative Pricing, Order Checkout, Reservations & Secu
     )[0];
     expect(cust.confirmedSpendAmount).toBe(order1.totals.total);
 
-    // Admin marks delivered -> deducts onHand and releases reservation
-    await updateAdminOrderStatus({
-      orderId: order1.id,
-      nextStatus: "delivered",
-      actor: { id: "usr_admin", name: "Studio Admin", email: "admin@dodox.rw" },
-    });
+    // Admin walks the validated transition graph to delivered
+    // (confirmed -> in_production -> ready -> delivered) which deducts
+    // onHand and releases the reservation exactly once.
+    for (const next of ["in_production", "ready", "delivered"] as const) {
+      await updateAdminOrderStatus({
+        orderId: order1.id,
+        nextStatus: next,
+        actor: {
+          id: "usr_admin",
+          name: "Studio Admin",
+          email: "admin@dodox.rw",
+        },
+      });
+    }
 
     const afterDeliverInv = (
       await db

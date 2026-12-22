@@ -182,7 +182,7 @@ export default function AdminBootstrapPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="director@dodox.rw"
+              placeholder="director@xirel.rw"
               className={adminInputClass}
             />
           </div>

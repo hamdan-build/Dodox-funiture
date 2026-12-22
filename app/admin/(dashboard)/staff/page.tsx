@@ -484,7 +484,7 @@ export default function AdminStaffAndAuditPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@dodox.rw"
+              placeholder="name@xirel.rw"
               className={`mt-1 ${adminInputClass}`}
             />
           </label>

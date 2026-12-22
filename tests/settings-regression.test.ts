@@ -44,11 +44,11 @@ describe("Site & Atelier Settings — Full Regression & Persistence Suite", () =
 
     // Client hydration from an empty array must also produce full non-empty defaults
     const fallbackHydrated = hydrateSettingsFormValues([]);
-    expect(fallbackHydrated.storeName).toBe("DODOX Furniture");
-    expect(fallbackHydrated.contactEmail).toBe("concierge@dodox.rw");
+    expect(fallbackHydrated.storeName).toBe("Xirel Furniture");
+    expect(fallbackHydrated.contactEmail).toBe("concierge@xirel.rw");
     expect(fallbackHydrated.vatRateBps).toBe(1800);
     expect(fallbackHydrated.careProtectionPrice).toBe(65000);
-    expect(fallbackHydrated.orderReferencePrefix).toBe("DODOX");
+    expect(fallbackHydrated.orderReferencePrefix).toBe("XIREL");
   });
 
   it("saves full form configuration via /api/admin/settings for an existing administrator account, persists on reload, and updates live RWF pricing & order prefix", async () => {
@@ -94,7 +94,7 @@ describe("Site & Atelier Settings — Full Regression & Persistence Suite", () =
     form.adminNotificationEmail = "alerts@dodox.rw";
     form.notifyOnNewOrder = true;
     form.defaultLowStockThreshold = 4;
-    form.storeName = "DODOX Kigali Atelier";
+    form.storeName = "Xirel Kigali Atelier";
     form.orderReferencePrefix = "DXKGL";
     form.announcementMobileMessage = "Visit KG 9 Ave Nyarutarama showroom";
 
@@ -137,7 +137,7 @@ describe("Site & Atelier Settings — Full Regression & Persistence Suite", () =
     expect(reloadedForm.careProtectionPrice).toBe(95_000);
     expect(reloadedForm.adminNotificationEmail).toBe("alerts@dodox.rw");
     expect(reloadedForm.defaultLowStockThreshold).toBe(4);
-    expect(reloadedForm.storeName).toBe("DODOX Kigali Atelier");
+    expect(reloadedForm.storeName).toBe("Xirel Kigali Atelier");
     expect(reloadedForm.orderReferencePrefix).toBe("DXKGL");
     expect(reloadedForm.announcementMobileMessage).toBe(
       "Visit KG 9 Ave Nyarutarama showroom",
@@ -196,7 +196,7 @@ describe("Site & Atelier Settings — Full Regression & Persistence Suite", () =
       .from(siteSettings)
       .where(eq(siteSettings.key, "store_name"))
       .limit(1);
-    expect(JSON.parse(row[0]!.valueJson)).toBe("DODOX Furniture");
+    expect(JSON.parse(row[0]!.valueJson)).toBe("Xirel Furniture");
 
     // Verify a staff user without settings.manage (e.g., store_manager) receives 403 Forbidden
     const manager = await createAdminStaffAccount({

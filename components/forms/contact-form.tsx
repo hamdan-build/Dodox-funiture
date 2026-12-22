@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Check, Loader2 } from "lucide-react";
@@ -9,6 +9,10 @@ import {
   TextAreaField,
   TextField,
 } from "@/components/forms/field";
+import {
+  TurnstileWidget,
+  type TurnstileHandle,
+} from "@/components/security/turnstile-widget";
 import { buttonStyles } from "@/components/ui/button";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { createContactSchema, type ContactInput } from "@/lib/validation";
@@ -20,6 +24,8 @@ export function ContactForm() {
     (ContactInput & { reference: string }) | null
   >(null);
   const pushToast = useUiStore((state) => state.pushToast);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
 
   const schema = useMemo(
     () => createContactSchema(dict.forms.validation),
@@ -47,7 +53,10 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          ...values,
+          turnstileToken: turnstileToken ?? undefined,
+        }),
       });
       const json = (await res.json()) as {
         data?: { reference: string };
@@ -66,6 +75,10 @@ export function ContactForm() {
         variant: "success",
       });
     } catch (err) {
+      // Preserve all entered data (react-hook-form state is untouched) and
+      // re-challenge the widget so the user can retry immediately.
+      turnstileRef.current?.reset();
+      setTurnstileToken(null);
       pushToast({
         title: dict.forms.contact.toastError,
         description:
@@ -163,6 +176,11 @@ export function ContactForm() {
         {...register("message")}
       />
 
+      <TurnstileWidget
+        ref={turnstileRef}
+        action="contact"
+        onTokenChange={setTurnstileToken}
+      />
       <button
         type="submit"
         disabled={isSubmitting}

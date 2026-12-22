@@ -19,6 +19,10 @@ import {
   TextAreaField,
   TextField,
 } from "@/components/forms/field";
+import {
+  TurnstileWidget,
+  type TurnstileHandle,
+} from "@/components/security/turnstile-widget";
 import { buttonStyles } from "@/components/ui/button";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { createAtelierSchema, type AtelierInput } from "@/lib/validation";
@@ -38,6 +42,8 @@ export function CustomAtelierForm() {
   const [reference, setReference] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pushToast = useUiStore((state) => state.pushToast);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
 
   const schema = useMemo(
     () => createAtelierSchema(dict.forms.validation),
@@ -101,37 +107,28 @@ export function CustomAtelierForm() {
 
   const onSubmit = async (values: AtelierInput) => {
     try {
-      const uploadedUrls: string[] = [];
+      // ONE multipart submission: the server verifies the Turnstile token
+      // before any attachment touches storage, so uploads can never happen
+      // independently of a verified enquiry.
+      const fd = new FormData();
+      fd.append("name", values.name);
+      fd.append("email", values.email);
+      fd.append("phone", values.phone);
+      fd.append("furnitureType", values.furnitureType);
+      fd.append("dimensions", values.dimensions);
+      fd.append("materials", values.materials);
+      fd.append("finish", values.finish);
+      fd.append("budget", values.budget);
+      fd.append("description", values.description);
+      fd.append("contactPreference", values.contactPreference);
+      if (turnstileToken) fd.append("turnstileToken", turnstileToken);
       for (const att of attachments) {
-        if (!att.file) continue;
-        const fd = new FormData();
-        fd.append("file", att.file);
-        const upRes = await fetch("/api/atelier-enquiries/upload", {
-          method: "POST",
-          body: fd,
-        });
-        if (upRes.ok) {
-          const upJson = (await upRes.json()) as { data?: { url?: string } };
-          if (upJson.data?.url) uploadedUrls.push(upJson.data.url);
-        }
+        if (att.file) fd.append("files", att.file);
       }
 
       const res = await fetch("/api/atelier-enquiries", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: values.name,
-          email: values.email,
-          phone: values.phone,
-          furnitureType: values.furnitureType,
-          dimensions: values.dimensions,
-          materials: values.materials,
-          finish: values.finish,
-          budget: values.budget,
-          description: values.description,
-          contactPreference: values.contactPreference,
-          referenceImages: uploadedUrls,
-        }),
+        body: fd,
       });
       const json = (await res.json()) as {
         ok?: boolean;
@@ -154,6 +151,10 @@ export function CustomAtelierForm() {
         variant: "success",
       });
     } catch (err) {
+      // Keep every filled field and the uploaded references; just refresh
+      // the security challenge so the user can retry.
+      turnstileRef.current?.reset();
+      setTurnstileToken(null);
       pushToast({
         title: dict.forms.atelier.toastError,
         description:
@@ -418,6 +419,11 @@ export function CustomAtelierForm() {
         />
       </div>
 
+      <TurnstileWidget
+        ref={turnstileRef}
+        action="atelier_enquiry"
+        onTokenChange={setTurnstileToken}
+      />
       <button
         type="submit"
         disabled={isSubmitting}

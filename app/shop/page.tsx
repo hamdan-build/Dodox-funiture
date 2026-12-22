@@ -52,6 +52,13 @@ export default async function ShopPage({
   const activeCategory = categories.find(
     (category) => category.slug === initialFilters.category,
   );
+  // Unknown / unpublished category slugs get an explicit not-found state
+  // (never a silent redirect to the homepage).
+  const invalidCategory =
+    initialFilters.category !== "all" && !activeCategory;
+  const filters: CatalogFilters = invalidCategory
+    ? { ...initialFilters, category: "all" }
+    : initialFilters;
 
   const categoryCounts = categories.map((category) => ({
     slug: category.slug,
@@ -59,8 +66,6 @@ export default async function ShopPage({
     count: products.filter((product) => product.category === category.slug)
       .length,
   }));
-
-  const filters: CatalogFilters = initialFilters;
 
   return (
     <>
@@ -147,12 +152,31 @@ export default async function ShopPage({
         </div>
       </div>
 
-      <CatalogView
-        initialFilters={filters}
-        initialProducts={products}
-        categories={categories}
-        collections={collections.map((c) => ({ slug: c.slug, name: c.name }))}
-      />
+      {invalidCategory ? (
+        <div className="container-shell py-14 sm:py-20">
+          <div className="mx-auto max-w-lg border border-border-default bg-bg-card p-8 text-center">
+            <h2 className="font-display text-3xl text-fg-primary">
+              {dict.catalog.categoryNotFoundTitle}
+            </h2>
+            <p className="mt-3 text-[13.5px] leading-relaxed text-fg-secondary">
+              {dict.catalog.categoryNotFoundDesc}
+            </p>
+            <Link
+              href="/shop"
+              className="mt-6 inline-block bg-btn-primary-bg px-6 py-3 text-[11px] uppercase tracking-[0.14em] text-btn-primary-fg transition-colors hover:opacity-90"
+            >
+              {dict.catalog.categoryNotFoundCta}
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <CatalogView
+          initialFilters={filters}
+          initialProducts={products}
+          categories={categories}
+          collections={collections.map((c) => ({ slug: c.slug, name: c.name }))}
+        />
+      )}
 
       <ServiceStrip />
     </>

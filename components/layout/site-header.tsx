@@ -12,6 +12,8 @@ import { useMounted } from "@/hooks/use-mounted";
 import { useCartStore } from "@/store/cart";
 import { useUiStore } from "@/store/ui";
 import { useWishlistStore } from "@/store/wishlist";
+import { getCategoryNavItems } from "@/data/categories";
+import { translateCategoryNavLabel } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -80,13 +82,17 @@ export function SiteHeader() {
   const count = mounted ? itemCount : 0;
   const savedCount = mounted ? wishlistCount : 0;
 
+  // Category links are derived from the authoritative category data so the
+  // header can never drift from the canonical slugs.
+  const categoryLinks = getCategoryNavItems((slug) =>
+    translateCategoryNavLabel(dict, slug),
+  ).flatMap((item) =>
+    item.label ? [{ label: item.label, href: item.href }] : [],
+  );
+
   const navItems: NavItem[] = [
     { label: dict.nav.allFurniture, href: "/shop" },
-    { label: dict.nav.living, href: "/shop?category=living-room" },
-    { label: dict.nav.bedroom, href: "/shop?category=bedroom" },
-    { label: dict.nav.dining, href: "/shop?category=dining" },
-    { label: dict.nav.office, href: "/shop?category=office" },
-    { label: dict.nav.outdoor, href: "/shop?category=outdoor" },
+    ...categoryLinks,
     { label: dict.nav.atelier, href: "/custom-atelier" },
     { label: dict.nav.journal, href: "/journal" },
     { label: dict.nav.about, href: "/about" },

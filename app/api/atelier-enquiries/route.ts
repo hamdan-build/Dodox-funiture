@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ValidationError } from "@/lib/server/errors";
 import {
   getHashedClientIp,
   handleApiError,
@@ -8,6 +9,13 @@ import {
 import { enforceRateLimit } from "@/lib/server/security/rate-limit";
 import { verifyTurnstileIfConfigured } from "@/lib/server/security/turnstile";
 import { submitAtelierEnquiry } from "@/lib/server/services/enquiry.service";
+import {
+  MAX_PUBLIC_UPLOAD_BYTES,
+  uploadImageToR2,
+} from "@/lib/server/storage/r2";
+
+/** Maximum reference images accepted with one enquiry. */
+const MAX_REFERENCE_IMAGES = 3;
 
 const schema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -34,8 +42,56 @@ export async function POST(request: Request) {
       windowSeconds: 900,
     });
 
-    const body = await parseJsonBody(request, schema);
-    await verifyTurnstileIfConfigured(request, body.turnstileToken);
+    const contentType = request.headers.get("content-type") ?? "";
+    let body: z.infer<typeof schema>;
+
+    if (contentType.includes("multipart/form-data")) {
+      // Single-request submission: the Turnstile token is verified FIRST and
+      // reference images are uploaded ONLY after verification passes — no
+      // file ever reaches storage without a verified enquiry submission.
+      const form = await request.formData();
+      const token = form.get("turnstileToken");
+      await verifyTurnstileIfConfigured(
+        request,
+        typeof token === "string" ? token : undefined,
+      );
+
+      const files = form
+        .getAll("files")
+        .filter((entry): entry is File => entry instanceof File);
+      if (files.length > MAX_REFERENCE_IMAGES) {
+        throw new ValidationError("Attach up to 3 reference images.");
+      }
+      const referenceImages: string[] = [];
+      for (const file of files) {
+        const asset = await uploadImageToR2({
+          file,
+          folder: "atelier-references",
+          altText: "Atelier client reference photo",
+          maxBytes: MAX_PUBLIC_UPLOAD_BYTES,
+        });
+        referenceImages.push(asset.publicUrl);
+      }
+
+      body = schema.parse({
+        name: form.get("name"),
+        email: form.get("email"),
+        phone: form.get("phone"),
+        furnitureType: form.get("furnitureType"),
+        dimensions: form.get("dimensions"),
+        materials: form.get("materials"),
+        finish: form.get("finish"),
+        budget: form.get("budget"),
+        description: form.get("description"),
+        contactPreference: form.get("contactPreference"),
+        referenceImages,
+        turnstileToken: typeof token === "string" ? token : null,
+      });
+    } else {
+      // JSON path (API clients and existing tests).
+      body = await parseJsonBody(request, schema);
+      await verifyTurnstileIfConfigured(request, body.turnstileToken);
+    }
 
     const result = await submitAtelierEnquiry({
       ...body,

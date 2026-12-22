@@ -1,14 +1,29 @@
 import type { PromoCode } from "@/types";
 
 /**
- * Central site configuration.
+ * Central site configuration - SINGLE SOURCE OF TRUTH for the platform's
+ * business identity. Every public component, email template, SEO block and
+ * admin setting default derives from this file.
  *
- * NOTE ON VERIFIED CONTENT
- * This is a frontend demonstration storefront. Contact details, opening hours,
- * delivery promises and other business facts below are placeholders that must
- * be replaced with verified information before launch. They are intentionally
- * kept in one file so they can be swapped without touching components.
+ * Verified demo business identity:
+ *   Product name : Xirel Furniture
+ *   Location     : Miduha Center
+ *   Telephone    : 0792024419 (local) / +250792024419 (international)
+ *   WhatsApp     : https://wa.me/250792024419
+ *
+ * The local display number, the tel: link and the WhatsApp link all derive
+ * from one verified contact number so they can never drift apart.
+ * Environment variables may override individual values per deployment.
  */
+
+/** Single verified contact number: international, digits only (no "+"). */
+export const BUSINESS_PHONE_INTERNATIONAL = "250792024419";
+/** Same number in E.164 form with the "+" prefix. */
+export const BUSINESS_PHONE_E164 = `+${BUSINESS_PHONE_INTERNATIONAL}`;
+/** Local Rwanda display format. */
+export const BUSINESS_PHONE_LOCAL = "0792024419";
+/** Canonical WhatsApp deep link for the verified number. */
+export const BUSINESS_WHATSAPP_URL = `https://wa.me/${BUSINESS_PHONE_INTERNATIONAL}`;
 
 const env = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
@@ -20,26 +35,29 @@ const env = {
 };
 
 export const siteConfig = {
-  name: "DODOX Furniture",
-  shortName: "DODOX",
-  wordmark: "DODOX",
+  name: "Xirel Furniture",
+  shortName: "Xirel",
+  wordmark: "XIREL",
   wordmarkSuffix: "FURNITURE",
-  title: "DODOX Furniture — Handcrafted furniture for Kigali homes",
+  location: "Miduha Center",
+  title: "Xirel Furniture — Handcrafted furniture for Kigali homes",
   description:
-    "A considered collection of handcrafted furniture for modern Rwandan homes. Explore sculptural seating, solid timber tables and bespoke pieces from the DODOX atelier.",
-  url: (env.siteUrl || "https://dodox-furniture.netlify.app").replace(/\/$/, ""),
+    "A considered collection of handcrafted furniture for modern Rwandan homes. Explore sculptural seating, solid timber tables and bespoke pieces from the Xirel atelier.",
+  url: (env.siteUrl || "https://xirel-furniture.netlify.app").replace(/\/$/, ""),
   locale: "en_RW",
   currency: "RWF",
   currencyLabel: "Rwandan Franc",
   contact: {
-    email: env.email || "concierge@dodox.rw",
-    phone: env.phone || "+250 788 000 000",
-    phoneHref: `tel:${(env.phone || "+250788000000").replace(/[^+\d]/g, "")}`,
-    whatsappNumber: (env.whatsapp || "250788000000").replace(/[^\d]/g, ""),
+    email: env.email || "concierge@xirel.rw",
+    // Display uses the local format; the tel: href and WhatsApp link derive
+    // from the single verified international number above.
+    phone: env.phone || BUSINESS_PHONE_LOCAL,
+    phoneHref: `tel:+${BUSINESS_PHONE_INTERNATIONAL}`,
+    whatsappNumber: (env.whatsapp || BUSINESS_PHONE_INTERNATIONAL).replace(/[^\d]/g, ""),
     whatsappMessage:
-      "Hello DODOX Atelier — I would like to ask about a piece from your collection.",
+      "Hello Xirel Furniture — I would like to ask about a piece from your collection.",
     showroomAddress:
-      env.address || "KG 9 Ave, Nyarutarama, Kigali, Rwanda",
+      env.address || "Miduha Center",
     showroomHours: env.hours || "Monday – Saturday, 09:00 – 19:00",
     city: "Kigali",
     country: "Rwanda",
@@ -50,7 +68,7 @@ export const siteConfig = {
   },
   announcement: [
     "Complimentary white-glove delivery & assembly across Kigali",
-    "Visit the Nyarutarama showroom · Monday – Saturday",
+    "Visit the Miduha Center showroom · Monday – Saturday",
     "Atelier order requests confirmed within one working day",
   ],
   demoNotice:
@@ -76,7 +94,7 @@ export const primaryNav: NavItem[] = [
       {
         label: "All Furniture",
         href: "/shop",
-        description: "The complete DODOX collection",
+        description: "The complete Xirel collection",
       },
       {
         label: "Living Room",
@@ -166,7 +184,7 @@ export const serviceFeatures = [
   },
   {
     title: "Kigali Showroom",
-    description: "KG 9 Ave, Nyarutarama, open daily",
+    description: "Miduha Center, Kigali, open daily",
     icon: "store" as const,
   },
 ];

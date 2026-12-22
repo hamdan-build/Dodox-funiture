@@ -1,8 +1,8 @@
-# DODOX Furniture — System Architecture
+# Xirel Furniture — System Architecture
 
 ## 1. Architectural Overview
 
-DODOX Furniture is architected as a **Cloudflare-first, monolithic full-stack Next.js 15.5 application** compiled for the Cloudflare Workers runtime via **OpenNext for Cloudflare (`@opennextjs/cloudflare`)**.
+Xirel Furniture is architected as a **Cloudflare-first, monolithic full-stack Next.js 15.5 application** compiled for the Cloudflare Workers runtime via **OpenNext for Cloudflare (`@opennextjs/cloudflare`)**.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
@@ -64,7 +64,7 @@ lib/server/
 ├── db/
 │   ├── schema.ts              # Complete Drizzle ORM D1 schema (54 tables + relations)
 │   ├── client.ts              # Resolves Drizzle client from Cloudflare D1 binding or local SQLite D1 bridge
-│   └── seed-data.ts           # Deterministic D1 seed routine migrating existing DODOX catalogue & content
+│   └── seed-data.ts           # Deterministic D1 seed routine migrating existing Xirel catalogue & content
 ├── auth/
 │   ├── password.ts            # Web Crypto PBKDF2-SHA256 (100,000 iterations, random 128-bit salt, constant-time verify)
 │   ├── session.ts             # SHA-256 hashed session tokens, HttpOnly/Secure/SameSite=Lax cookies, expiry & rotation
@@ -92,7 +92,7 @@ lib/server/
 │   └── audit.repo.ts
 ├── services/                  # Authoritative domain & business rules
 │   ├── pricing.service.ts     # Server-side RWF pricing, variant deltas, coupon rules, care protection, VAT, logistics
-│   ├── order.service.ts       # Sequential DODOX-YYYY-NNNNNN ref, atomic D1 batch creation, status machine, CSV export
+│   ├── order.service.ts       # Sequential XIREL-YYYY-NNNNNN ref, atomic D1 batch creation, status machine, CSV export
 │   ├── inventory.service.ts   # Stock tracking, reservations on confirmation, manual adjustments, movement ledger
 │   ├── catalogue.service.ts   # Storefront & admin product/category/collection mapping to existing frontend types
 │   ├── customer.service.ts    # Customer profile upsert, confirmed spend aggregation, notes & addresses
@@ -116,13 +116,13 @@ lib/server/
 2. Client sends `POST /api/orders` containing customer contact/address, `items: [{ productId, slug, quantity, selections }]`, `promoCode`, `careProtection`, `idempotencyKey`, and optional `turnstileToken`. **Client-computed prices are ignored.**
 3. Server validates payload with Zod, checks rate limit & Turnstile, and checks `idempotencyKey` to prevent duplicate submissions.
 4. `pricing.service.ts` loads published products and variant options from D1, verifies availability (`out-of-stock` items rejected; `in-stock` quantities checked against available stock), computes exact unit prices (`base_price + sum(option.price_delta)`), validates coupon active window, minimum subtotal, global usage limit, and per-customer email limit, applies care protection and VAT configuration from `site_settings`.
-5. `order.service.ts` increments `order_reference_sequences` for the current UTC year to produce `DODOX-2026-000001`, generates a cryptographic `tracking_token` (storing only its SHA-256 hash), upserts the `customers` record, and executes an atomic `db.batch([...])` inserting `orders`, `order_addresses`, `order_items`, `order_status_history` (`received`), `coupon_redemptions` (if applicable), and an admin `notifications` row.
+5. `order.service.ts` increments `order_reference_sequences` for the current UTC year to produce `XIREL-2026-000001`, generates a cryptographic `tracking_token` (storing only its SHA-256 hash), upserts the `customers` record, and executes an atomic `db.batch([...])` inserting `orders`, `order_addresses`, `order_items`, `order_status_history` (`received`), `coupon_redemptions` (if applicable), and an admin `notifications` row.
 6. Inventory is **not** decremented on unconfirmed `received` requests; stock reservation/deduction occurs when an authorized admin transitions the order to `confirmed` (and releases if `cancelled`/`rejected`), per configured business workflow.
 7. `email/dispatcher.ts` dispatches customer confirmation and admin alert emails asynchronously; failures are logged without rolling back the persisted order.
-8. Client clears cart and redirects to `/checkout/confirmation?ref=DODOX-2026-000001&token=<trackingToken>`.
+8. Client clears cart and redirects to `/checkout/confirmation?ref=XIREL-2026-000001&token=<trackingToken>`.
 
 ### 4.2 Secure Customer Order Tracking
-- Predictable sequential references (`DODOX-2026-000001`) are protected against IDOR enumeration:
+- Predictable sequential references (`XIREL-2026-000001`) are protected against IDOR enumeration:
   - `/checkout/confirmation` requires matching `ref` + cryptographic `token`.
   - `/track-order` (`POST /api/orders/track`) requires `ref` + matching customer email or normalized phone number, guarded by IP + reference rate limiting, returning only customer-safe status history and order lines.
 

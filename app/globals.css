@@ -3,15 +3,15 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
- * DODOX DESIGN SYSTEM — SEMANTIC TOKENS (LIGHT & WARM ATELIER DARK)
- * Light palette preserves the established DODOX ivory/parchment/bronze identity.
+ * XIREL DESIGN SYSTEM — SEMANTIC TOKENS (LIGHT & WARM ATELIER DARK)
+ * Light palette preserves the established Xirel ivory/parchment/bronze identity.
  * Dark palette uses warm espresso-charcoal architectural surfaces (WCAG 2.2 AA).
  * ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Core DODOX palette tokens (Light) */
+  /* Core Xirel palette tokens (Light) */
   --ds-ivory: #f7f2e8;
   --ds-parchment: #fbf8f1;
   --ds-shell: #f1e9db;
@@ -48,7 +48,7 @@
   --surface-tooltip: #221e19;
   --surface-overlay: rgba(24, 20, 15, 0.52);
 
-  /* Semantic sidebar foreground & border tokens (Light — DODOX Parchment & Bronze) */
+  /* Semantic sidebar foreground & border tokens (Light — Xirel Parchment & Bronze) */
   --fg-sidebar: #221e19;
   --fg-sidebar-secondary: #4c443a;
   --fg-sidebar-muted: #6e5539;
@@ -117,7 +117,7 @@
 html.dark {
   color-scheme: dark;
 
-  /* Core DODOX palette tokens (Dark — Warm Charcoal Atelier) */
+  /* Core Xirel palette tokens (Dark — Warm Charcoal Atelier) */
   --ds-ivory: #171512;
   --ds-parchment: #211e19;
   --ds-shell: #2b261f;
@@ -221,7 +221,7 @@ html.dark {
 }
 
 @theme inline {
-  /* Core adaptive DODOX palette utilities */
+  /* Core adaptive Xirel palette utilities */
   --color-ivory: var(--ds-ivory);
   --color-parchment: var(--ds-parchment);
   --color-shell: var(--ds-shell);

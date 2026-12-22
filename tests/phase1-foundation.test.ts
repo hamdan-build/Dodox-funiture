@@ -21,7 +21,7 @@ describe("Phase 1 — Foundation, D1 Migrations, Seed & Security Primitives", ()
     cleanup?.();
   });
 
-  it("applies all 54 relational tables and seeds full DODOX catalogue idempotently without default users", async () => {
+  it("applies all 54 relational tables and seeds full Xirel catalogue idempotently without default users", async () => {
     const db = await getDb();
     await ensureSeeded(db);
     // Calling ensureSeeded a second time must be idempotent

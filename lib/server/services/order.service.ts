@@ -1,5 +1,8 @@
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { getDb, type DbClient } from "@/lib/server/db/client";
+
+type DbBatchArg = Parameters<DbClient["batch"]>[0];
+type DbBatchItem = DbBatchArg[number];
 import {
   couponRedemptions,
   coupons,
@@ -25,6 +28,11 @@ import {
 } from "@/lib/server/email/templates";
 import { getRuntimeEnv } from "@/lib/server/env";
 import { NotFoundError, ValidationError } from "@/lib/server/errors";
+import {
+  canTransitionOrderStatus,
+  canTransitionPaymentStatus,
+  RECORDABLE_PAYMENT_STATUSES,
+} from "@/lib/orders";
 import {
   generateId,
   generateSecureToken,
@@ -88,22 +96,20 @@ async function nextOrderReference(db: DbClient): Promise<string> {
     .values({ year, prefix, lastNumber: 0, updatedAt: now })
     .onConflictDoNothing();
 
-  await db
+  // Atomic increment + read in a single UPDATE ... RETURNING: concurrent
+  // order creation serialises on the SQLite write lock, so every order gets
+  // a distinct sequence number (no update-then-select race).
+  const updated = await db
     .update(orderReferenceSequences)
     .set({
       prefix,
       lastNumber: sql`${orderReferenceSequences.lastNumber} + 1`,
       updatedAt: now,
     })
-    .where(eq(orderReferenceSequences.year, year));
-
-  const row = await db
-    .select()
-    .from(orderReferenceSequences)
     .where(eq(orderReferenceSequences.year, year))
-    .limit(1);
+    .returning({ lastNumber: orderReferenceSequences.lastNumber });
 
-  const seq = row[0]?.lastNumber ?? 1;
+  const seq = updated[0]?.lastNumber ?? 1;
   return `${prefix}-${year}-${String(seq).padStart(6, "0")}`;
 }
 
@@ -124,6 +130,73 @@ export interface CreateOrderRequestInput {
   promoCode?: string | null;
   careProtection: boolean;
   ipHash?: string | null;
+  /** Client-generated key that makes submission retries duplicate-safe. */
+  idempotencyKey?: string | null;
+}
+
+/**
+ * Response for an idempotent replay: the order already exists, so return it
+ * as-is — no second customer/order/items write and no double reservation.
+ */
+async function buildDuplicateOrderResponse(db: DbClient, orderId: string) {
+  const rows = await db
+    .select()
+    .from(orders)
+    .where(eq(orders.id, orderId))
+    .limit(1);
+  const order = rows[0];
+  if (!order) throw new NotFoundError("Order not found.");
+  const [items, addrRows] = await Promise.all([
+    db.select().from(orderItems).where(eq(orderItems.orderId, orderId)),
+    db
+      .select()
+      .from(orderAddresses)
+      .where(eq(orderAddresses.orderId, orderId))
+      .limit(1),
+  ]);
+  const addr = addrRows[0];
+  return {
+    id: order.id,
+    reference: order.reference,
+    // The tracking token is only issued on the first successful submission.
+    trackingToken: null as string | null,
+    status: "received" as const,
+    createdAt: order.createdAt,
+    customer: {
+      firstName: order.customerFirstName,
+      lastName: order.customerLastName,
+      email: order.customerEmail,
+      phone: order.customerPhone,
+      city: addr?.city ?? "",
+      district: addr?.district ?? "",
+      address: addr?.addressLine ?? "",
+      landmark: addr?.landmark ?? undefined,
+      deliveryMethod: order.deliveryMethod as
+        | "kigali-white-glove"
+        | "regional-courier",
+      notes: order.customerNotes ?? undefined,
+    },
+    lines: items.map((item) => ({
+      name: item.productName,
+      slug: item.productSlug,
+      image: item.productImage,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      variantSummary: item.variantSummary,
+    })),
+    totals: {
+      itemCount: order.itemCount,
+      subtotal: order.subtotalAmount,
+      discount: order.discountAmount,
+      careProtection: order.careProtectionAmount,
+      logistics: order.deliveryAmount,
+      total: order.totalAmount,
+      vatIncluded: order.vatAmount,
+      savings: order.discountAmount,
+    },
+    careProtection: order.careProtectionEnabled,
+    promoCode: order.couponCode ?? undefined,
+  };
 }
 
 export async function createOrderRequest(input: CreateOrderRequestInput) {
@@ -157,6 +230,20 @@ export async function createOrderRequest(input: CreateOrderRequestInput) {
     ? sanitizeMultilineText(input.customer.notes, 1000)
     : null;
 
+  // Idempotency: a replayed submission (network retry, double click) returns
+  // the order created by the first attempt instead of creating a second one.
+  const idempotencyKey = input.idempotencyKey?.trim() || null;
+  if (idempotencyKey) {
+    const duplicate = await db
+      .select({ id: orders.id })
+      .from(orders)
+      .where(eq(orders.idempotencyKey, idempotencyKey))
+      .limit(1);
+    if (duplicate[0]) {
+      return buildDuplicateOrderResponse(db, duplicate[0].id);
+    }
+  }
+
   const existingCustomer = await db
     .select()
     .from(customers)
@@ -164,183 +251,232 @@ export async function createOrderRequest(input: CreateOrderRequestInput) {
     .limit(1);
 
   let customerId: string;
-  if (existingCustomer[0]) {
-    customerId = existingCustomer[0].id;
-    await db
-      .update(customers)
-      .set({
-        firstName,
-        lastName,
-        phone,
-        city,
-        district,
-        orderCount: existingCustomer[0].orderCount + 1,
-        totalRequestedAmount: existingCustomer[0].totalRequestedAmount + quote.total,
-        lastOrderAt: now,
-        updatedAt: now,
-      })
-      .where(eq(customers.id, customerId));
-  } else {
-    customerId = generateId("cus");
-    await db.insert(customers).values({
-      id: customerId,
-      email,
-      firstName,
-      lastName,
-      phone,
-      city,
-      district,
-      orderCount: 1,
-      confirmedOrderCount: 0,
-      totalRequestedAmount: quote.total,
-      confirmedSpendAmount: 0,
-      lastOrderAt: now,
-      acceptsMarketing: false,
-      isActive: true,
-      createdAt: now,
-      updatedAt: now,
-    });
-
-    await db.insert(customerAddresses).values({
-      id: generateId("caddr"),
-      customerId,
-      label: "Primary Delivery",
-      recipientName: `${firstName} ${lastName}`,
-      phone,
-      city,
-      district,
-      addressLine,
-      landmark,
-      isDefault: true,
-      createdAt: now,
-      updatedAt: now,
-    });
-  }
-
   const orderId = generateId("ord");
   const reference = await nextOrderReference(db);
   const rawTrackingToken = generateSecureToken(24);
   const trackingTokenHash = await sha256Hex(rawTrackingToken);
 
-  // IMPORTANT BUSINESS RULE: Status starts at 'received' with paymentStatus = 'unpaid_request'
-  // and stockReserved = false. Inventory is NOT decremented or reserved until confirmation.
-  await db.insert(orders).values({
-    id: orderId,
-    reference,
-    trackingTokenHash,
-    idempotencyKey: null,
-    customerId,
-    status: "received",
-    paymentStatus: "unpaid_request",
-    paymentProvider: null,
-    paymentReference: null,
-    currency: "RWF",
-    itemCount: quote.itemCount,
-    subtotalAmount: quote.subtotal,
-    discountAmount: quote.discount,
-    couponId: quote.appliedCoupon?.id ?? null,
-    couponCode: quote.appliedCoupon?.code ?? null,
-    careProtectionEnabled: quote.careProtectionEnabled,
-    careProtectionAmount: quote.careProtectionFee,
-    deliveryMethod: input.customer.deliveryMethod,
-    deliveryAmount: quote.logisticsFee,
-    vatRateBps: quote.vatRateBps,
-    pricesIncludeVat: true,
-    vatAmount: quote.vatIncluded,
-    totalAmount: quote.total,
-    stockReserved: false,
-    customerFirstName: firstName,
-    customerLastName: lastName,
-    customerEmail: email,
-    customerPhone: phone,
-    customerNotes: customerNotesText,
-    confirmedAt: null,
-    inProductionAt: null,
-    readyAt: null,
-    deliveredAt: null,
-    cancelledAt: null,
-    createdAt: now,
-    updatedAt: now,
-  });
+  // Every write commits in ONE atomic batch (D1 batch = transaction): a
+  // failure at any point rolls back customer, order, items, status history,
+  // coupon and notification writes together — no partial orders.
+  const writes: DbBatchItem[] = [];
 
-  await db.insert(orderAddresses).values({
-    id: generateId("oaddr"),
-    orderId,
-    addressType: "delivery",
-    recipientName: `${firstName} ${lastName}`,
-    email,
-    phone,
-    city,
-    district,
-    addressLine,
-    landmark,
-    country: "Rwanda",
-  });
+  if (existingCustomer[0]) {
+    customerId = existingCustomer[0].id;
+    writes.push(
+      db
+        .update(customers)
+        .set({
+          firstName,
+          lastName,
+          phone,
+          city,
+          district,
+          // SQL increments stay correct under concurrent submissions.
+          orderCount: sql`${customers.orderCount} + 1`,
+          totalRequestedAmount: sql`${customers.totalRequestedAmount} + ${quote.total}`,
+          lastOrderAt: now,
+          updatedAt: now,
+        })
+        .where(eq(customers.id, customerId)),
+    );
+  } else {
+    customerId = generateId("cus");
+    writes.push(
+      db.insert(customers).values({
+        id: customerId,
+        email,
+        firstName,
+        lastName,
+        phone,
+        city,
+        district,
+        orderCount: 1,
+        confirmedOrderCount: 0,
+        totalRequestedAmount: quote.total,
+        confirmedSpendAmount: 0,
+        lastOrderAt: now,
+        acceptsMarketing: false,
+        isActive: true,
+        createdAt: now,
+        updatedAt: now,
+      }),
+    );
+    writes.push(
+      db.insert(customerAddresses).values({
+        id: generateId("caddr"),
+        customerId,
+        label: "Primary Delivery",
+        recipientName: `${firstName} ${lastName}`,
+        phone,
+        city,
+        district,
+        addressLine,
+        landmark,
+        isDefault: true,
+        createdAt: now,
+        updatedAt: now,
+      }),
+    );
+  }
+
+  // IMPORTANT BUSINESS RULE: Status starts at 'received' with paymentStatus =
+  // 'unpaid_request' and stockReserved = false. Inventory is NOT reserved or
+  // decremented until confirmation, and confirmation never implies payment.
+  writes.push(
+    db.insert(orders).values({
+      id: orderId,
+      reference,
+      trackingTokenHash,
+      idempotencyKey,
+      customerId,
+      status: "received",
+      paymentStatus: "unpaid_request",
+      paymentProvider: null,
+      paymentReference: null,
+      currency: "RWF",
+      itemCount: quote.itemCount,
+      subtotalAmount: quote.subtotal,
+      discountAmount: quote.discount,
+      couponId: quote.appliedCoupon?.id ?? null,
+      couponCode: quote.appliedCoupon?.code ?? null,
+      careProtectionEnabled: quote.careProtectionEnabled,
+      careProtectionAmount: quote.careProtectionFee,
+      deliveryMethod: input.customer.deliveryMethod,
+      deliveryAmount: quote.logisticsFee,
+      vatRateBps: quote.vatRateBps,
+      pricesIncludeVat: true,
+      vatAmount: quote.vatIncluded,
+      totalAmount: quote.total,
+      stockReserved: false,
+      customerFirstName: firstName,
+      customerLastName: lastName,
+      customerEmail: email,
+      customerPhone: phone,
+      customerNotes: customerNotesText,
+      confirmedAt: null,
+      inProductionAt: null,
+      readyAt: null,
+      deliveredAt: null,
+      cancelledAt: null,
+      createdAt: now,
+      updatedAt: now,
+    }),
+  );
+
+  writes.push(
+    db.insert(orderAddresses).values({
+      id: generateId("oaddr"),
+      orderId,
+      addressType: "delivery",
+      recipientName: `${firstName} ${lastName}`,
+      email,
+      phone,
+      city,
+      district,
+      addressLine,
+      landmark,
+      country: "Rwanda",
+    }),
+  );
 
   for (const line of quote.lines) {
-    await db.insert(orderItems).values({
-      id: generateId("oitem"),
-      orderId,
-      productId: line.productId,
-      variantId: null,
-      productSlug: line.slug,
-      productName: line.name,
-      productSku: line.sku,
-      productImage: line.imageUrl,
-      availabilityAtOrder: line.availability,
-      leadTimeAtOrder: line.leadTime,
-      baseUnitPrice: line.basePrice,
-      variantPriceDelta: line.variantDelta,
-      unitPrice: line.unitPrice,
-      quantity: line.quantity,
-      lineTotal: line.lineTotal,
-      selectedOptionsJson: JSON.stringify(line.selectedOptions),
-      variantSummary: line.variantSummary,
-      createdAt: now,
-    });
+    writes.push(
+      db.insert(orderItems).values({
+        id: generateId("oitem"),
+        orderId,
+        productId: line.productId,
+        variantId: null,
+        productSlug: line.slug,
+        productName: line.name,
+        productSku: line.sku,
+        productImage: line.imageUrl,
+        availabilityAtOrder: line.availability,
+        leadTimeAtOrder: line.leadTime,
+        baseUnitPrice: line.basePrice,
+        variantPriceDelta: line.variantDelta,
+        unitPrice: line.unitPrice,
+        quantity: line.quantity,
+        lineTotal: line.lineTotal,
+        selectedOptionsJson: JSON.stringify(line.selectedOptions),
+        variantSummary: line.variantSummary,
+        createdAt: now,
+      }),
+    );
   }
 
-  await db.insert(orderStatusHistory).values({
-    id: generateId("osh"),
-    orderId,
-    fromStatus: null,
-    toStatus: "received",
-    note: "Order request submitted online. Awaiting concierge review and local payment coordination.",
-    isCustomerVisible: true,
-    changedByUserId: null,
-    createdAt: now,
-  });
+  writes.push(
+    db.insert(orderStatusHistory).values({
+      id: generateId("osh"),
+      orderId,
+      fromStatus: null,
+      toStatus: "received",
+      note: "Order request submitted online. Awaiting concierge review and local payment coordination.",
+      isCustomerVisible: true,
+      changedByUserId: null,
+      createdAt: now,
+    }),
+  );
 
   if (quote.appliedCoupon) {
-    await db.insert(couponRedemptions).values({
-      id: generateId("cred"),
-      couponId: quote.appliedCoupon.id,
-      orderId,
-      customerId,
-      customerEmail: email,
-      discountAmount: quote.appliedCoupon.amount,
-      redeemedAt: now,
-    });
-    await db
-      .update(coupons)
-      .set({
-        usageCount: sql`${coupons.usageCount} + 1`,
-        updatedAt: now,
-      })
-      .where(eq(coupons.id, quote.appliedCoupon.id));
+    writes.push(
+      db.insert(couponRedemptions).values({
+        id: generateId("cred"),
+        couponId: quote.appliedCoupon.id,
+        orderId,
+        customerId,
+        customerEmail: email,
+        discountAmount: quote.appliedCoupon.amount,
+        redeemedAt: now,
+      }),
+    );
+    writes.push(
+      db
+        .update(coupons)
+        .set({
+          usageCount: sql`${coupons.usageCount} + 1`,
+          updatedAt: now,
+        })
+        .where(eq(coupons.id, quote.appliedCoupon.id)),
+    );
   }
 
-  await db.insert(notifications).values({
-    id: generateId("ntf"),
-    recipientUserId: null,
-    category: "order",
-    title: `New Order Request ${reference}`,
-    body: `${firstName} ${lastName} requested ${quote.itemCount} item(s) (${quote.total.toLocaleString("en-US")} RWF).`,
-    href: `/admin/orders/${orderId}`,
-    isRead: false,
-    readAt: null,
-    createdAt: now,
-  });
+  writes.push(
+    db.insert(notifications).values({
+      id: generateId("ntf"),
+      recipientUserId: null,
+      category: "order",
+      title: `New Order Request ${reference}`,
+      body: `${firstName} ${lastName} requested ${quote.itemCount} item(s) (${quote.total.toLocaleString("en-US")} RWF).`,
+      href: `/admin/orders/${orderId}`,
+      isRead: false,
+      readAt: null,
+      createdAt: now,
+    }),
+  );
+
+  try {
+    await db.batch(writes as unknown as DbBatchArg);
+  } catch (error) {
+    // If a concurrent retry won the race on the unique idempotency key, the
+    // batch fully rolled back — return the order that retry already created.
+    const message = error instanceof Error ? error.message : String(error);
+    if (
+      idempotencyKey &&
+      /UNIQUE constraint failed/i.test(message) &&
+      message.includes("idempotency_key")
+    ) {
+      const winner = await db
+        .select({ id: orders.id })
+        .from(orders)
+        .where(eq(orders.idempotencyKey, idempotencyKey))
+        .limit(1);
+      if (winner[0]) {
+        return buildDuplicateOrderResponse(db, winner[0].id);
+      }
+    }
+    throw error;
+  }
 
   const env = await getRuntimeEnv();
   const baseUrl = env.SITE_URL;
@@ -637,15 +773,15 @@ export async function getAdminOrderDetail(orderId: string) {
     history: history.map((h) => ({
       ...h,
       actorName: h.changedByUserId
-        ? (userNameById.get(h.changedByUserId) ?? "DODOX Staff")
-        : "DODOX Storefront",
+        ? (userNameById.get(h.changedByUserId) ?? "Xirel Staff")
+        : "Xirel Storefront",
     })),
     notes: notes.map((n) => ({
       ...n,
       body: n.note,
       authorName: n.authorUserId
-        ? (userNameById.get(n.authorUserId) ?? "DODOX Staff")
-        : "DODOX Staff",
+        ? (userNameById.get(n.authorUserId) ?? "Xirel Staff")
+        : "Xirel Staff",
     })),
   };
 }
@@ -667,6 +803,17 @@ export async function updateAdminOrderStatus(params: {
     return detail;
   }
 
+  // Server-enforced transition graph (delivered / cancelled / rejected are
+  // terminal). Same-status updates are note-only and always allowed.
+  if (
+    prevStatus !== nextStatus &&
+    !canTransitionOrderStatus(prevStatus, nextStatus)
+  ) {
+    throw new ValidationError(
+      `Order ${detail.order.reference} cannot move from "${ORDER_STATUS_LABELS[prevStatus]}" to "${ORDER_STATUS_LABELS[nextStatus]}".`,
+    );
+  }
+
   const now = nowIso();
   const wasReserved = RESERVED_STATES.has(prevStatus) || detail.order.stockReserved;
   const willBeReserved = RESERVED_STATES.has(nextStatus);
@@ -679,6 +826,25 @@ export async function updateAdminOrderStatus(params: {
     .limit(1);
   const validActorId = actorUserRow[0]?.id ?? null;
 
+  const newlyConfirmed =
+    !detail.order.confirmedAt &&
+    (nextStatus === "confirmed" ||
+      nextStatus === "in_production" ||
+      nextStatus === "ready" ||
+      nextStatus === "out_for_delivery" ||
+      nextStatus === "delivered");
+
+  type InvOp = {
+    invId: string;
+    productId: string;
+    prevOnHand: number;
+    prevReserved: number;
+    qty: number;
+  };
+  const reserveOps: InvOp[] = [];
+  const deliverOps: InvOp[] = [];
+  const releaseOps: InvOp[] = [];
+
   // 1) Unreserved -> Reserved: reserve stock on confirmation
   if (!wasReserved && willBeReserved && prevStatus !== "delivered") {
     for (const item of detail.items) {
@@ -690,29 +856,12 @@ export async function updateAdminOrderStatus(params: {
         .limit(1);
       const inv = invRows[0];
       if (!inv) continue;
-
-      const nextReserved = inv.quantityReserved + item.quantity;
-      await db
-        .update(inventory)
-        .set({ quantityReserved: nextReserved, updatedAt: now })
-        .where(eq(inventory.id, inv.id));
-
-      await db.insert(inventoryMovements).values({
-        id: generateId("imov"),
-        inventoryId: inv.id,
+      reserveOps.push({
+        invId: inv.id,
         productId: item.productId,
-        variantId: null,
-        movementType: "reserve",
-        quantityDelta: 0,
-        previousOnHand: inv.quantityOnHand,
-        newOnHand: inv.quantityOnHand,
-        previousReserved: inv.quantityReserved,
-        newReserved: nextReserved,
-        referenceType: "order",
-        referenceId: detail.order.id,
-        reason: `Reserved for confirmed order ${detail.order.reference}`,
-        actorUserId: validActorId,
-        createdAt: now,
+        prevOnHand: inv.quantityOnHand,
+        prevReserved: inv.quantityReserved,
+        qty: item.quantity,
       });
     }
   }
@@ -728,42 +877,17 @@ export async function updateAdminOrderStatus(params: {
         .limit(1);
       const inv = invRows[0];
       if (!inv) continue;
-
-      const nextOnHand = Math.max(0, inv.quantityOnHand - item.quantity);
-      const nextReserved = wasReserved
-        ? Math.max(0, inv.quantityReserved - item.quantity)
-        : inv.quantityReserved;
-
-      await db
-        .update(inventory)
-        .set({
-          quantityOnHand: nextOnHand,
-          quantityReserved: nextReserved,
-          updatedAt: now,
-        })
-        .where(eq(inventory.id, inv.id));
-
-      await db.insert(inventoryMovements).values({
-        id: generateId("imov"),
-        inventoryId: inv.id,
+      deliverOps.push({
+        invId: inv.id,
         productId: item.productId,
-        variantId: null,
-        movementType: "fulfill",
-        quantityDelta: -item.quantity,
-        previousOnHand: inv.quantityOnHand,
-        newOnHand: nextOnHand,
-        previousReserved: inv.quantityReserved,
-        newReserved: nextReserved,
-        referenceType: "order",
-        referenceId: detail.order.id,
-        reason: `Delivered order ${detail.order.reference}`,
-        actorUserId: validActorId,
-        createdAt: now,
+        prevOnHand: inv.quantityOnHand,
+        prevReserved: inv.quantityReserved,
+        qty: item.quantity,
       });
     }
   }
 
-  // 3) Reserved -> Cancelled / Rejected / Under Review: release reserved stock
+  // 3) Reserved -> Cancelled / Rejected / Under Review: release reservation
   if (
     wasReserved &&
     (nextStatus === "cancelled" ||
@@ -780,84 +904,242 @@ export async function updateAdminOrderStatus(params: {
         .limit(1);
       const inv = invRows[0];
       if (!inv) continue;
-
-      const nextReserved = Math.max(0, inv.quantityReserved - item.quantity);
-      await db
-        .update(inventory)
-        .set({ quantityReserved: nextReserved, updatedAt: now })
-        .where(eq(inventory.id, inv.id));
-
-      await db.insert(inventoryMovements).values({
-        id: generateId("imov"),
-        inventoryId: inv.id,
+      releaseOps.push({
+        invId: inv.id,
         productId: item.productId,
-        variantId: null,
-        movementType: "release",
-        quantityDelta: 0,
-        previousOnHand: inv.quantityOnHand,
-        newOnHand: inv.quantityOnHand,
-        previousReserved: inv.quantityReserved,
-        newReserved: nextReserved,
-        referenceType: "order",
-        referenceId: detail.order.id,
-        reason: `Released reservation for ${nextStatus} order ${detail.order.reference}`,
-        actorUserId: validActorId,
-        createdAt: now,
+        prevOnHand: inv.quantityOnHand,
+        prevReserved: inv.quantityReserved,
+        qty: item.quantity,
       });
     }
   }
-
-  const newlyConfirmed =
-    !detail.order.confirmedAt &&
-    (nextStatus === "confirmed" ||
-      nextStatus === "in_production" ||
-      nextStatus === "ready" ||
-      nextStatus === "out_for_delivery" ||
-      nextStatus === "delivered");
-
-  if (newlyConfirmed && detail.order.customerId) {
-    await db
-      .update(customers)
-      .set({
-        confirmedOrderCount: sql`${customers.confirmedOrderCount} + 1`,
-        confirmedSpendAmount: sql`${customers.confirmedSpendAmount} + ${detail.order.totalAmount}`,
-        updatedAt: now,
-      })
-      .where(eq(customers.id, detail.order.customerId));
-  }
-
-  await db
-    .update(orders)
-    .set({
-      status: nextStatus,
-      stockReserved: willBeReserved,
-      ...(newlyConfirmed
-        ? { confirmedAt: now, paymentStatus: "confirmed_offline" }
-        : {}),
-      ...(nextStatus === "in_production" ? { inProductionAt: now } : {}),
-      ...(nextStatus === "ready" ? { readyAt: now } : {}),
-      ...(nextStatus === "delivered" ? { deliveredAt: now } : {}),
-      ...(nextStatus === "cancelled" || nextStatus === "rejected"
-        ? { cancelledAt: now }
-        : {}),
-      updatedAt: now,
-    })
-    .where(eq(orders.id, params.orderId));
 
   const statusNote =
     params.note?.trim() ||
     `Status updated to ${ORDER_STATUS_LABELS[nextStatus]}.`;
 
-  await db.insert(orderStatusHistory).values({
-    id: generateId("osh"),
-    orderId: params.orderId,
-    fromStatus: prevStatus,
-    toStatus: nextStatus,
-    note: statusNote,
-    isCustomerVisible: params.isCustomerVisible ?? true,
-    changedByUserId: validActorId,
-    createdAt: now,
-  });
+  // ==========================================================================
+  // SINGLE TRANSACTION — the conditional status claim, the audit row and
+  // every side effect commit (or roll back) together in ONE db.batch().
+  //
+  // All statements are guarded by the order still being in `prevStatus`.
+  // D1/SQLite serialise write transactions, so inside this batch that
+  // predicate is stable: a losing concurrent update evaluates it as false
+  // and every statement — audit row, inventory writes, claim — matches zero
+  // rows, leaving the database untouched. A statement failure aborts the
+  // whole transaction (claim included), and a process interruption before
+  // commit rolls back the open transaction — no intermediate durable state
+  // can exist.
+  // ==========================================================================
+  const stillOnPrev = sql`EXISTS (SELECT 1 FROM orders WHERE id = ${params.orderId} AND status = ${prevStatus})`;
+
+  const statements: DbBatchItem[] = [];
+
+  // 1) Conditional audit row — inserted only when the transition is valid
+  //    from the order's current state (the same predicate as the claim).
+  statements.push(
+    db
+      .insert(orderStatusHistory)
+      .select(
+        db
+          .select({
+            id: sql`${generateId("osh")}`.as("id"),
+            orderId: sql`${params.orderId}`.as("orderId"),
+            fromStatus: sql`${prevStatus}`.as("fromStatus"),
+            toStatus: sql`${nextStatus}`.as("toStatus"),
+            note: sql`${statusNote}`.as("note"),
+            isCustomerVisible: sql`${(params.isCustomerVisible ?? true) ? 1 : 0}`.as("isCustomerVisible"),
+            changedByUserId: sql`${validActorId}`.as("changedByUserId"),
+            createdAt: sql`${now}`.as("createdAt"),
+          })
+          .from(orders)
+          .where(
+            and(eq(orders.id, params.orderId), eq(orders.status, prevStatus)),
+          )
+          .limit(1),
+      ),
+  );
+
+  // 2) Guarded side effects (inventory quantities use atomic SQL expressions
+  //    so concurrent orders on the same SKU cannot lose updates).
+  for (const op of reserveOps) {
+    statements.push(
+      db
+        .update(inventory)
+        .set({
+          quantityReserved: sql`${inventory.quantityReserved} + ${op.qty}`,
+          updatedAt: now,
+        })
+        .where(and(eq(inventory.id, op.invId), stillOnPrev)),
+    );
+    statements.push(
+      db
+        .insert(inventoryMovements)
+        .select(
+          db
+            .select({
+              id: sql`${generateId("imov")}`.as("id"),
+              inventoryId: sql`${op.invId}`.as("inventoryId"),
+              productId: sql`${op.productId}`.as("productId"),
+              variantId: sql`${null}`.as("variantId"),
+              movementType: sql`${"reserve"}`.as("movementType"),
+              quantityDelta: sql`${0}`.as("quantityDelta"),
+              previousOnHand: sql`${op.prevOnHand}`.as("previousOnHand"),
+              newOnHand: sql`${op.prevOnHand}`.as("newOnHand"),
+              previousReserved: sql`${op.prevReserved}`.as("previousReserved"),
+              newReserved: sql`${op.prevReserved + op.qty}`.as("newReserved"),
+              referenceType: sql`${"order"}`.as("referenceType"),
+              referenceId: sql`${detail.order.id}`.as("referenceId"),
+              reason: sql`${`Reserved for confirmed order ${detail.order.reference}`}`.as("reason"),
+              actorUserId: sql`${validActorId}`.as("actorUserId"),
+              createdAt: sql`${now}`.as("createdAt"),
+            })
+            .from(orders)
+            .where(
+              and(eq(orders.id, params.orderId), eq(orders.status, prevStatus)),
+            )
+            .limit(1),
+        ),
+    );
+  }
+
+  for (const op of deliverOps) {
+    const nextOnHand = Math.max(0, op.prevOnHand - op.qty);
+    const nextReserved = wasReserved
+      ? Math.max(0, op.prevReserved - op.qty)
+      : op.prevReserved;
+    statements.push(
+      db
+        .update(inventory)
+        .set({
+          quantityOnHand: sql`MAX(quantity_on_hand - ${op.qty}, 0)`,
+          ...(wasReserved
+            ? { quantityReserved: sql`MAX(quantity_reserved - ${op.qty}, 0)` }
+            : {}),
+          updatedAt: now,
+        })
+        .where(and(eq(inventory.id, op.invId), stillOnPrev)),
+    );
+    statements.push(
+      db
+        .insert(inventoryMovements)
+        .select(
+          db
+            .select({
+              id: sql`${generateId("imov")}`.as("id"),
+              inventoryId: sql`${op.invId}`.as("inventoryId"),
+              productId: sql`${op.productId}`.as("productId"),
+              variantId: sql`${null}`.as("variantId"),
+              movementType: sql`${"fulfill"}`.as("movementType"),
+              quantityDelta: sql`${-op.qty}`.as("quantityDelta"),
+              previousOnHand: sql`${op.prevOnHand}`.as("previousOnHand"),
+              newOnHand: sql`${nextOnHand}`.as("newOnHand"),
+              previousReserved: sql`${op.prevReserved}`.as("previousReserved"),
+              newReserved: sql`${nextReserved}`.as("newReserved"),
+              referenceType: sql`${"order"}`.as("referenceType"),
+              referenceId: sql`${detail.order.id}`.as("referenceId"),
+              reason: sql`${`Delivered order ${detail.order.reference}`}`.as("reason"),
+              actorUserId: sql`${validActorId}`.as("actorUserId"),
+              createdAt: sql`${now}`.as("createdAt"),
+            })
+            .from(orders)
+            .where(
+              and(eq(orders.id, params.orderId), eq(orders.status, prevStatus)),
+            )
+            .limit(1),
+        ),
+    );
+  }
+
+  for (const op of releaseOps) {
+    statements.push(
+      db
+        .update(inventory)
+        .set({
+          quantityReserved: sql`MAX(quantity_reserved - ${op.qty}, 0)`,
+          updatedAt: now,
+        })
+        .where(and(eq(inventory.id, op.invId), stillOnPrev)),
+    );
+    statements.push(
+      db
+        .insert(inventoryMovements)
+        .select(
+          db
+            .select({
+              id: sql`${generateId("imov")}`.as("id"),
+              inventoryId: sql`${op.invId}`.as("inventoryId"),
+              productId: sql`${op.productId}`.as("productId"),
+              variantId: sql`${null}`.as("variantId"),
+              movementType: sql`${"release"}`.as("movementType"),
+              quantityDelta: sql`${0}`.as("quantityDelta"),
+              previousOnHand: sql`${op.prevOnHand}`.as("previousOnHand"),
+              newOnHand: sql`${op.prevOnHand}`.as("newOnHand"),
+              previousReserved: sql`${op.prevReserved}`.as("previousReserved"),
+              newReserved: sql`${Math.max(0, op.prevReserved - op.qty)}`.as("newReserved"),
+              referenceType: sql`${"order"}`.as("referenceType"),
+              referenceId: sql`${detail.order.id}`.as("referenceId"),
+              reason: sql`${`Released reservation for ${nextStatus} order ${detail.order.reference}`}`.as("reason"),
+              actorUserId: sql`${validActorId}`.as("actorUserId"),
+              createdAt: sql`${now}`.as("createdAt"),
+            })
+            .from(orders)
+            .where(
+              and(eq(orders.id, params.orderId), eq(orders.status, prevStatus)),
+            )
+            .limit(1),
+        ),
+    );
+  }
+
+  if (newlyConfirmed && detail.order.customerId) {
+    statements.push(
+      db
+        .update(customers)
+        .set({
+          confirmedOrderCount: sql`${customers.confirmedOrderCount} + 1`,
+          confirmedSpendAmount: sql`${customers.confirmedSpendAmount} + ${detail.order.totalAmount}`,
+          updatedAt: now,
+        })
+        .where(and(eq(customers.id, detail.order.customerId), stillOnPrev)),
+    );
+  }
+
+  // 3) The conditional status claim runs LAST — after it, no further writes
+  //    exist, so a lost race can never leave applied side effects behind.
+  //    NOTE: confirmation deliberately does NOT touch paymentStatus — an
+  //    order being confirmed is not the same as it being paid.
+  statements.push(
+    db
+      .update(orders)
+      .set({
+        status: nextStatus,
+        stockReserved: willBeReserved,
+        ...(newlyConfirmed ? { confirmedAt: now } : {}),
+        ...(nextStatus === "in_production" ? { inProductionAt: now } : {}),
+        ...(nextStatus === "ready" ? { readyAt: now } : {}),
+        ...(nextStatus === "delivered" ? { deliveredAt: now } : {}),
+        ...(nextStatus === "cancelled" || nextStatus === "rejected"
+          ? { cancelledAt: now }
+          : {}),
+        updatedAt: now,
+      })
+      .where(and(eq(orders.id, params.orderId), eq(orders.status, prevStatus))),
+  );
+
+  const results = (await db.batch(
+    statements as unknown as DbBatchArg,
+  )) as unknown as Array<{ meta?: { changes?: number } }>;
+
+  // The claim is the last statement: zero changed rows means a concurrent
+  // update won the race — and because every earlier statement carried the
+  // same guard, NOTHING was written, so throwing changes no state.
+  const claimChanges = results[results.length - 1]?.meta?.changes ?? 0;
+  if (claimChanges === 0) {
+    throw new ValidationError(
+      `Order ${detail.order.reference} was updated by someone else. Reload the order and try again.`,
+    );
+  }
 
   if (params.notifyCustomer && (params.isCustomerVisible ?? true)) {
     const env = await getRuntimeEnv();
@@ -875,6 +1157,94 @@ export async function updateAdminOrderStatus(params: {
       html: mail.html,
       text: mail.text,
     }).catch(() => undefined);
+  }
+
+  return getAdminOrderDetail(params.orderId);
+}
+
+export async function recordAdminOrderPayment(params: {
+  orderId: string;
+  paymentStatus: (typeof RECORDABLE_PAYMENT_STATUSES)[number];
+  note?: string | null;
+  actor: { id: string; name: string; email: string };
+}) {
+  const db = await getDb();
+  const detail = await getAdminOrderDetail(params.orderId);
+  const from = detail.order.paymentStatus;
+  const to = params.paymentStatus;
+  if (from === to) {
+    return detail;
+  }
+  if (!canTransitionPaymentStatus(from, to)) {
+    throw new ValidationError(
+      `Payment status cannot move from "${from}" to "${to}".`,
+    );
+  }
+
+  const now = nowIso();
+  const actorUserRow = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.id, params.actor.id))
+    .limit(1);
+
+  const paymentNote = params.note?.trim()
+    ? `Payment updated to ${to}. ${params.note.trim()}`
+    : `Payment updated from ${from} to ${to}.`;
+
+  // SINGLE TRANSACTION — the audit row and the conditional payment claim
+  // commit together in one db.batch(). Both are guarded by the order still
+  // being in the state read above (status AND payment status), so a
+  // concurrent payment edit matches zero rows everywhere; the claim runs
+  // last and its change count is checked after commit. A statement failure
+  // rolls the whole transaction back — payment can never change without
+  // its audit row, and vice versa.
+  const statements: DbBatchItem[] = [
+    db
+      .insert(orderStatusHistory)
+      .select(
+        db
+          .select({
+            id: sql`${generateId("osh")}`.as("id"),
+            orderId: sql`${params.orderId}`.as("orderId"),
+            fromStatus: sql`${detail.order.status}`.as("fromStatus"),
+            toStatus: sql`${detail.order.status}`.as("toStatus"),
+            note: sql`${paymentNote}`.as("note"),
+            isCustomerVisible: sql`${0}`.as("isCustomerVisible"),
+            changedByUserId: sql`${actorUserRow[0]?.id ?? null}`.as(
+              "changedByUserId",
+            ),
+            createdAt: sql`${now}`.as("createdAt"),
+          })
+          .from(orders)
+          .where(
+            and(
+              eq(orders.id, params.orderId),
+              eq(orders.status, detail.order.status),
+              eq(orders.paymentStatus, from),
+            ),
+          )
+          .limit(1),
+      ),
+    db
+      .update(orders)
+      .set({ paymentStatus: to, updatedAt: now })
+      .where(
+        and(
+          eq(orders.id, params.orderId),
+          eq(orders.status, detail.order.status),
+          eq(orders.paymentStatus, from),
+        ),
+      ),
+  ];
+
+  const results = (await db.batch(
+    statements as unknown as DbBatchArg,
+  )) as unknown as Array<{ meta?: { changes?: number } }>;
+  if ((results[results.length - 1]?.meta?.changes ?? 0) === 0) {
+    throw new ValidationError(
+      "Order payment state changed concurrently. Reload the order and try again.",
+    );
   }
 
   return getAdminOrderDetail(params.orderId);

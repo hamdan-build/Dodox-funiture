@@ -89,7 +89,7 @@ export const DEFAULT_ANNOUNCEMENT_BANNER: AnnouncementBannerSetting = {
   enabled: true,
   messages: [...siteConfig.announcement],
   mobileMessage: "Complimentary Kigali white-glove delivery",
-  ctaLabel: "Visit the Nyarutarama showroom",
+  ctaLabel: "Visit the Miduha Center showroom",
   ctaHref: "/contact",
 };
 
@@ -202,7 +202,7 @@ export const DEFAULT_SITE_SETTINGS: readonly CanonicalSettingDefinition[] = [
   },
   {
     key: "order_reference_prefix",
-    value: "DODOX",
+    value: "XIREL",
     groupName: "commerce",
     label: "Order Reference Prefix",
     isPublic: false,
@@ -345,7 +345,7 @@ export function createDefaultSettingsFormValues(): SiteSettingsFormValues {
     storeName: siteConfig.name,
     logoUrl: "/icon.svg",
     currency: "RWF",
-    orderReferencePrefix: "DODOX",
+    orderReferencePrefix: "XIREL",
     announcementEnabled: DEFAULT_ANNOUNCEMENT_BANNER.enabled,
     announcementMessagesText: DEFAULT_ANNOUNCEMENT_BANNER.messages.join("\n"),
     announcementMobileMessage: DEFAULT_ANNOUNCEMENT_BANNER.mobileMessage,

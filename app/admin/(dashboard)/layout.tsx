@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getServerI18n();
   return {
-    title: `${dict.admin.shell.subtitle} · DODOX Admin`,
+    title: `${dict.admin.shell.subtitle} · Xirel Admin`,
     robots: { index: false, follow: false },
   };
 }

@@ -81,7 +81,7 @@ export async function ensureSiteSettingsSeeded(db: DbClient): Promise<void> {
 }
 
 /**
- * Ensures RBAC roles/permissions and baseline DODOX catalogue/content exist in D1.
+ * Ensures RBAC roles/permissions and baseline Xirel catalogue/content exist in D1.
  * Safe and idempotent to call on cold start or from CLI scripts.
  * Never creates default staff accounts or credentials, and never overwrites existing settings.
  */
@@ -444,7 +444,7 @@ export async function runFullSeed(db: DbClient): Promise<void> {
         allowBackorder,
         warehouseLocation:
           prod.availability === "in-stock"
-            ? "Nyarutarama Showroom"
+            ? "Miduha Center Showroom"
             : "Kigali Atelier Bench",
         updatedAt: now,
       })
@@ -547,7 +547,7 @@ export async function runFullSeed(db: DbClient): Promise<void> {
     .insert(schema.orderReferenceSequences)
     .values({
       year: currentYear,
-      prefix: "DODOX",
+      prefix: "XIREL",
       lastNumber: 0,
       updatedAt: now,
     })
@@ -654,7 +654,7 @@ export async function runFullSeed(db: DbClient): Promise<void> {
     {
       id: "hsec_atelier_promo",
       sectionKey: "atelier_promo",
-      eyebrow: "Bespoke commissions · Nyarutarama Atelier",
+      eyebrow: "Bespoke commissions · Miduha Center Atelier",
       title: "Commission a piece drawn around your architecture.",
       subtitle: null,
       description:
@@ -664,7 +664,7 @@ export async function runFullSeed(db: DbClient): Promise<void> {
       secondaryCtaLabel: "Visit the Showroom",
       secondaryCtaHref: "/contact",
       imageUrl: "/images/editorial/atelier-promo.jpg",
-      imageAlt: "DODOX bespoke atelier living room composition",
+      imageAlt: "Xirel bespoke atelier living room composition",
       sortOrder: 4,
     },
   ];
@@ -688,7 +688,7 @@ export async function runFullSeed(db: DbClient): Promise<void> {
       placement: "announcement",
       title: siteConfig.announcement[0],
       subtitle: "Complimentary Kigali white-glove delivery",
-      ctaLabel: "Visit the Nyarutarama showroom",
+      ctaLabel: "Visit the Miduha Center showroom",
       ctaHref: "/contact",
       imageUrl: null,
       themeVariant: "ink",
@@ -840,12 +840,12 @@ export async function runFullSeed(db: DbClient): Promise<void> {
       id: "page_about",
       slug: "about",
       title: "A House Built Around Quiet Proportion",
-      eyebrow: "The House of DODOX",
+      eyebrow: "The House of Xirel",
       excerpt: siteConfig.description,
       contentJson: JSON.stringify([
         {
           type: "paragraph",
-          text: "DODOX Furniture designs and hand-finishes contemporary furniture for Kigali residences and hospitality spaces, focusing on solid East African timber, enduring joinery, and tactile upholstery.",
+          text: "Xirel Furniture designs and hand-finishes contemporary furniture for Kigali residences and hospitality spaces, focusing on solid East African timber, enduring joinery, and tactile upholstery.",
         },
       ]),
       heroImageUrl: "/images/atelier/drafting.jpg",

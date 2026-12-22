@@ -13,6 +13,10 @@ import {
 } from "@/components/admin/ui";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { translateStatus } from "@/lib/i18n";
+import {
+  canTransitionOrderStatus,
+  PAYMENT_STATUS_TRANSITIONS,
+} from "@/lib/orders";
 import { useUiStore } from "@/store/ui";
 
 interface OrderDetailPayload {
@@ -106,6 +110,9 @@ export default function AdminOrderDetailPage({
   const [customerVisible, setCustomerVisible] = useState(true);
   const [notifyCustomer, setNotifyCustomer] = useState(true);
   const [savingStatus, setSavingStatus] = useState(false);
+
+  const [paymentTarget, setPaymentTarget] = useState("");
+  const [savingPayment, setSavingPayment] = useState(false);
 
   const [internalNote, setInternalNote] = useState("");
   const [savingNote, setSavingNote] = useState(false);
@@ -221,11 +228,7 @@ export default function AdminOrderDetailPage({
             <StatusBadge status={order.status} />
             <StatusBadge
               status={order.paymentStatus}
-              label={
-                order.paymentStatus === "confirmed_offline"
-                  ? o.confirmedOffline
-                  : o.unpaidRequest
-              }
+              label={translateStatus(dict, order.paymentStatus)}
             />
           </div>
           <p className="mt-1 text-xs text-fg-muted">
@@ -423,7 +426,11 @@ export default function AdminOrderDetailPage({
                 onChange={(e) => setNextStatus(e.target.value)}
                 className={adminSelectClass}
               >
-                {ALL_STATUS_VALUES.map((st) => (
+                {ALL_STATUS_VALUES.filter(
+                  (st) =>
+                    st === detail.order.status ||
+                    canTransitionOrderStatus(detail.order.status, st),
+                ).map((st) => (
                   <option key={st} value={st}>
                     {translateStatus(dict, st)}
                   </option>
@@ -468,6 +475,87 @@ export default function AdminOrderDetailPage({
               {savingStatus ? o.updatingStatus : o.saveStatusBtn}
             </button>
           </form>
+
+          {(() => {
+            const paymentOptions = (
+              PAYMENT_STATUS_TRANSITIONS[detail.order.paymentStatus] ?? []
+            ).filter((st) => st !== detail.order.paymentStatus);
+            if (paymentOptions.length === 0) return null;
+            return (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!paymentTarget) return;
+                  setSavingPayment(true);
+                  try {
+                    const updated = await apiRequest<OrderDetailPayload>(
+                      `/api/admin/orders/${id}`,
+                      {
+                        method: "PATCH",
+                        body: JSON.stringify({
+                          paymentStatus: paymentTarget,
+                        }),
+                      },
+                    );
+                    setDetail(updated);
+                    setPaymentTarget("");
+                    pushToast({
+                      title: f(o.toastPaymentUpdated, {
+                        ref: updated.order.reference,
+                        status: translateStatus(dict, paymentTarget),
+                      }),
+                      variant: "success",
+                    });
+                  } catch (err) {
+                    pushToast({
+                      title: o.toastPaymentFailed,
+                      description:
+                        err instanceof Error ? err.message : undefined,
+                      variant: "error",
+                    });
+                  } finally {
+                    setSavingPayment(false);
+                  }
+                }}
+                className="space-y-4 border border-border-default bg-bg-card p-5"
+              >
+                <h2 className="font-display text-xl text-fg-primary">
+                  {o.paymentHeading}
+                </h2>
+                <div>
+                  <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                    {o.paymentLabel}
+                  </label>
+                  <select
+                    value={paymentTarget}
+                    onChange={(e) => setPaymentTarget(e.target.value)}
+                    className={adminSelectClass}
+                  >
+                    <option value="">
+                      {f(o.paymentCurrent, {
+                        status: translateStatus(
+                          dict,
+                          detail.order.paymentStatus,
+                        ),
+                      })}
+                    </option>
+                    {paymentOptions.map((st) => (
+                      <option key={st} value={st}>
+                        {translateStatus(dict, st)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingPayment || !paymentTarget}
+                  className={`${adminPrimaryBtn} w-full`}
+                >
+                  {savingPayment ? o.updatingPayment : o.paymentUpdateBtn}
+                </button>
+              </form>
+            );
+          })()}
 
           <section className="space-y-4 border border-border-default bg-bg-card p-5">
             <h2 className="flex items-center gap-2 font-display text-xl text-fg-primary">

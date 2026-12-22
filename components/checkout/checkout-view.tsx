@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -28,7 +28,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { buttonStyles } from "@/components/ui/button";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { siteConfig } from "@/data/site";
-import { submitOrderRequestToServer } from "@/lib/orders";
+import {
+  TurnstileWidget,
+  type TurnstileHandle,
+} from "@/components/security/turnstile-widget";
+import {
+  fingerprintCheckoutPayload,
+  submitOrderRequestToServer,
+} from "@/lib/orders";
 import { computeTotals, variantSummary } from "@/lib/pricing";
 import { createCheckoutSchema, type CheckoutInput } from "@/lib/validation";
 import { cn, isDynamicMediaSrc } from "@/lib/utils";
@@ -60,6 +67,13 @@ export function CheckoutView() {
   const clearCart = useCartStore((state) => state.clear);
   const pushToast = useUiStore((state) => state.pushToast);
   const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
+  // One idempotency key per distinct checkout payload: retries of the same
+  // submission reuse the key (server dedupes), edited carts get a fresh one.
+  const idempotencyRef = useRef<{ fingerprint: string; key: string } | null>(
+    null,
+  );
 
   const schema = useMemo(
     () => createCheckoutSchema(dict.forms.validation),
@@ -150,6 +164,27 @@ export function CheckoutView() {
   const onSubmit = async (values: CheckoutInput) => {
     setSubmitting(true);
     try {
+      const lines = items.map((item) => ({
+        slug: item.slug,
+        quantity: item.quantity,
+        selections: item.selections.map((s) => ({
+          groupId: s.groupId,
+          optionId: s.optionId,
+        })),
+      }));
+      const fingerprint = fingerprintCheckoutPayload(
+        JSON.stringify({ values, lines, care, promoCode }),
+      );
+      if (
+        !idempotencyRef.current ||
+        idempotencyRef.current.fingerprint !== fingerprint
+      ) {
+        idempotencyRef.current = {
+          fingerprint,
+          key: crypto.randomUUID(),
+        };
+      }
+
       const order = await submitOrderRequestToServer({
         customer: {
           firstName: values.firstName,
@@ -163,18 +198,14 @@ export function CheckoutView() {
           deliveryMethod: values.deliveryMethod,
           notes: values.notes || undefined,
         },
-        lines: items.map((item) => ({
-          slug: item.slug,
-          quantity: item.quantity,
-          selections: item.selections.map((s) => ({
-            groupId: s.groupId,
-            optionId: s.optionId,
-          })),
-        })),
+        lines,
         careProtection: care,
         promoCode: promoCode ?? undefined,
+        turnstileToken: turnstileToken ?? undefined,
+        idempotencyKey: idempotencyRef.current.key,
       });
 
+      idempotencyRef.current = null;
       clearCart();
       pushToast({
         title: dict.checkout.toastReceivedTitle,
@@ -188,6 +219,10 @@ export function CheckoutView() {
       );
     } catch (err) {
       setSubmitting(false);
+      // Entered details are preserved (react-hook-form state) — refresh the
+      // security challenge so a retry can succeed with a fresh token.
+      turnstileRef.current?.reset();
+      setTurnstileToken(null);
       pushToast({
         title: dict.checkout.toastErrorTitle,
         description:
@@ -433,6 +468,12 @@ export function CheckoutView() {
               />
             </div>
 
+            <TurnstileWidget
+              ref={turnstileRef}
+              action="checkout"
+              onTokenChange={setTurnstileToken}
+              className="mt-5"
+            />
             <button
               type="submit"
               disabled={submitting}

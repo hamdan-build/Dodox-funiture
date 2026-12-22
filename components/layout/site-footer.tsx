@@ -7,23 +7,28 @@ import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { ThemeSwitcher } from "@/components/ui/theme-switcher";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { useI18n } from "@/components/providers/i18n-provider";
+import { getCategoryNavItems } from "@/data/categories";
 import { siteConfig } from "@/data/site";
+import { translateCategoryFooterLabel } from "@/lib/i18n";
 
 export function SiteFooter() {
   const { dict, f } = useI18n();
   const year = new Date().getFullYear();
 
+  // Derived from the authoritative category data — no independent slug list.
+  const collectionLinks = [
+    { label: dict.nav.allFurniture, href: "/shop" },
+    ...getCategoryNavItems((slug) =>
+      translateCategoryFooterLabel(dict, slug),
+    ).flatMap((item) =>
+      item.label ? [{ label: item.label, href: item.href }] : [],
+    ),
+  ];
+
   const columns = [
     {
       heading: dict.nav.footerColCollections,
-      links: [
-        { label: dict.nav.allFurniture, href: "/shop" },
-        { label: dict.nav.footerLinkLiving, href: "/shop?category=living-room" },
-        { label: dict.nav.footerLinkBedroom, href: "/shop?category=bedroom" },
-        { label: dict.nav.footerLinkDining, href: "/shop?category=dining" },
-        { label: dict.nav.footerLinkOffice, href: "/shop?category=office" },
-        { label: dict.nav.footerLinkOutdoor, href: "/shop?category=outdoor" },
-      ],
+      links: collectionLinks,
     },
     {
       heading: dict.nav.footerColHouse,

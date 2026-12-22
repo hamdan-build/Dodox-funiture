@@ -96,7 +96,7 @@ export async function getOrderReferencePrefix(db: DbClient): Promise<string> {
     .where(eq(siteSettings.key, "order_reference_prefix"))
     .limit(1);
 
-  if (!rows[0]) return "DODOX";
+  if (!rows[0]) return "XIREL";
   const parsed = parseStoredValue(rows[0].valueJson);
   if (typeof parsed === "string") {
     const cleaned = parsed
@@ -105,7 +105,7 @@ export async function getOrderReferencePrefix(db: DbClient): Promise<string> {
       .replace(/[^A-Z0-9-]/g, "");
     if (cleaned.length >= 2) return cleaned;
   }
-  return "DODOX";
+  return "XIREL";
 }
 
 export async function listAdminSiteSettings(): Promise<SiteSettingEntry[]> {

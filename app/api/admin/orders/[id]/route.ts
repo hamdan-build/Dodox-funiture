@@ -6,15 +6,26 @@ import {
   addAdminOrderInternalNote,
   getAdminOrderDetail,
   ORDER_STATUSES,
+  recordAdminOrderPayment,
   updateAdminOrderStatus,
 } from "@/lib/server/services/order.service";
 
-const statusPatchSchema = z.object({
-  status: z.enum(ORDER_STATUSES),
-  note: z.string().trim().max(1000).optional(),
-  isCustomerVisible: z.boolean().default(true),
-  notifyCustomer: z.boolean().default(true),
-});
+const statusPatchSchema = z
+  .object({
+    status: z.enum(ORDER_STATUSES).optional(),
+    // Explicit offline payment recording — keep in sync with
+    // RECORDABLE_PAYMENT_STATUSES in lib/orders.ts.
+    paymentStatus: z
+      .enum(["partially_paid", "confirmed_offline", "paid", "refunded"])
+      .optional(),
+    note: z.string().trim().max(1000).optional(),
+    isCustomerVisible: z.boolean().default(true),
+    notifyCustomer: z.boolean().default(true),
+  })
+  .refine((body) => body.status !== undefined || body.paymentStatus !== undefined, {
+    message: "Provide a status or paymentStatus to update.",
+    path: ["status"],
+  });
 
 const notePostSchema = z.object({
   body: z.string().trim().min(1).max(2000),
@@ -44,30 +55,55 @@ export async function PATCH(
     const body = await parseJsonBody(request, statusPatchSchema);
 
     const before = await getAdminOrderDetail(id);
-    const updated = await updateAdminOrderStatus({
-      orderId: id,
-      nextStatus: body.status,
-      note: body.note,
-      isCustomerVisible: body.isCustomerVisible,
-      notifyCustomer: body.notifyCustomer,
-      actor: {
-        id: admin.id,
-        name: `${admin.firstName} ${admin.lastName}`,
-        email: admin.email,
-      },
-    });
+    const actor = {
+      id: admin.id,
+      name: `${admin.firstName} ${admin.lastName}`,
+      email: admin.email,
+    };
+    let updated = before;
 
-    await recordActivityLog({
-      actorUserId: admin.id,
-      actorEmail: admin.email,
-      action: "order.status_change",
-      resourceType: "order",
-      resourceId: id,
-      summary: `Updated order ${updated.order.reference} from ${before.order.status} to ${body.status}`,
-      before: { status: before.order.status },
-      after: { status: body.status, note: body.note },
-      request,
-    });
+    if (body.status !== undefined) {
+      updated = await updateAdminOrderStatus({
+        orderId: id,
+        nextStatus: body.status,
+        note: body.note,
+        isCustomerVisible: body.isCustomerVisible,
+        notifyCustomer: body.notifyCustomer,
+        actor,
+      });
+
+      await recordActivityLog({
+        actorUserId: admin.id,
+        actorEmail: admin.email,
+        action: "order.status_change",
+        resourceType: "order",
+        resourceId: id,
+        summary: `Updated order ${updated.order.reference} from ${before.order.status} to ${body.status}`,
+        before: { status: before.order.status },
+        after: { status: body.status, note: body.note },
+        request,
+      });
+    }
+
+    if (body.paymentStatus !== undefined) {
+      updated = await recordAdminOrderPayment({
+        orderId: id,
+        paymentStatus: body.paymentStatus,
+        actor,
+      });
+
+      await recordActivityLog({
+        actorUserId: admin.id,
+        actorEmail: admin.email,
+        action: "order.payment_update",
+        resourceType: "order",
+        resourceId: id,
+        summary: `Updated payment on ${updated.order.reference} from ${before.order.paymentStatus} to ${body.paymentStatus}`,
+        before: { paymentStatus: before.order.paymentStatus },
+        after: { paymentStatus: body.paymentStatus },
+        request,
+      });
+    }
 
     return jsonOk(updated);
   } catch (error) {

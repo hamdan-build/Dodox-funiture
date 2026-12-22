@@ -457,7 +457,7 @@ export async function subscribeNewsletter(params: {
       email,
       status: "active",
       consentGiven: true,
-      consentText: "Private seasonal previews & editorial notes from DODOX Atelier.",
+      consentText: "Private seasonal previews & editorial notes from Xirel Atelier.",
       consentSource: sanitizeText(params.source ?? "storefront", 60),
       consentedAt: now,
       unsubscribeToken,

@@ -31,6 +31,7 @@ import { apiRequest } from "@/components/admin/api-client";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { ThemeSwitcher } from "@/components/ui/theme-switcher";
+import { siteConfig } from "@/data/site";
 import { translateRole } from "@/lib/i18n";
 import type { PermissionKey } from "@/lib/server/permissions/definitions";
 import { cn, initials } from "@/lib/utils";
@@ -371,7 +372,7 @@ export function AdminShell({
           className="flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-accent"
         >
           <span className="font-display text-xl tracking-[0.14em] text-fg-sidebar">
-            DODOX
+            {siteConfig.wordmark}
           </span>
           <span className="text-[8.5px] uppercase tracking-[0.26em] text-fg-sidebar-muted">
             {dict.admin.shell.subtitle}

@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull, or } from "drizzle-orm";
 import { getDb } from "@/lib/server/db/client";
 import { activityLogs, notifications } from "@/lib/server/db/schema";
 import { getHashedClientIp, getUserAgent } from "@/lib/server/http";
@@ -42,7 +42,7 @@ export async function recordActivityLog(
       createdAt: nowIso(),
     });
   } catch (err) {
-    console.error("[DODOX Audit Log Failure]", err);
+    console.error("[Xirel Audit Log Failure]", err);
   }
 }
 
@@ -67,7 +67,7 @@ export async function createAdminNotification(input: {
       createdAt: nowIso(),
     });
   } catch (err) {
-    console.error("[DODOX Notification Failure]", err);
+    console.error("[Xirel Notification Failure]", err);
   }
 }
 
@@ -80,27 +80,52 @@ export async function listRecentActivityLogs(limit = 100) {
     .limit(limit);
 }
 
-export async function listAdminNotifications(limit = 30) {
+/**
+ * Visibility scope for a staff member: team-shared notifications
+ * (recipient_user_id IS NULL) plus their own personal notifications.
+ */
+function notificationVisibilityScope(recipientUserId: string) {
+  return or(
+    isNull(notifications.recipientUserId),
+    eq(notifications.recipientUserId, recipientUserId),
+  );
+}
+
+export async function listAdminNotifications(
+  recipientUserId: string,
+  limit = 30,
+) {
   const db = await getDb();
   return db
     .select()
     .from(notifications)
+    .where(notificationVisibilityScope(recipientUserId))
     .orderBy(desc(notifications.createdAt))
     .limit(limit);
 }
 
-export async function markNotificationRead(id: string) {
+export async function markNotificationRead(id: string, recipientUserId: string) {
   const db = await getDb();
   await db
     .update(notifications)
     .set({ isRead: true, readAt: nowIso() })
-    .where(eq(notifications.id, id));
+    .where(
+      and(
+        eq(notifications.id, id),
+        notificationVisibilityScope(recipientUserId),
+      ),
+    );
 }
 
-export async function markAllNotificationsRead() {
+export async function markAllNotificationsRead(recipientUserId: string) {
   const db = await getDb();
   await db
     .update(notifications)
     .set({ isRead: true, readAt: nowIso() })
-    .where(eq(notifications.isRead, false));
+    .where(
+      and(
+        eq(notifications.isRead, false),
+        notificationVisibilityScope(recipientUserId),
+      ),
+    );
 }

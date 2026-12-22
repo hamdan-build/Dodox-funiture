@@ -1,6 +1,6 @@
-# DODOX Design System, Dark Mode & Multilingual Architecture
+# Xirel Design System, Dark Mode & Multilingual Architecture
 
-This document defines the semantic token system, SSR-safe `light` | `dark` | `system` theme engine, WCAG 2.2 AA contrast pairings, and multilingual (`en`, `fr`, `sw`) architecture shared across the public DODOX Storefront and the Admin Portal.
+This document defines the semantic token system, SSR-safe `light` | `dark` | `system` theme engine, WCAG 2.2 AA contrast pairings, and multilingual (`en`, `fr`, `sw`) architecture shared across the public Xirel Storefront and the Admin Portal.
 
 ---
 

@@ -88,10 +88,10 @@ export async function getRuntimeEnv(): Promise<RuntimeEnv> {
     EMAIL_FROM:
       env?.EMAIL_FROM ??
       process.env.EMAIL_FROM ??
-      "DODOX Atelier <concierge@dodox.rw>",
+      "Xirel Furniture <concierge@xirel.rw>",
     ADMIN_NOTIFICATION_EMAIL:
       env?.ADMIN_NOTIFICATION_EMAIL ??
       process.env.ADMIN_NOTIFICATION_EMAIL ??
-      "concierge@dodox.rw",
+      "concierge@xirel.rw",
   };
 }

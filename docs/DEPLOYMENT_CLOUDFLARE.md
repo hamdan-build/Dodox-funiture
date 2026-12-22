@@ -1,4 +1,4 @@
-# DODOX Furniture — Cloudflare Deployment & Infrastructure Guide
+# Xirel Furniture — Cloudflare Deployment & Infrastructure Guide
 
 ## 1. Target Architecture on Cloudflare
 
@@ -36,7 +36,7 @@ cp .dev.vars.example .dev.vars
 # 3. Apply D1 SQL migrations to the local Wrangler D1 SQLite database
 npm run db:migrate:local
 
-# 4. Seed the existing DODOX catalogue, categories, journal, settings, and RBAC roles
+# 4. Seed the existing Xirel catalogue, categories, journal, settings, and RBAC roles
 npm run db:seed:local
 
 # 5. Start Next.js development server (with OpenNext Cloudflare local bindings)
@@ -89,7 +89,7 @@ npx wrangler secret put TURNSTILE_SECRET_KEY --env production
 Set public non-secret variables in `wrangler.jsonc` (`env.production.vars`):
 - `NEXT_PUBLIC_SITE_URL`: e.g. `https://dodox.rw`
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: Your Cloudflare Turnstile site key
-- `EMAIL_FROM`: Verified Resend sender e.g. `DODOX Atelier <concierge@dodox.rw>`
+- `EMAIL_FROM`: Verified Resend sender e.g. `Xirel Furniture <concierge@xirel.rw>`
 - `ADMIN_NOTIFICATION_EMAIL`: Concierge inbox receiving new order/enquiry alerts
 
 ### Step 5 — Apply Migrations & Seed Initial Catalogue in Production
@@ -97,7 +97,7 @@ Set public non-secret variables in `wrangler.jsonc` (`env.production.vars`):
 # Apply versioned SQL migrations to remote production D1
 npm run db:migrate:prod
 
-# Optional: Seed initial DODOX RBAC roles, settings, and starter catalogue
+# Optional: Seed initial Xirel RBAC roles, settings, and starter catalogue
 npm run db:seed:prod
 ```
 
@@ -148,7 +148,7 @@ npm run cf:deploy:prod
 
 - [ ] `GET /` renders homepage with featured products, curated rooms, journal, and announcement banner from D1.
 - [ ] `GET /shop` filters by category, collection, material, color, availability, and price; `/shop/[slug]` renders live variant pricing.
-- [ ] Submitting `/checkout` creates `DODOX-2026-000001` in D1, displays confirmation without collecting payment, and `/track-order` retrieves status only with matching email/phone.
+- [ ] Submitting `/checkout` creates `XIREL-2026-000001` in D1, displays confirmation without collecting payment, and `/track-order` retrieves status only with matching email/phone.
 - [ ] Submitting `/contact`, `/custom-atelier` (with image upload to R2), and newsletter persists records in D1 and creates admin notifications.
 - [ ] Unauthenticated `GET /admin` redirects to `/admin/login`; `GET /api/admin/orders` returns `401 Unauthorized`.
 - [ ] Signing in to `/admin` displays real KPI metrics, allows status updates on orders (recording `order_status_history`), stock adjustments, product edits, and writes `activity_logs`.

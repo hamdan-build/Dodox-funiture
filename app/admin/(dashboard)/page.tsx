@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -20,16 +21,23 @@ import {
   StatusBadge,
 } from "@/components/admin/ui";
 import { getServerI18n } from "@/lib/i18n/server";
+import { getAuthenticatedAdmin } from "@/lib/server/auth/session";
 import { getDashboardOverview } from "@/lib/server/services/dashboard.service";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
+  const admin = await getAuthenticatedAdmin();
+  if (!admin) {
+    redirect("/admin/login");
+  }
   const [{ dict, f, formatRwf, formatDate }, data] = await Promise.all([
     getServerI18n(),
-    getDashboardOverview(),
+    // Authorization: sections are scoped to this staff member's granular
+    // permissions inside the service (never hidden-only in the UI).
+    getDashboardOverview(admin),
   ]);
-  const { metrics } = data;
+  const { metrics, visibility } = data;
   const d = dict.admin.dashboard;
 
   return (
@@ -51,52 +59,69 @@ export default async function AdminDashboardPage() {
         }
       />
 
-      {/* Primary KPI Grid */}
+      {/* Primary KPI Grid — rendered only for permitted sections */}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label={d.kpiConfirmedValue}
-          value={formatRwf(metrics.confirmedOrderValue)}
-          subtext={d.kpiConfirmedSub}
-          icon={<CheckCircle2 size={16} aria-hidden="true" />}
-          accent="bronze"
-        />
-        <MetricCard
-          label={d.kpiUnpaidPipeline}
-          value={formatRwf(metrics.unpaidRequestValue)}
-          subtext={f(d.kpiUnpaidSub, {
-            count: metrics.pendingOrders,
-          })}
-          icon={<Clock size={16} aria-hidden="true" />}
-        />
-        <MetricCard
-          label={d.kpiTotalRequests}
-          value={metrics.totalOrders}
-          subtext={f(d.kpiTotalSub, {
-            prod: metrics.inProductionOrders,
-            ready: metrics.readyOrders,
-          })}
-          icon={<ShoppingBag size={16} aria-hidden="true" />}
-        />
-        <MetricCard
-          label={d.kpiCatalogStock}
-          value={`${metrics.publishedProducts} / ${metrics.totalProducts}`}
-          subtext={f(d.kpiCatalogSub, {
-            low: metrics.lowStockCount,
-            clients: metrics.totalCustomers,
-          })}
-          icon={<Package size={16} aria-hidden="true" />}
-          accent={metrics.lowStockCount > 0 ? "warning" : "default"}
-        />
+        {visibility.orders ? (
+          <MetricCard
+            label={d.kpiConfirmedValue}
+            value={formatRwf(metrics.confirmedOrderValue)}
+            subtext={d.kpiConfirmedSub}
+            icon={<CheckCircle2 size={16} aria-hidden="true" />}
+            accent="bronze"
+          />
+        ) : null}
+        {visibility.orders ? (
+          <MetricCard
+            label={d.kpiUnpaidPipeline}
+            value={formatRwf(metrics.unpaidRequestValue)}
+            subtext={f(d.kpiUnpaidSub, {
+              count: metrics.pendingOrders,
+            })}
+            icon={<Clock size={16} aria-hidden="true" />}
+          />
+        ) : null}
+        {visibility.orders ? (
+          <MetricCard
+            label={d.kpiTotalRequests}
+            value={metrics.totalOrders}
+            subtext={f(d.kpiTotalSub, {
+              prod: metrics.inProductionOrders,
+              ready: metrics.readyOrders,
+            })}
+            icon={<ShoppingBag size={16} aria-hidden="true" />}
+          />
+        ) : null}
+        {visibility.catalog ? (
+          <MetricCard
+            label={d.kpiCatalogStock}
+            value={`${metrics.publishedProducts} / ${metrics.totalProducts}`}
+            subtext={f(d.kpiCatalogSub, {
+              low: visibility.inventory ? metrics.lowStockCount : "—",
+              out: visibility.inventory ? metrics.outOfStockCount : "—",
+              mto: visibility.inventory ? metrics.madeToOrderCount : "—",
+              clients: visibility.customers ? metrics.totalCustomers : "—",
+            })}
+            icon={<Package size={16} aria-hidden="true" />}
+            accent={
+              visibility.inventory && metrics.lowStockCount > 0
+                ? "warning"
+                : "default"
+            }
+          />
+        ) : null}
       </div>
 
       {/* Operational Status Strip */}
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
+        {visibility.orders ? (
         <div className="flex items-center justify-between border border-border-default bg-bg-card px-4 py-3">
           <span className="text-[11px] text-fg-muted">{d.stripPending}</span>
           <span className="font-display text-xl tabular-nums text-fg-primary">
             {metrics.pendingOrders}
           </span>
         </div>
+        ) : null}
+        {visibility.orders ? (
         <div className="flex items-center justify-between border border-border-default bg-bg-card px-4 py-3">
           <span className="flex items-center gap-1.5 text-[11px] text-fg-muted">
             <Hammer size={12} className="text-accent" aria-hidden="true" />{" "}
@@ -106,6 +131,8 @@ export default async function AdminDashboardPage() {
             {metrics.inProductionOrders}
           </span>
         </div>
+        ) : null}
+        {visibility.orders ? (
         <div className="flex items-center justify-between border border-border-default bg-bg-card px-4 py-3">
           <span className="flex items-center gap-1.5 text-[11px] text-fg-muted">
             <Boxes size={12} className="text-accent" aria-hidden="true" />{" "}
@@ -115,6 +142,8 @@ export default async function AdminDashboardPage() {
             {metrics.readyOrders}
           </span>
         </div>
+        ) : null}
+        {visibility.customers ? (
         <div className="flex items-center justify-between border border-border-default bg-bg-card px-4 py-3">
           <span className="flex items-center gap-1.5 text-[11px] text-fg-muted">
             <Users size={12} className="text-accent" aria-hidden="true" />{" "}
@@ -124,12 +153,26 @@ export default async function AdminDashboardPage() {
             {metrics.totalCustomers}
           </span>
         </div>
+        ) : null}
       </div>
 
       {/* Main Two-Column Grid */}
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.45fr_1fr]">
+      <div
+        className={
+          visibility.orders &&
+          (visibility.inventory || visibility.enquiries)
+            ? "mt-6 grid gap-6 xl:grid-cols-[1.45fr_1fr]"
+            : visibility.orders || visibility.inventory || visibility.enquiries
+              ? "mt-6"
+              : ""
+        }
+      >
         {/* Recent Order Requests */}
-        <section className="border border-border-default bg-bg-card">
+        <section
+          className={
+            visibility.orders ? "border border-border-default bg-bg-card" : "hidden"
+          }
+        >
           <div className="flex items-center justify-between border-b border-border-default px-5 py-4">
             <div>
               <h2 className="font-display text-2xl text-fg-primary">
@@ -180,9 +223,11 @@ export default async function AdminDashboardPage() {
                       </td>
                       <td className="px-4 py-3">
                         <p className="text-fg-primary">{ord.customerName}</p>
-                        <p className="text-[10.5px] text-fg-muted">
-                          {ord.customerEmail}
-                        </p>
+                        {ord.customerEmail ? (
+                          <p className="text-[10.5px] text-fg-muted">
+                            {ord.customerEmail}
+                          </p>
+                        ) : null}
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge status={ord.status} />
@@ -205,8 +250,20 @@ export default async function AdminDashboardPage() {
         </section>
 
         {/* Low Stock Alerts & Recent Enquiries */}
-        <div className="space-y-6">
-          <section className="border border-border-default bg-bg-card">
+        <div
+          className={
+            visibility.inventory || visibility.enquiries
+              ? "space-y-6"
+              : "hidden"
+          }
+        >
+          <section
+            className={
+              visibility.inventory
+                ? "border border-border-default bg-bg-card"
+                : "hidden"
+            }
+          >
             <div className="flex items-center justify-between border-b border-border-default px-5 py-4">
               <div className="flex items-center gap-2">
                 <AlertCircle
@@ -225,7 +282,7 @@ export default async function AdminDashboardPage() {
                 {d.manageStock}
               </Link>
             </div>
-            {data.lowStockProducts.length === 0 ? (
+            {!visibility.inventory || data.lowStockProducts.length === 0 ? (
               <p className="p-5 text-[12px] text-fg-muted">{d.allAboveThreshold}</p>
             ) : (
               <ul className="divide-y divide-border-subtle">
@@ -256,7 +313,13 @@ export default async function AdminDashboardPage() {
             )}
           </section>
 
-          <section className="border border-border-default bg-bg-card">
+          <section
+            className={
+              visibility.enquiries
+                ? "border border-border-default bg-bg-card"
+                : "hidden"
+            }
+          >
             <div className="flex items-center justify-between border-b border-border-default px-5 py-4">
               <h2 className="font-display text-xl text-fg-primary">
                 {d.recentEnquiriesTitle}
@@ -268,7 +331,7 @@ export default async function AdminDashboardPage() {
                 {d.openInbox}
               </Link>
             </div>
-            {data.recentEnquiries.length === 0 ? (
+            {!visibility.enquiries || data.recentEnquiries.length === 0 ? (
               <p className="p-5 text-[12px] text-fg-muted">{d.noEnquiries}</p>
             ) : (
               <ul className="divide-y divide-border-subtle">
@@ -297,8 +360,18 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Top Confirmed Pieces & Period Activity */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="border border-border-default bg-bg-card p-5">
+      <div
+        className={
+          visibility.orders ? "mt-6 grid gap-6 lg:grid-cols-2" : "hidden"
+        }
+      >
+        <section
+          className={
+            visibility.orders
+              ? "border border-border-default bg-bg-card p-5"
+              : "hidden"
+          }
+        >
           <h2 className="font-display text-xl text-fg-primary">
             {d.topPiecesTitle}
           </h2>
@@ -337,7 +410,13 @@ export default async function AdminDashboardPage() {
           )}
         </section>
 
-        <section className="border border-border-default bg-bg-card p-5">
+        <section
+          className={
+            visibility.orders
+              ? "border border-border-default bg-bg-card p-5"
+              : "hidden"
+          }
+        >
           <h2 className="font-display text-xl text-fg-primary">
             {d.dailyActivityTitle}
           </h2>

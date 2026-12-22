@@ -768,7 +768,7 @@ export const promotions = sqliteTable(
 
 export const orderReferenceSequences = sqliteTable("order_reference_sequences", {
   year: integer("year").primaryKey(),
-  prefix: text("prefix").notNull().default("DODOX"),
+  prefix: text("prefix").notNull().default("XIREL"),
   lastNumber: integer("last_number").notNull().default(0),
   updatedAt: text("updated_at").notNull(),
 });

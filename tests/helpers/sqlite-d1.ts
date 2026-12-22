@@ -32,7 +32,12 @@ class SqlitePreparedStatement {
     return new SqlitePreparedStatement(this.sqlite, this.query, normalized);
   }
 
-  async run() {
+  /**
+   * Synchronous execution used by batch() so a whole batch runs in ONE
+   * uninterrupted event-loop block — real D1 sends a batch as a single
+   * request and cannot interleave another batch's BEGIN inside it.
+   */
+  runSync() {
     const stmt = this.sqlite.prepare(this.query);
     const trimmed = this.query.trimStart().toUpperCase();
     const returnsRows =
@@ -67,6 +72,10 @@ class SqlitePreparedStatement {
         rows_written: Number(info.changes),
       },
     };
+  }
+
+  async run() {
+    return this.runSync();
   }
 
   async all<T = Record<string, unknown>>() {
@@ -135,11 +144,15 @@ export function createInMemoryD1(): {
       return new SqlitePreparedStatement(sqlite, query);
     },
     async batch(statements: SqlitePreparedStatement[]) {
+      // Synchronous statement execution: BEGIN ... COMMIT runs without any
+      // event-loop yield in between, so concurrent batch() calls can never
+      // interleave inside another open transaction (mirrors D1, where one
+      // batch is one atomic request).
       sqlite.exec("BEGIN IMMEDIATE TRANSACTION;");
       try {
         const out = [];
         for (const stmt of statements) {
-          out.push(await stmt.run());
+          out.push(stmt.runSync());
         }
         sqlite.exec("COMMIT;");
         return out;

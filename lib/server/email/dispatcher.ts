@@ -39,10 +39,10 @@ async function sendViaResendWithRetry(
 
       const errBody = await response.text().catch(() => "");
       console.warn(
-        `[DODOX Email] Resend attempt ${attempt} returned ${response.status}: ${errBody.slice(0, 200)}`,
+        `[Xirel Email] Resend attempt ${attempt} returned ${response.status}: ${errBody.slice(0, 200)}`,
       );
     } catch (err) {
-      console.warn(`[DODOX Email] Resend attempt ${attempt} network error:`, err);
+      console.warn(`[Xirel Email] Resend attempt ${attempt} network error:`, err);
     }
   }
   return false;
@@ -70,7 +70,7 @@ export async function dispatchEmailSafe(msg: EmailMessage): Promise<void> {
     if (!apiKey) {
       if (env.APP_ENV !== "production") {
         console.info(
-          `[DODOX Email Dev Stub] To=${Array.isArray(msg.to) ? msg.to.join(",") : msg.to} | Subject="${msg.subject}"`,
+          `[Xirel Email Dev Stub] To=${Array.isArray(msg.to) ? msg.to.join(",") : msg.to} | Subject="${msg.subject}"`,
         );
       }
       return;
@@ -85,6 +85,6 @@ export async function dispatchEmailSafe(msg: EmailMessage): Promise<void> {
       await task;
     }
   } catch (err) {
-    console.error("[DODOX Email Dispatch Error]", err);
+    console.error("[Xirel Email Dispatch Error]", err);
   }
 }

@@ -74,7 +74,7 @@ export const metadata: Metadata = {
     "Rwanda furniture",
     "handcrafted furniture",
     "luxury furniture Rwanda",
-    "DODOX Furniture",
+    "Xirel Furniture",
   ],
   alternates: { canonical: "/" },
   openGraph: {
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
         url: "/images/hero/hero-living-room.jpg",
         width: 1672,
         height: 941,
-        alt: "A warm Kigali living room furnished with DODOX pieces",
+        alt: "A warm Kigali living room furnished with Xirel pieces",
       },
     ],
   },

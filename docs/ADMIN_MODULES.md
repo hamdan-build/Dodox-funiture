@@ -1,4 +1,4 @@
-# DODOX Furniture — Admin Dashboard & RBAC Specification
+# Xirel Furniture — Admin Dashboard & RBAC Specification
 
 ## 1. Security & Role-Based Access Control (RBAC)
 
@@ -27,7 +27,7 @@ All `/admin/*` pages (except `/admin/login`, `/admin/forgot-password`, `/admin/r
 
 ## 2. Admin Shell & UX Design
 
-- **Visual Direction:** Warm operational precision — grounded in DODOX's `ivory` (`#f7f2e8`), `parchment` (`#fbf8f1`), `ink` (`#221e19`), and `bronze` (`#7e5f3c`) palette, optimized with crisp tabular numerals, high-density data tables, sticky headers, keyboard-friendly search, status badges, confirmation modals, empty states, loading skeletons, and toast feedback.
+- **Visual Direction:** Warm operational precision — grounded in Xirel's `ivory` (`#f7f2e8`), `parchment` (`#fbf8f1`), `ink` (`#221e19`), and `bronze` (`#7e5f3c`) palette, optimized with crisp tabular numerals, high-density data tables, sticky headers, keyboard-friendly search, status badges, confirmation modals, empty states, loading skeletons, and toast feedback.
 - **Navigation Shell:**
   - Collapsible desktop sidebar + mobile slide-over drawer grouped into *Overview*, *Commerce*, *Client Relations*, *Editorial & Site*, and *Administration*.
   - Top bar with dynamic breadcrumbs, global quick search (orders, products, customers, enquiries), unread notification bell popover, quick "View Storefront" link, and staff profile menu with role badge and logout.
@@ -48,7 +48,7 @@ All `/admin/*` pages (except `/admin/login`, `/admin/forgot-password`, `/admin/r
    - Tabbed/unified management for Categories (name, short name, slug, tagline, description, parent category, cover image, display sort order, publish status) and Collections (*Imanzi Series*, etc., with assigned product counts and publish/featured controls).
 
 4. **Module 4 — Order-Request Management (`/admin/orders`, `/admin/orders/[id]`)**
-   - Search by `DODOX-YYYY-NNNNNN` reference, customer name, email, or phone; filter by status (`received`, `under_review`, `confirmed`, `in_production`, `ready`, `out_for_delivery`, `delivered`, `cancelled`, `rejected`) and date range.
+   - Search by `XIREL-YYYY-NNNNNN` reference, customer name, email, or phone; filter by status (`received`, `under_review`, `confirmed`, `in_production`, `ready`, `out_for_delivery`, `delivered`, `cancelled`, `rejected`) and date range.
    - Detail view: customer & Kigali/regional delivery details, verified item & variant breakdown, pricing/discount/care/VAT summary, status transition workflow (with optional customer-visible note & automatic stock reservation/release), immutable status timeline, internal concierge notes, print-formatted order sheet, and CSV export (`/api/admin/orders/export`).
 
 5. **Module 5 — Inventory Management (`/admin/inventory`)**
@@ -81,7 +81,7 @@ All `/admin/*` pages (except `/admin/login`, `/admin/forgot-password`, `/admin/r
     - Cloudflare R2 file upload (drag-and-drop / file picker), server-side MIME + magic-byte signature validation (`JPEG`, `PNG`, `WebP`, `AVIF`), 8 MB file size limit, alt-text & folder metadata editing, preview grid, product assignment lookup, and safe deletion.
 
 13. **Module 13 — Website Settings (`/admin/settings`)**
-    - Manage store name, logo URL, contact email, phone, WhatsApp number, Nyarutarama showroom address & hours, Instagram/Pinterest links, currency (`RWF`), VAT rate (basis points, clearly marked for owner legal verification), care protection fee, Kigali white-glove privilege threshold & delivery notes, order reference prefix (`DODOX`), SEO defaults, and announcement bar copy.
+    - Manage store name, logo URL, contact email, phone, WhatsApp number, Miduha Center showroom address & hours, Instagram/Pinterest links, currency (`RWF`), VAT rate (basis points, clearly marked for owner legal verification), care protection fee, Kigali white-glove privilege threshold & delivery notes, order reference prefix (`XIREL`), SEO defaults, and announcement bar copy.
 
 14. **Module 14 — Reports & Analytics (`/admin/reports`)**
     - Date-filtered analytics clearly separating **Confirmed Order Value** from **Unpaid Request Pipeline Value** (zero fabricated paid revenue), order status distribution, product performance table, low-stock & inventory valuation summary, customer acquisition growth, enquiry volume, coupon redemption metrics, and downloadable CSV exports.

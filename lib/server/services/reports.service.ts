@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, ne } from "drizzle-orm";
 import { getDb } from "@/lib/server/db/client";
 import { ensureSeeded } from "@/lib/server/db/seed";
 import {
@@ -11,6 +11,10 @@ import {
   orders,
   products,
 } from "@/lib/server/db/schema";
+import {
+  availableQuantity,
+  classifyStockHealth,
+} from "@/lib/server/services/stock-health";
 
 const CONFIRMED_STATUSES = new Set([
   "confirmed",
@@ -48,9 +52,15 @@ export async function getAdminAnalyticsReport(params?: { days?: number }) {
         threshold: inventory.lowStockThreshold,
         productName: products.name,
         basePrice: products.basePrice,
+        availability: products.availability,
+        status: products.status,
       })
       .from(inventory)
-      .innerJoin(products, eq(inventory.productId, products.id)),
+      .innerJoin(products, eq(inventory.productId, products.id))
+      // Business rule: archived products are excluded from EVERY stock-health
+      // aggregate so Reports, Dashboard and Inventory always agree (rows stay
+      // in the DB and reappear when un-archived).
+      .where(ne(products.status, "archived")),
     db.select().from(atelierEnquiries),
     db.select().from(contactMessages),
     db.select().from(newsletterSubscribers),
@@ -125,14 +135,46 @@ export async function getAdminAnalyticsReport(params?: { days?: number }) {
     (sum, r) => sum + r.reserved * r.basePrice,
     0,
   );
-  const lowStockItems = invRows
-    .filter((r) => Math.max(0, r.onHand - r.reserved) <= r.threshold)
+  // Canonical stock-health — identical rules to Dashboard & Inventory.
+  // Archived products are excluded; made-to-order products are counted
+  // separately and never appear in low/out lists.
+  const classifiedStock = invRows
+    .filter((r) => r.status !== "archived")
     .map((r) => ({
       sku: r.sku,
       productName: r.productName,
-      available: Math.max(0, r.onHand - r.reserved),
+      available: availableQuantity(r.onHand, r.reserved),
+      threshold: r.threshold,
+      stockHealth: classifyStockHealth({
+        availability: r.availability,
+        quantityOnHand: r.onHand,
+        quantityReserved: r.reserved,
+        lowStockThreshold: r.threshold,
+        tracked: true,
+      }),
+    }));
+
+  const lowStockItems = classifiedStock
+    .filter((r) => r.stockHealth === "low_stock")
+    .map((r) => ({
+      sku: r.sku,
+      productName: r.productName,
+      available: r.available,
       threshold: r.threshold,
     }));
+
+  const outOfStockItems = classifiedStock
+    .filter((r) => r.stockHealth === "out_of_stock")
+    .map((r) => ({
+      sku: r.sku,
+      productName: r.productName,
+      available: r.available,
+      threshold: r.threshold,
+    }));
+
+  const madeToOrderCount = classifiedStock.filter(
+    (r) => r.stockHealth === "made_to_order",
+  ).length;
 
   const quotedAtelier = atelierRows.filter(
     (a) => a.quotedAmount && a.quotedAmount > 0,
@@ -166,6 +208,9 @@ export async function getAdminAnalyticsReport(params?: { days?: number }) {
       reservedRetailValueRwf,
       lowStockCount: lowStockItems.length,
       lowStockItems: lowStockItems.slice(0, 10),
+      outOfStockCount: outOfStockItems.length,
+      outOfStockItems: outOfStockItems.slice(0, 10),
+      madeToOrderCount,
     },
     conciergeFunnel: {
       totalCustomers: customerRows.length,

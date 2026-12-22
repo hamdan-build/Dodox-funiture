@@ -50,7 +50,7 @@ export function truncate(value: string, length = 120) {
 
 export function absoluteUrl(path = "") {
   const base = (
-    process.env.NEXT_PUBLIC_SITE_URL || "https://dodox-furniture.rw"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://xirel-furniture.netlify.app"
   ).replace(/\/$/, "");
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }

@@ -60,7 +60,7 @@ export async function GET(request: Request) {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="dodox-orders-${new Date().toISOString().slice(0, 10)}.csv"`,
+        "Content-Disposition": `attachment; filename="xirel-orders-${new Date().toISOString().slice(0, 10)}.csv"`,
       },
     });
   } catch (error) {

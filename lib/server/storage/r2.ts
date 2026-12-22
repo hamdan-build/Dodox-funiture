@@ -209,7 +209,7 @@ export async function deleteMediaAsset(id: string) {
   const env = await getRuntimeEnv();
   if (env.MEDIA_BUCKET && asset.storageDriver === "r2") {
     await env.MEDIA_BUCKET.delete(asset.objectKey).catch((err) => {
-      console.warn("[DODOX R2 Delete Warning]", err);
+      console.warn("[Xirel R2 Delete Warning]", err);
     });
   }
 

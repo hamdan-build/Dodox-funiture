@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useI18n } from "@/components/providers/i18n-provider";
+import { siteConfig } from "@/data/site";
 import { cn } from "@/lib/utils";
 
 export function Logo({
@@ -31,7 +32,7 @@ export function Logo({
           size === "small" ? "text-[19px]" : "text-[24px] sm:text-[28px]",
         )}
       >
-        DODOX
+        {siteConfig.wordmark}
       </span>
       <span
         className={cn(

@@ -2,7 +2,7 @@
   "name": "dodox-furniture",
   "version": "1.0.0",
   "private": true,
-  "description": "DODOX Furniture — premium furniture storefront and order-request experience for Kigali, Rwanda.",
+  "description": "Xirel Furniture — premium furniture storefront and order-request experience for Miduha Center, Kigali, Rwanda.",
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
     "build": "next build",

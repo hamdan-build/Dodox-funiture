@@ -98,7 +98,7 @@ async function main() {
     careProtection: true,
     promoCode: "ATELIER10",
   });
-  assert.match(order.reference, /^DODOX-\d{4}-\d{6}$/);
+  assert.match(order.reference, /^XIREL-\d{4}-\d{6}$/);
   assert.equal(order.status, "received");
   assert.ok(
     await lookupOrderForCustomer({

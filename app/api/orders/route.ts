@@ -43,6 +43,11 @@ const createOrderSchema = z.object({
   consent: z.literal(true),
   turnstileToken: z.string().optional(),
   honeypot: z.string().max(0).optional(),
+  /**
+   * Client-generated duplicate-submission guard. Replays of the same
+   * checkout attempt return the original order instead of creating another.
+   */
+  idempotencyKey: z.string().trim().min(8).max(128).optional(),
 });
 
 export async function POST(request: Request) {
@@ -77,6 +82,7 @@ export async function POST(request: Request) {
       lines: body.lines,
       promoCode: body.promoCode ?? null,
       careProtection: body.careProtection,
+      idempotencyKey: body.idempotencyKey ?? null,
       ipHash,
     });
 

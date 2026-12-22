@@ -1,5 +1,8 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { getDb, type DbClient } from "@/lib/server/db/client";
+
+type DbBatchArg = Parameters<DbClient["batch"]>[0];
+type DbBatchItem = DbBatchArg[number];
 import { ensureSeeded } from "@/lib/server/db/seed";
 import {
   inventory,
@@ -17,6 +20,10 @@ import {
   sanitizeText,
 } from "@/lib/server/security/sanitize";
 import { recordActivityLog } from "@/lib/server/services/audit.service";
+import {
+  availableQuantity,
+  classifyStockHealth,
+} from "@/lib/server/services/stock-health";
 
 async function resolveValidActorId(
   db: DbClient,
@@ -57,19 +64,33 @@ export async function listAdminInventory(params: {
     })
     .from(inventory)
     .innerJoin(products, eq(inventory.productId, products.id))
+    // Business rule: archived products are excluded from stock-health views
+    // and aggregates in EVERY module (inventory, dashboard, reports), so the
+    // three modules always agree. Their rows remain intact in the database
+    // and reappear everywhere if the product is un-archived.
+    .where(ne(products.status, "archived"))
     .orderBy(products.name);
 
   const q = params.query?.trim().toLowerCase() ?? "";
   const filter = params.filter?.trim() ?? "all";
 
+  // Canonical classification — identical rules to Dashboard and Reports.
   const enriched = invRows.map((row) => {
-    const available = Math.max(0, row.quantityOnHand - row.quantityReserved);
-    const isOut = available === 0;
-    const isLow = available > 0 && available <= row.lowStockThreshold;
+    const available = availableQuantity(
+      row.quantityOnHand,
+      row.quantityReserved,
+    );
+    const stockHealth = classifyStockHealth({
+      availability: row.productAvailability,
+      quantityOnHand: row.quantityOnHand,
+      quantityReserved: row.quantityReserved,
+      lowStockThreshold: row.lowStockThreshold,
+      tracked: true,
+    });
     return {
       ...row,
       available,
-      stockHealth: isOut ? "out_of_stock" : isLow ? "low_stock" : "healthy",
+      stockHealth,
     };
   });
 
@@ -143,6 +164,9 @@ export async function listAdminInventory(params: {
     lowStockCount: enriched.filter((i) => i.stockHealth === "low_stock").length,
     outOfStockCount: enriched.filter((i) => i.stockHealth === "out_of_stock")
       .length,
+    madeToOrderCount: enriched.filter(
+      (i) => i.stockHealth === "made_to_order",
+    ).length,
     totalOnHand: enriched.reduce((sum, i) => sum + i.quantityOnHand, 0),
     totalReserved: enriched.reduce((sum, i) => sum + i.quantityReserved, 0),
   };
@@ -226,57 +250,105 @@ export async function adjustInventoryStock(params: {
     ? sanitizeText(params.warehouseLocation)
     : inv.warehouseLocation;
 
-  await db
-    .update(inventory)
-    .set({
-      quantityOnHand: newOnHand,
-      lowStockThreshold: nextThreshold,
-      allowBackorder: nextAllowBackorder,
-      warehouseLocation: nextLocation,
-      updatedAt: now,
-    })
-    .where(eq(inventory.id, inv.id));
+  // SINGLE TRANSACTION — the stock update and its ledger rows commit (or
+  // roll back) together in one db.batch(). Every statement carries the SAME
+  // guard: the row still holds the value read above AND the result of the
+  // adjustment stays non-negative. A concurrent change makes the guard false
+  // so nothing is written; a statement failure aborts the whole transaction.
+  const guard = and(
+    eq(inventory.id, inv.id),
+    sql`quantity_on_hand = ${inv.quantityOnHand}`,
+    sql`quantity_on_hand + ${delta} >= 0`,
+  );
 
   let adjustmentReference: string | null = null;
+  const statements: DbBatchItem[] = [];
+
   if (delta !== 0) {
     const dateStamp = now.slice(0, 10).replace(/-/g, "");
     const suffix = Math.floor(1000 + Math.random() * 9000);
     adjustmentReference = `ADJ-${dateStamp}-${suffix}`;
 
-    await db.insert(stockAdjustments).values({
-      id: generateId("sadj"),
-      adjustmentReference,
-      inventoryId: inv.id,
-      productId: inv.productId,
-      variantId: inv.variantId,
-      adjustmentType: params.adjustmentType,
-      quantityBefore: inv.quantityOnHand,
-      quantityChange: delta,
-      quantityAfter: newOnHand,
-      reason,
-      notes: params.notes ? sanitizeMultilineText(params.notes) : null,
-      createdByUserId: actorId,
-      createdAt: now,
-    });
-
-    await db.insert(inventoryMovements).values({
-      id: generateId("imov"),
-      inventoryId: inv.id,
-      productId: inv.productId,
-      variantId: inv.variantId,
-      movementType: params.adjustmentType,
-      quantityDelta: delta,
-      previousOnHand: inv.quantityOnHand,
-      newOnHand,
-      previousReserved: inv.quantityReserved,
-      newReserved: inv.quantityReserved,
-      referenceType: "stock_adjustment",
-      referenceId: adjustmentReference,
-      reason,
-      actorUserId: actorId,
-      createdAt: now,
-    });
+    // Ledger rows are conditional on the same pre-state guard, so they exist
+    // if and only if the stock update below applies.
+    statements.push(
+      db
+        .insert(stockAdjustments)
+        .select(
+          db
+            .select({
+      id: sql`${generateId("sadj")}`.as("id"),
+      adjustmentReference: sql`${adjustmentReference}`.as("adjustmentReference"),
+      inventoryId: sql`${inv.id}`.as("inventoryId"),
+      productId: sql`${inv.productId}`.as("productId"),
+      variantId: sql`${inv.variantId}`.as("variantId"),
+      adjustmentType: sql`${params.adjustmentType}`.as("adjustmentType"),
+      quantityBefore: sql`${inv.quantityOnHand}`.as("quantityBefore"),
+      quantityChange: sql`${delta}`.as("quantityChange"),
+      quantityAfter: sql`${newOnHand}`.as("quantityAfter"),
+      reason: sql`${reason}`.as("reason"),
+      notes: sql`${params.notes ? sanitizeMultilineText(params.notes) : null}`.as("notes"),
+      createdByUserId: sql`${actorId}`.as("createdByUserId"),
+      createdAt: sql`${now}`.as("createdAt"),
+            })
+            .from(inventory)
+            .where(guard)
+            .limit(1),
+        ),
+    );
+    statements.push(
+      db
+        .insert(inventoryMovements)
+        .select(
+          db
+            .select({
+      id: sql`${generateId("imov")}`.as("id"),
+      inventoryId: sql`${inv.id}`.as("inventoryId"),
+      productId: sql`${inv.productId}`.as("productId"),
+      variantId: sql`${inv.variantId}`.as("variantId"),
+      movementType: sql`${params.adjustmentType}`.as("movementType"),
+      quantityDelta: sql`${delta}`.as("quantityDelta"),
+      previousOnHand: sql`${inv.quantityOnHand}`.as("previousOnHand"),
+      newOnHand: sql`${newOnHand}`.as("newOnHand"),
+      previousReserved: sql`${inv.quantityReserved}`.as("previousReserved"),
+      newReserved: sql`${inv.quantityReserved}`.as("newReserved"),
+      referenceType: sql`${"stock_adjustment"}`.as("referenceType"),
+      referenceId: sql`${adjustmentReference}`.as("referenceId"),
+      reason: sql`${reason}`.as("reason"),
+      actorUserId: sql`${actorId}`.as("actorUserId"),
+      createdAt: sql`${now}`.as("createdAt"),
+            })
+            .from(inventory)
+            .where(guard)
+            .limit(1),
+        ),
+    );
   }
+
+  // The stock update runs LAST — detection below reads its change count.
+  statements.push(
+    db
+      .update(inventory)
+      .set({
+        quantityOnHand: newOnHand,
+        lowStockThreshold: nextThreshold,
+        allowBackorder: nextAllowBackorder,
+        warehouseLocation: nextLocation,
+        updatedAt: now,
+      })
+      .where(guard),
+  );
+
+  const results = (await db.batch(
+    statements as unknown as DbBatchArg,
+  )) as unknown as Array<{ meta?: { changes?: number } }>;
+  if ((results[results.length - 1]?.meta?.changes ?? 0) === 0) {
+    throw new ValidationError(
+      "Stock record was changed concurrently. Reload the item and try again.",
+    );
+  }
+  const actualBefore = inv.quantityOnHand;
+  const actualOnHand = newOnHand;
 
   await recordActivityLog({
     actorUserId: actorId,
@@ -286,11 +358,11 @@ export async function adjustInventoryStock(params: {
     resourceId: inv.id,
     summary:
       delta !== 0
-        ? `Adjusted SKU ${inv.sku} by ${delta > 0 ? `+${delta}` : delta} (${inv.quantityOnHand} → ${newOnHand})`
+        ? `Adjusted SKU ${inv.sku} by ${delta > 0 ? `+${delta}` : delta} (${actualBefore} → ${actualOnHand})`
         : `Updated stock settings for SKU ${inv.sku}`,
     after: {
       sku: inv.sku,
-      quantityOnHand: newOnHand,
+      quantityOnHand: actualOnHand,
       lowStockThreshold: nextThreshold,
       allowBackorder: nextAllowBackorder,
       adjustmentReference,
@@ -300,8 +372,8 @@ export async function adjustInventoryStock(params: {
   return {
     id: inv.id,
     sku: inv.sku,
-    previousOnHand: inv.quantityOnHand,
-    newOnHand,
+    previousOnHand: actualBefore,
+    newOnHand: actualOnHand,
     quantityReserved: inv.quantityReserved,
     adjustmentReference,
   };
@@ -497,6 +569,15 @@ export async function receivePurchaseOrder(params: {
   const now = nowIso();
   const actorId = await resolveValidActorId(db, params.actorUserId);
 
+  // SINGLE TRANSACTION — stock increments, movement ledger rows and the
+  // conditional PO status claim commit together in one db.batch(). Every
+  // statement is guarded by the PO still being in its pre-receive status:
+  // a concurrent or retried receive matches zero rows everywhere (the claim
+  // runs last and is detected after commit), and a statement failure rolls
+  // the entire transaction back — no intermediate durable state can exist.
+  const stillOnPrevStatus = sql`EXISTS (SELECT 1 FROM purchase_orders WHERE id = ${po.id} AND status = ${po.status})`;
+
+  const writes: DbBatchItem[] = [];
   for (const line of items) {
     const invRows = await db
       .select()
@@ -506,39 +587,71 @@ export async function receivePurchaseOrder(params: {
     const inv = invRows[0];
     if (!inv) continue;
 
-    const newOnHand = inv.quantityOnHand + line.quantity;
-    await db
-      .update(inventory)
-      .set({ quantityOnHand: newOnHand, updatedAt: now })
-      .where(eq(inventory.id, inv.id));
-
-    await db.insert(inventoryMovements).values({
-      id: generateId("imov"),
-      inventoryId: inv.id,
-      productId: inv.productId,
-      variantId: inv.variantId,
-      movementType: "purchase_order_received",
-      quantityDelta: line.quantity,
-      previousOnHand: inv.quantityOnHand,
-      newOnHand,
-      previousReserved: inv.quantityReserved,
-      newReserved: inv.quantityReserved,
-      referenceType: "purchase_order",
-      referenceId: po.poNumber,
-      reason: `Received ${po.poNumber}`,
-      actorUserId: actorId,
-      createdAt: now,
-    });
+    writes.push(
+      db
+        .insert(inventoryMovements)
+        .select(
+          db
+            .select({
+      id: sql`${generateId("imov")}`.as("id"),
+      inventoryId: sql`${inv.id}`.as("inventoryId"),
+      productId: sql`${inv.productId}`.as("productId"),
+      variantId: sql`${inv.variantId}`.as("variantId"),
+      movementType: sql`${"purchase_order_received"}`.as("movementType"),
+      quantityDelta: sql`${line.quantity}`.as("quantityDelta"),
+      previousOnHand: sql`${inv.quantityOnHand}`.as("previousOnHand"),
+      newOnHand: sql`${inv.quantityOnHand + line.quantity}`.as("newOnHand"),
+      previousReserved: sql`${inv.quantityReserved}`.as("previousReserved"),
+      newReserved: sql`${inv.quantityReserved}`.as("newReserved"),
+      referenceType: sql`${"purchase_order"}`.as("referenceType"),
+      referenceId: sql`${po.poNumber}`.as("referenceId"),
+      reason: sql`${`Received ${po.poNumber}`}`.as("reason"),
+      actorUserId: sql`${actorId}`.as("actorUserId"),
+      createdAt: sql`${now}`.as("createdAt"),
+            })
+            .from(purchaseOrders)
+            .where(
+              and(
+                eq(purchaseOrders.id, po.id),
+                eq(purchaseOrders.status, po.status),
+              ),
+            )
+            .limit(1),
+        ),
+    );
+    writes.push(
+      db
+        .update(inventory)
+        .set({
+          quantityOnHand: sql`${inventory.quantityOnHand} + ${line.quantity}`,
+          updatedAt: now,
+        })
+        .where(and(eq(inventory.id, inv.id), stillOnPrevStatus)),
+    );
   }
 
-  await db
-    .update(purchaseOrders)
-    .set({
-      status: "received",
-      receivedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(purchaseOrders.id, po.id));
+  // The conditional status claim runs LAST; its change count decides success.
+  writes.push(
+    db
+      .update(purchaseOrders)
+      .set({
+        status: "received",
+        receivedAt: now,
+        updatedAt: now,
+      })
+      .where(
+        and(eq(purchaseOrders.id, po.id), eq(purchaseOrders.status, po.status)),
+      ),
+  );
+
+  const results = (await db.batch(
+    writes as unknown as DbBatchArg,
+  )) as unknown as Array<{ meta?: { changes?: number } }>;
+  if ((results[results.length - 1]?.meta?.changes ?? 0) === 0) {
+    throw new ValidationError(
+      "Purchase order has already been received into stock.",
+    );
+  }
 
   return { id: po.id, poNumber: po.poNumber, status: "received" };
 }

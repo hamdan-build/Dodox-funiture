@@ -112,7 +112,7 @@ export default function AdminLoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="staff@dodox.rw"
+              placeholder="staff@xirel.rw"
               className={adminInputClass}
             />
           </div>

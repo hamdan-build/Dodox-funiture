@@ -1,4 +1,4 @@
-# DODOX Furniture — Relational Database Schema (Cloudflare D1)
+# Xirel Furniture — Relational Database Schema (Cloudflare D1)
 
 ## 1. Conventions & Monetary Precision
 
@@ -57,7 +57,7 @@
 
 ### Domain D — Orders & Order-Request Processing (6 Tables)
 
-27. **`order_reference_sequences`** — Atomic per-year counter (`year` INTEGER PRIMARY KEY, `prefix` TEXT NOT NULL DEFAULT `'DODOX'`, `last_number` INTEGER NOT NULL DEFAULT 0, `updated_at` TEXT NOT NULL). Generates `DODOX-2026-000001`.
+27. **`order_reference_sequences`** — Atomic per-year counter (`year` INTEGER PRIMARY KEY, `prefix` TEXT NOT NULL DEFAULT `'XIREL'`, `last_number` INTEGER NOT NULL DEFAULT 0, `updated_at` TEXT NOT NULL). Generates `XIREL-2026-000001`.
 28. **`orders`** — Master order-request record (`id`, `reference` UNIQUE, `tracking_token_hash`, `idempotency_key` UNIQUE, `customer_id` FK -> `customers.id`, `status` (`received` | `under_review` | `confirmed` | `in_production` | `ready` | `out_for_delivery` | `delivered` | `cancelled` | `rejected`), `payment_status` (`unpaid_request` | `pending_payment` | `paid` | `refunded` | `not_applicable`), `payment_provider`, `payment_reference`, `currency` (`'RWF'`), `item_count` INTEGER, `subtotal_amount` INTEGER, `discount_amount` INTEGER, `coupon_id` FK -> `coupons.id`, `coupon_code`, `care_protection_enabled` INTEGER, `care_protection_amount` INTEGER, `delivery_method` (`kigali-white-glove` | `regional-courier`), `delivery_amount` INTEGER, `vat_rate_bps` INTEGER, `prices_include_vat` INTEGER, `vat_amount` INTEGER, `total_amount` INTEGER, `stock_reserved` INTEGER, `customer_first_name`, `customer_last_name`, `customer_email`, `customer_phone`, `customer_notes`, `confirmed_at`, `in_production_at`, `ready_at`, `delivered_at`, `cancelled_at`, `created_at`, `updated_at`). Indexed on `reference`, `customer_id`, `customer_email`, `status`, `created_at`.
 29. **`order_items`** — Snapshot of verified order lines (`id`, `order_id` FK -> `orders.id` CASCADE, `product_id` FK -> `products.id` SET NULL, `variant_id` FK -> `product_variants.id` SET NULL, `product_slug`, `product_name`, `product_sku`, `product_image`, `availability_at_order`, `lead_time_at_order`, `base_unit_price` INTEGER, `variant_price_delta` INTEGER, `unit_price` INTEGER, `quantity` INTEGER, `line_total` INTEGER, `selected_options_json`, `variant_summary`, `created_at`).
 30. **`order_status_history`** — Immutable audit trail of every status transition (`id`, `order_id` FK CASCADE, `from_status`, `to_status`, `note`, `is_customer_visible` INTEGER, `changed_by_user_id` FK -> `users.id`, `created_at`).
