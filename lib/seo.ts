@@ -41,7 +41,7 @@ export function buildMetadata({
           url: image,
           width: 1672,
           height: 941,
-          alt: "DODOX Furniture — handcrafted interiors in Kigali",
+          alt: "Xirel Furniture — handcrafted interiors in Kigali",
         },
       ],
     },

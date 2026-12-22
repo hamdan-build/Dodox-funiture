@@ -1,4 +1,7 @@
-import { cn, formatRwf } from "@/lib/utils";
+"use client";
+
+import { useI18n } from "@/components/providers/i18n-provider";
+import { cn } from "@/lib/utils";
 
 export function Price({
   value,
@@ -13,6 +16,8 @@ export function Price({
   className?: string;
   showBadge?: boolean;
 }) {
+  const { formatRwf, dict, f } = useI18n();
+
   const discount =
     compareAt && compareAt > value
       ? Math.round(((compareAt - value) / compareAt) * 100)
@@ -25,10 +30,12 @@ export function Price({
   }[size];
 
   return (
-    <div className={cn("flex flex-wrap items-baseline gap-x-3 gap-y-1", className)}>
+    <div
+      className={cn("flex flex-wrap items-baseline gap-x-3 gap-y-1", className)}
+    >
       <span
         className={cn(
-          "text-ink",
+          "tabular-nums text-fg-primary",
           size === "lg" ? "font-display" : "font-medium tracking-[0.01em]",
           valueClass,
         )}
@@ -36,13 +43,13 @@ export function Price({
         {formatRwf(value)}
       </span>
       {compareAt && compareAt > value ? (
-        <span className="text-[12px] text-muted line-through">
+        <span className="tabular-nums text-[12px] text-fg-muted line-through">
           {formatRwf(compareAt)}
         </span>
       ) : null}
       {showBadge && discount > 0 ? (
         <span className="bg-peach px-2 py-1 text-[9px] font-medium uppercase tracking-[0.12em] text-peach-ink">
-          Save {discount}%
+          {f(dict.product.savePercent, { percent: discount })}
         </span>
       ) : null}
     </div>

@@ -1,22 +1,40 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+export type BadgeTone =
+  | "peach"
+  | "dark"
+  | "sand"
+  | "outline"
+  | "bronze"
+  | "success"
+  | "warning"
+  | "error"
+  | "info";
+
 export function Badge({
   children,
   tone = "peach",
   className,
 }: {
   children: ReactNode;
-  tone?: "peach" | "dark" | "sand" | "outline" | "bronze";
+  tone?: BadgeTone;
   className?: string;
 }) {
-  const tones = {
+  const tones: Record<BadgeTone, string> = {
     peach: "bg-peach text-peach-ink",
-    dark: "bg-ink text-ivory",
-    sand: "bg-sand/70 text-ink",
-    outline: "border border-line bg-parchment/80 text-ink/75",
-    bronze: "bg-bronze text-ivory",
-  } as const;
+    dark: "bg-fg-primary text-fg-inverse",
+    sand: "bg-bg-raised text-fg-primary",
+    outline: "border border-border-default bg-bg-card text-fg-secondary",
+    bronze: "bg-accent text-fg-on-accent",
+    success:
+      "border border-status-success-border bg-status-success-bg text-status-success-fg",
+    warning:
+      "border border-status-warning-border bg-status-warning-bg text-status-warning-fg",
+    error:
+      "border border-status-error-border bg-status-error-bg text-status-error-fg",
+    info: "border border-status-info-border bg-status-info-bg text-status-info-fg",
+  };
 
   return (
     <span

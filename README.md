@@ -1,10 +1,10 @@
-# DODOX Furniture
+# Xirel Furniture
 
-A production-quality **frontend storefront** for DODOX Furniture — a Kigali-based furniture house. Built with Next.js App Router, React, TypeScript, Tailwind CSS v4 and Zustand, and prepared for deployment on Netlify.
+A production-quality **full-stack storefront and operations app** for Xirel Furniture — a Kigali-based furniture house (Miduha Center). Built with Next.js App Router, React, TypeScript, Tailwind CSS v4 and Zustand, with a Cloudflare-backed backend (D1 database, R2 media, Workers via OpenNext).
 
 The experience covers the complete browsing journey: editorial homepage → catalogue with filters → product detail with live variant pricing → shopping bag → order request → confirmation → tracking, plus wishlist, a bespoke Atelier enquiry, brand, contact and journal pages.
 
-> **Demonstration notice.** This is a frontend build. No payment provider is integrated, no order is sent to a backend, and all product prices, inventory, lead times, reviews and testimonials are sample content. Contact details, showroom hours and brand claims are placeholders pending verification. See [Content status](#content-status) for the full list.
+> **Scope notice.** Orders, pricing, inventory, coupons, customer records, enquiries and the admin dashboard are backed by a real Cloudflare D1 database with server-side validation, RBAC and audit logging. **No payment provider is integrated** — checkout never collects money; payments are recorded manually by staff. Product reviews, journal entries and testimonials are editorial sample content. See [Content status](#content-status) for the full list.
 
 ---
 
@@ -13,10 +13,14 @@ The experience covers the complete browsing journey: editorial homepage → cata
 ```bash
 npm install
 cp .env.example .env.local   # optional — the site falls back to safe defaults
-npm run dev                  # http://localhost:3000
+npm run db:migrate:local     # apply D1 migrations to the local Wrangler database
+npm run db:seed:local        # seed catalogue, RBAC roles and demo content
+npm run cf:preview           # full app on http://localhost:3000 with D1/R2 bindings
 ```
 
 Requires Node.js 20.9+ (developed on Node 22).
+
+> `npm run dev` (plain Next.js) serves the UI but has **no D1/R2 bindings** — database-backed pages and APIs need the Wrangler runtime (`npm run cf:preview`).
 
 ### Scripts
 
@@ -28,6 +32,9 @@ Requires Node.js 20.9+ (developed on Node 22).
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run verify` | Headless checks for catalogue integrity, variant pricing, promos, VAT, filters, search and the order-request flow |
+| `npm test` | Vitest suite (auth/RBAC, Turnstile, categories, pricing/orders, inventory, reports, i18n, order integrity) |
+| `npm run db:migrate:local` / `db:seed:local` | Apply + seed the local Wrangler D1 database |
+| `npm run cf:preview` / `cf:build` / `cf:deploy:prod` | Run/build/deploy the Cloudflare (OpenNext) application |
 
 ---
 
@@ -90,6 +97,11 @@ components/
              empty state, skeleton, toast region, logo, wishlist button
 data/        site config, categories, products, reviews, journal, testimonials
 lib/         pricing, catalog filters, cart mapping, orders, validation, SEO, utils
+  lib/server/   D1 schema + migrations, RBAC, sessions, Turnstile, services
+                (orders, inventory, pricing, dashboard, reports, audit, email)
+app/admin/   Admin shell, dashboard, orders, products, inventory, reports, staff…
+app/api/     REST endpoints (public storefront + permission-guarded admin APIs)
+components/admin/  Admin UI kit (tables, badges, shell)
 store/       Zustand: cart, wishlist, UI (drawers/toasts)
 hooks/       use-mounted, use-dialog (focus trap), use-lock-body-scroll
 types/       Shared TypeScript models
@@ -119,11 +131,11 @@ scripts/     verify-logic.ts (QA harness)
 - Totals include optional atelier care protection (65,000 RWF), complimentary Kigali logistics and an 18% VAT-inclusive breakdown. VAT is display-only (`total × 18/118`) since prices are tax-inclusive.
 
 ### Order requests (no payments)
-- Checkout collects customer + delivery details with React Hook Form and Zod, shows a final review, and submits via `lib/orders.ts`.
-- A reference such as `DODO-7K2M9Q` is generated, the request is stored in LocalStorage, the cart is cleared and the user is routed to `/checkout/confirmation`.
-- **No payment gateway, card fields or wallet integration exists anywhere in the codebase.** Copy throughout states that no payment is taken online.
-- `submitOrderRequest()` is the single integration seam: replace the LocalStorage write + timeout with a real API call/email service and the UI keeps working.
-- `/track-order` reads the same demo records, verifies the reference against the email **or** phone number, and shows a four-stage atelier timeline. Live courier/status events require a backend.
+- Checkout collects customer + delivery details with React Hook Form and Zod, shows a final review, and submits to `POST /api/orders` (server pricing, coupons, VAT and logistics; Cloudflare Turnstile verification; idempotency key prevents duplicate submissions).
+- The server creates the order, customer, line items, status history and staff notification in one atomic D1 transaction and returns a reference such as `XIREL-2026-000001` plus a one-time tracking token; the cart is cleared and the user is routed to `/checkout/confirmation`.
+- **No payment gateway, card fields or wallet integration exists anywhere in the codebase.** Orders start as `unpaid_request`; staff record offline payments explicitly from the admin order page.
+- `/track-order` verifies the reference against the email **or** phone number (or the stored tracking token) and shows the live status timeline from the database; status changes e-mail the customer automatically.
+- Admin staff manage the workflow (received → under review → confirmed → in production → ready → out for delivery → delivered, plus cancel/decline) through a server-enforced transition graph with full audit history.
 
 ### Catalogue
 - Filtering by category, material, price range, availability and seating capacity, plus in-page search.
@@ -190,46 +202,37 @@ Optimisation applied: progressive JPEG at quality 84, capped dimensions (900–1
 
 ---
 
-## Netlify deployment
+## Deployment (Cloudflare)
 
-`netlify.toml` configures the official adapter:
+The production runtime is **Cloudflare Workers via OpenNext** with D1 (database) and R2 (media):
 
-```toml
-[build]
-  command = "npm run build"
-  publish = ".next"
-
-[build.environment]
-  NODE_VERSION = "22"
-
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
+```bash
+npm run db:migrate:prod   # apply migrations to the remote D1 database (wrangler)
+npm run cf:build          # OpenNext Cloudflare build
+npm run cf:deploy:prod    # deploy with --env production
 ```
 
-**Deploy**
-
-1. Push the repository to GitHub/GitLab.
-2. In Netlify: *Add new site → Import an existing project*, select the repo.
-3. Netlify reads `netlify.toml`; no manual build settings are required.
-4. Add environment variables (Site settings → Environment variables) from `.env.example`.
-5. Deploy. The Next.js runtime handles SSR, ISR, image optimisation and dynamic routes.
+`wrangler.jsonc` defines the D1 database, R2 bucket and queue bindings — **do not change database IDs** without an explicit data-migration plan.
 
 **Post-deploy checks**
 
 - Set `NEXT_PUBLIC_SITE_URL` to the real domain so canonicals, OG URLs and `sitemap.xml` are absolute and correct.
+- Configure `SESSION_SECRET` (≥ 32 chars), `TURNSTILE_SECRET_KEY` + `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, and `RESEND_API_KEY` (see `.env.example` / `.dev.vars.example`). Without the Turnstile secret, public submissions are **rejected in production** by design.
+- Run `npm run db:bootstrap-admin` (or the one-time bootstrap flow) to create the first Super Admin, then verify role permissions.
 - Confirm direct navigation to a nested URL (e.g. `/shop/imanzi-sculptural-boucle-sofa`) and a hard refresh both return 200.
 - Confirm image optimisation responds at `/_next/image?url=/images/...`.
-- Replace the placeholder contact details and WhatsApp number.
+
+> The legacy `netlify.toml` remains only for hosting the static frontend shell; it cannot host the D1/R2-backed application.
 
 ### Environment variables
 
 | Variable | Purpose | Fallback |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical origin for SEO/sitemap | `https://dodox-furniture.netlify.app` |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Digits-only WhatsApp number | `250788000000` |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | Public email | `concierge@dodox.rw` |
-| `NEXT_PUBLIC_CONTACT_PHONE` | Public telephone | `+250 788 000 000` |
-| `NEXT_PUBLIC_SHOWROOM_ADDRESS` | Showroom address | `KG 9 Ave, Nyarutarama, Kigali, Rwanda` |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin for SEO/sitemap | `https://xirel-furniture.netlify.app` |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Digits-only WhatsApp number | `250792024419` |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Public email | `concierge@xirel.rw` |
+| `NEXT_PUBLIC_CONTACT_PHONE` | Public telephone (local display) | `0792024419` |
+| `NEXT_PUBLIC_SHOWROOM_ADDRESS` | Showroom address | `Miduha Center` |
 | `NEXT_PUBLIC_SHOWROOM_HOURS` | Opening hours | `Monday – Saturday, 09:00 – 19:00` |
 
 ---
@@ -253,10 +256,17 @@ All of this is centralised in `data/` and `lib/`; no page hard-codes product or 
 
 ## QA performed
 
-- `npm run typecheck` — clean.
-- `npm run lint` — clean (no errors, no warnings).
-- `npm run build` — production build succeeds; 41 routes generated (20 product pages, 4 journal pages, plus static routes).
-- `npm run verify` — catalogue integrity, variant arithmetic, promo validation, VAT maths, filter/sort behaviour, search, related-product logic and the full order-request persistence flow all pass.
+Automated checks (rerun for the final engineering acceptance gate, 2026-11-24):
+
+- `npm run typecheck` — clean (exit 0).
+- `npm run lint` — clean (0 errors, 0 warnings).
+- `npm test` — **16 test files, 75 tests, all passing** (auth/RBAC + scoped dashboard search, Turnstile lifecycle, category navigation, order integrity incl. concurrent writes, stock health, cross-module P6 workflows, i18n/design system, settings, sidebar theme).
+- `npm run verify` — all logic checks passed (catalogue, variant pricing, promos, VAT, filters, search, D1 order-request flow).
+- `npm run build` — production Next.js build succeeds (exit 0); full storefront + admin + API route table generated.
+
+Earlier frontend-era verification (still applicable to the UI layer):
+
+- Route sweep at mobile/desktop widths via SSR (all public routes 200; unknown route 404; transactional routes noindex).
 - Route sweep at mobile/desktop widths via SSR (all public routes 200; unknown route 404; transactional routes noindex).
 - Verified every `/images/...` reference resolves on disk and the image optimiser returns AVIF.
 - Verified direct URL access and refresh for nested product/journal routes.
@@ -267,18 +277,16 @@ No headless browser was available in the build sandbox, so pixel-level screensho
 
 ---
 
-## What still requires backend integration
+## Remaining production prerequisites
 
-1. **Order requests** — replace `submitOrderRequest()` in `lib/orders.ts` with an API call / email service; persist orders server-side.
-2. **Inventory & pricing** — move `data/products.ts` behind a CMS or commerce API; add real stock levels and lead times.
-3. **Discounts** — validate promo codes server-side (currently demo codes in `data/site.ts`).
-4. **Search** — swap the local `searchProducts` matcher for a hosted search index if the catalogue grows.
-5. **Tracking** — connect real fulfilment statuses and courier events.
-6. **Forms** — connect contact, Atelier and newsletter submissions to email/CRM endpoints; add spam protection.
-7. **Analytics, consent, payments** — not present by design at this stage.
+The backend (D1, RBAC, Turnstile, e-mail, order/inventory workflows) is implemented and covered by automated tests, but the following are **deployment-time** requirements that cannot be verified from this repository alone:
 
----
+1. **Cloudflare bindings** — remote D1 database (migrations applied), R2 media bucket, queue and KV bindings as defined in `wrangler.jsonc`.
+2. **Environment variables** — `SESSION_SECRET`, Turnstile site + secret keys, `RESEND_API_KEY` / `EMAIL_FROM`, `NEXT_PUBLIC_SITE_URL`, admin notification address.
+3. **Live end-to-end checkout** — one real order through the deployed domain (Turnstile keys active, e-mail delivery confirmed).
+4. **Admin authentication at scale** — login/lockout/session revocation against the production database; bootstrap the first Super Admin.
+5. **Operations** — database backups/PITR, uptime monitoring, alerting on the admin notification address, and a documented recovery procedure.
 
 ## License / usage
 
-Code in this repository was produced for the DODOX Furniture storefront. Imagery is demo-only (see [Images](#images)); third-party placeholders must be replaced with licensed assets before any public launch.
+Code in this repository was produced for the Xirel Furniture storefront. Imagery is demo-only (see [Images](#images)); third-party placeholders must be replaced with licensed assets before any public launch.

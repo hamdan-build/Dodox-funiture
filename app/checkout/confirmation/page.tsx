@@ -3,27 +3,32 @@ import { Suspense } from "react";
 import { OrderConfirmation } from "@/components/checkout/order-confirmation";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { PageLoading } from "@/components/ui/skeleton";
+import { getServerI18n } from "@/lib/i18n/server";
 import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Order request confirmed",
-  description: "Your DODOX order request confirmation and reference number.",
-  path: "/checkout/confirmation",
-  noIndex: true,
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getServerI18n();
+  return buildMetadata({
+    title: dict.checkout.confirmEyebrow,
+    description: dict.checkout.confirmNoPaymentNote,
+    path: "/checkout/confirmation",
+    noIndex: true,
+  });
+}
 
-export default function ConfirmationPage() {
+export default async function ConfirmationPage() {
+  const { dict } = await getServerI18n();
   return (
     <>
       <div className="container-shell pt-5">
         <Breadcrumbs
           items={[
-            { label: "Order Request", href: "/checkout" },
-            { label: "Confirmation" },
+            { label: dict.checkout.breadcrumbOrderRequest, href: "/checkout" },
+            { label: dict.checkout.breadcrumbConfirmation },
           ]}
         />
       </div>
-      <Suspense fallback={<PageLoading label="Retrieving your order request" />}>
+      <Suspense fallback={<PageLoading label={dict.checkout.confirmRetrieving} />}>
         <OrderConfirmation />
       </Suspense>
     </>

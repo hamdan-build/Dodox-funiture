@@ -7,11 +7,18 @@ import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { SearchOverlay } from "@/components/layout/search-overlay";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { StorefrontChrome } from "@/components/layout/storefront-chrome";
 import { CartDrawer } from "@/components/cart/cart-drawer";
-import { StoreHydrator } from "@/components/store-hydrator";
 import { ToastRegion } from "@/components/ui/toast-region";
+import { ThemeProvider } from "@/components/providers/theme-provider";
+import { I18nProvider } from "@/components/providers/i18n-provider";
 import { siteConfig } from "@/data/site";
+import { LOCALE_DEFINITIONS } from "@/lib/i18n";
+import { getRequestLocale } from "@/lib/i18n/server";
 import { organizationJsonLd } from "@/lib/seo";
+import { THEME_INIT_SCRIPT } from "@/lib/theme/config";
+import { getRequestThemePreference } from "@/lib/theme/server";
+import { cn } from "@/lib/utils";
 
 const inter = localFont({
   src: "../public/fonts/inter-var.woff2",
@@ -67,7 +74,7 @@ export const metadata: Metadata = {
     "Rwanda furniture",
     "handcrafted furniture",
     "luxury furniture Rwanda",
-    "DODOX Furniture",
+    "Xirel Furniture",
   ],
   alternates: { canonical: "/" },
   openGraph: {
@@ -82,7 +89,7 @@ export const metadata: Metadata = {
         url: "/images/hero/hero-living-room.jpg",
         width: 1672,
         height: 941,
-        alt: "A warm Kigali living room furnished with DODOX pieces",
+        alt: "A warm Kigali living room furnished with Xirel pieces",
       },
     ],
   },
@@ -100,40 +107,69 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f2e8",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f2e8" },
+    { media: "(prefers-color-scheme: dark)", color: "#171512" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const [locale, themePreference] = await Promise.all([
+    getRequestLocale(),
+    getRequestThemePreference(),
+  ]);
+  const htmlLang = LOCALE_DEFINITIONS[locale].htmlLang;
+
   return (
-    <html lang="en-RW" className={`${inter.variable} ${cormorant.variable}`}>
-      <body>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-3 focus:text-[11px] focus:uppercase focus:tracking-[0.16em] focus:text-ivory"
-        >
-          Skip to content
-        </a>
-        <StoreHydrator />
-        <AnnouncementBar />
-        <SiteHeader />
-        <main id="main-content" className="min-h-[60vh]">
-          {children}
-        </main>
-        <SiteFooter />
-        <MobileTabBar />
-        <CartDrawer />
-        <SearchOverlay />
-        <MobileNav />
-        <ToastRegion />
+    <html
+      lang={htmlLang}
+      data-theme={themePreference}
+      className={cn(
+        themePreference === "dark" && "dark",
+        inter.variable,
+        cormorant.variable,
+      )}
+      suppressHydrationWarning
+    >
+      <head>
         <script
-          type="application/ld+json"
-          // Organization structured data for search engines.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          id="dodox-theme-init"
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
         />
+      </head>
+      <body>
+        <ThemeProvider initialTheme={themePreference}>
+          <I18nProvider initialLocale={locale}>
+            <StorefrontChrome
+              announcement={<AnnouncementBar />}
+              header={<SiteHeader />}
+              footer={<SiteFooter />}
+              overlays={
+                <>
+                  <MobileTabBar />
+                  <CartDrawer />
+                  <SearchOverlay />
+                  <MobileNav />
+                </>
+              }
+              jsonLdScript={
+                <script
+                  type="application/ld+json"
+                  dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(organizationJsonLd),
+                  }}
+                />
+              }
+            >
+              {children}
+            </StorefrontChrome>
+            <ToastRegion />
+          </I18nProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
