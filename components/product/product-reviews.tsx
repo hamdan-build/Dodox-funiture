@@ -27,7 +27,7 @@ export async function ProductReviews({ product }: { product: Product }) {
                 </span>
                 <div>
                   <StarRating rating={average} showValue={false} size={13} />
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.1em] text-fg-muted">
+                  <p className="mt-1 text-[11px] uppercase tracking-[0.1em] text-fg-muted">
                     {f(
                       reviews.length === 1
                         ? dict.product.reviewsCountSingular
@@ -55,7 +55,7 @@ export async function ProductReviews({ product }: { product: Product }) {
                 <div className="space-y-2.5">
                   {histogram.map((row) => (
                     <div key={row.star} className="flex items-center gap-3">
-                      <span className="w-12 text-[10px] text-fg-muted">
+                      <span className="w-12 text-[11px] text-fg-muted">
                         {f(dict.product.reviewsStarLabel, { star: row.star })}
                       </span>
                       <div className="h-1.5 flex-1 bg-bg-raised">
@@ -64,7 +64,7 @@ export async function ProductReviews({ product }: { product: Product }) {
                           style={{ width: `${row.percentage}%` }}
                         />
                       </div>
-                      <span className="w-5 text-right text-[10px] tabular-nums text-fg-muted">
+                      <span className="w-5 text-right text-[11px] tabular-nums text-fg-muted">
                         {row.count}
                       </span>
                     </div>
@@ -99,7 +99,7 @@ export async function ProductReviews({ product }: { product: Product }) {
                           />
                         ))}
                       </span>
-                      <span className="text-[9px] text-fg-muted">
+                      <span className="text-[11px] text-fg-muted">
                         {review.date}
                       </span>
                     </div>
@@ -111,17 +111,17 @@ export async function ProductReviews({ product }: { product: Product }) {
                     </blockquote>
                     <figcaption className="mt-4 flex items-center justify-between gap-2 border-t border-border-default pt-3">
                       <div>
-                        <p className="text-[10px] font-medium text-fg-primary">
+                        <p className="text-[11px] font-medium text-fg-primary">
                           {review.author}
                         </p>
-                        <p className="text-[9px] text-fg-muted">
+                        <p className="text-[11px] text-fg-muted">
                           {f(dict.product.reviewsVerifiedBuyer, {
                             location: review.location,
                           })}
                         </p>
                       </div>
                       {review.tag ? (
-                        <span className="inline-flex items-center gap-1 bg-bg-raised px-1.5 py-1 text-[8px] uppercase tracking-[0.08em] text-fg-secondary">
+                        <span className="inline-flex items-center gap-1 bg-bg-raised px-1.5 py-1 text-[11px] uppercase tracking-[0.08em] text-fg-secondary">
                           <BadgeCheck
                             size={9}
                             strokeWidth={1.6}

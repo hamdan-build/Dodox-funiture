@@ -49,13 +49,13 @@ export function MobileNav() {
       <div className="flex flex-col justify-between px-6 py-6">
         <div className="space-y-4 border-b border-border-default pb-5">
           <div>
-            <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-fg-muted">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-muted">
               {dict.common.languageLabel}
             </p>
             <LanguageSwitcher variant="segmented" />
           </div>
           <div>
-            <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-fg-muted">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-muted">
               {dict.common.themeLabel}
             </p>
             <ThemeSwitcher variant="segmented" />
@@ -118,7 +118,7 @@ export function MobileNav() {
             />
             {siteConfig.contact.phone}
           </a>
-          <p className="mt-2 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
+          <p className="mt-2 text-[11px] uppercase tracking-[0.12em] text-fg-muted">
             {siteConfig.contact.showroomHours}
           </p>
         </div>

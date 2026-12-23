@@ -50,7 +50,7 @@ export async function Standard() {
               <h3 className="mt-5 font-display text-[21px] leading-tight text-fg-primary">
                 {item.title}
               </h3>
-              <p className="mt-2.5 text-[11.5px] leading-relaxed text-fg-muted">
+              <p className="mt-2.5 text-[12px] leading-relaxed text-fg-muted">
                 {item.description}
               </p>
             </div>

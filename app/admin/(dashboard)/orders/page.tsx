@@ -145,8 +145,8 @@ export default function AdminOrdersPage() {
         <AdminEmptyState title={o.emptyTitle} description={o.emptyDesc} />
       ) : (
         <div className="overflow-x-auto border border-border-default bg-bg-card">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-border-default bg-bg-raised/60 text-[10px] uppercase tracking-[0.16em] text-fg-muted">
+          <table className="w-full min-w-[720px] text-left text-xs">
+            <thead className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
               <tr>
                 <th className="px-4 py-3">{dict.admin.dashboard.colReference}</th>
                 <th className="px-4 py-3">{dict.admin.dashboard.colClient}</th>

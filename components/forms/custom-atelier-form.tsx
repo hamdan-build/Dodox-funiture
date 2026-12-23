@@ -192,7 +192,7 @@ export function CustomAtelierForm() {
             [dict.forms.atelier.summaryContact, submitted.contactPreference],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+              <dt className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {label}
               </dt>
               <dd className="mt-1 text-[12px] text-fg-primary">{value}</dd>
@@ -201,7 +201,7 @@ export function CustomAtelierForm() {
         </dl>
 
         <div className="mt-5 border border-border-default bg-bg-input p-4">
-          <p className="text-[10.5px] leading-relaxed text-fg-muted">
+          <p className="text-[11px] leading-relaxed text-fg-muted">
             <strong className="font-medium text-fg-primary">
               {dict.forms.atelier.workflowStrong}
             </strong>{" "}
@@ -238,7 +238,7 @@ export function CustomAtelierForm() {
         <h2 className="font-display text-2xl text-fg-primary">
           {dict.forms.atelier.briefHeading}
         </h2>
-        <span className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+        <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
           {dict.forms.atelier.stepLabel}
         </span>
       </div>
@@ -365,7 +365,7 @@ export function CustomAtelierForm() {
               className="flex h-20 w-20 flex-col items-center justify-center gap-1 border border-dashed border-border-strong bg-bg-input text-fg-muted transition-colors hover:border-accent hover:text-accent"
             >
               <ImagePlus size={16} strokeWidth={1.4} aria-hidden="true" />
-              <span className="text-[8px] uppercase tracking-[0.08em]">
+              <span className="text-[11px] uppercase tracking-[0.08em]">
                 {dict.forms.atelier.addImage}
               </span>
             </button>
@@ -379,7 +379,7 @@ export function CustomAtelierForm() {
             onChange={(event) => handleFiles(event.target.files)}
           />
         </div>
-        <p className="mt-1.5 flex items-center gap-1.5 text-[10px] text-fg-muted">
+        <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-fg-muted">
           <Paperclip size={10} strokeWidth={1.5} aria-hidden="true" />
           {dict.forms.atelier.refImagesHint}
         </p>
@@ -441,7 +441,7 @@ export function CustomAtelierForm() {
           </>
         )}
       </button>
-      <p className="mt-2.5 text-center text-[9.5px] leading-relaxed text-fg-muted">
+      <p className="mt-2.5 text-center text-[11px] leading-relaxed text-fg-muted">
         {dict.forms.atelier.footerNote}
       </p>
     </form>

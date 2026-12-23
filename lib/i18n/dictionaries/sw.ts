@@ -1262,6 +1262,7 @@ export const swDictionary: Dictionary = {
       sendResetLink: "Tuma kiungo cha kuweka upya",
       resetEyebrow: "Kubadilisha Nenosiri",
       resetTitle: "Chagua Nenosiri Jipya",
+      resetPageDesc: "Weka nenosiri jipya kwa akaunti yako ya wafanyakazi wa Xirel.",
       resetSuccessBody:
         "Nenosiri lako limebadilishwa na vipindi vya awali vimefungwa.",
       signInWithNew: "Ingia kwa nenosiri jipya",

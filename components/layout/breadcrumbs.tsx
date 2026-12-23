@@ -26,7 +26,7 @@ export function Breadcrumbs({
     <nav
       aria-label={dict.nav.breadcrumbsAria}
       className={cn(
-        "flex flex-wrap items-center gap-1.5 text-[10px] uppercase tracking-[0.16em]",
+        "flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-[0.16em]",
         isPhotoDark ? "text-cream/65" : "text-fg-muted",
         className,
       )}

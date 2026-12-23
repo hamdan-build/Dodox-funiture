@@ -66,7 +66,7 @@ export function CartDrawer() {
                 {formatRwf(totals.total)}
               </span>
             </div>
-            <p className="text-[10px] text-fg-muted">
+            <p className="text-[11px] text-fg-muted">
               {dict.cart.drawerVatNote}
             </p>
             <Link
@@ -145,7 +145,7 @@ export function CartDrawer() {
                     <button
                       type="button"
                       onClick={() => removeItem(item.key)}
-                      className="text-[9px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-accent"
+                      className="text-[11px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-accent"
                       aria-label={f(dict.cart.drawerRemoveAria, {
                         name: item.name,
                       })}
@@ -153,7 +153,7 @@ export function CartDrawer() {
                       {dict.common.remove}
                     </button>
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-fg-muted">
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-fg-muted">
                     {variantSummary(item.selections) || item.name}
                   </p>
                   <div className="mt-2 flex items-center justify-between gap-2">
@@ -171,7 +171,7 @@ export function CartDrawer() {
                       {formatRwf(item.unitPrice * item.quantity)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[9px] uppercase tracking-[0.1em] text-fg-muted">
+                  <p className="mt-1.5 text-[11px] uppercase tracking-[0.1em] text-fg-muted">
                     {item.leadTime}
                   </p>
                 </div>

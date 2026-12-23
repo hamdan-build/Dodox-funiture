@@ -22,6 +22,8 @@ export function buildMetadata({
 }: SeoOptions): Metadata {
   const url = `${siteConfig.url}${path}`;
   const fullTitle = path === "/" ? title : `${title} · ${siteConfig.name}`;
+  // Social scrapers require an absolute image URL; keep relative paths in code.
+  const imageUrl = image.startsWith("http") ? image : `${siteConfig.url}${image}`;
 
   return {
     title: { absolute: fullTitle },
@@ -36,11 +38,10 @@ export function buildMetadata({
       siteName: siteConfig.name,
       locale: siteConfig.locale,
       type,
+      // No width/height: routes pass images of varying sizes; scrapers infer dimensions.
       images: [
         {
-          url: image,
-          width: 1672,
-          height: 941,
+          url: imageUrl,
           alt: "Xirel Furniture — handcrafted interiors in Kigali",
         },
       ],
@@ -49,7 +50,7 @@ export function buildMetadata({
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [image],
+      images: [imageUrl],
     },
   };
 }

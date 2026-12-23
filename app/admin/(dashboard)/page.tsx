@@ -182,7 +182,7 @@ export default async function AdminDashboardPage() {
             </div>
             <Link
               href="/admin/orders"
-              className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] text-accent hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-accent hover:underline"
             >
               {d.allOrders} <ArrowRight size={11} aria-hidden="true" />
             </Link>
@@ -197,8 +197,8 @@ export default async function AdminDashboardPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[12px]">
-                <thead className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+              <table className="w-full min-w-[720px] text-left text-[12px]">
+                <thead className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   <tr>
                     <th className="px-4 py-3">{d.colReference}</th>
                     <th className="px-4 py-3">{d.colClient}</th>
@@ -224,7 +224,7 @@ export default async function AdminDashboardPage() {
                       <td className="px-4 py-3">
                         <p className="text-fg-primary">{ord.customerName}</p>
                         {ord.customerEmail ? (
-                          <p className="text-[10.5px] text-fg-muted">
+                          <p className="text-[11px] text-fg-muted">
                             {ord.customerEmail}
                           </p>
                         ) : null}
@@ -277,7 +277,7 @@ export default async function AdminDashboardPage() {
               </div>
               <Link
                 href="/admin/inventory"
-                className="text-[10px] uppercase tracking-[0.14em] text-accent hover:underline"
+                className="text-[11px] uppercase tracking-[0.14em] text-accent hover:underline"
               >
                 {d.manageStock}
               </Link>
@@ -298,11 +298,11 @@ export default async function AdminDashboardPage() {
                       >
                         {item.productName}
                       </Link>
-                      <p className="text-[10.5px] text-fg-muted">
+                      <p className="text-[11px] text-fg-muted">
                         SKU {item.sku} · {item.threshold}
                       </p>
                     </div>
-                    <span className="shrink-0 border border-status-error-border bg-status-error-bg px-2.5 py-1 text-[10px] font-medium tabular-nums text-status-error-fg">
+                    <span className="shrink-0 border border-status-error-border bg-status-error-bg px-2.5 py-1 text-[11px] font-medium tabular-nums text-status-error-fg">
                       {f(d.availShort, {
                         count: item.available,
                       })}
@@ -326,7 +326,7 @@ export default async function AdminDashboardPage() {
               </h2>
               <Link
                 href="/admin/enquiries/atelier"
-                className="text-[10px] uppercase tracking-[0.14em] text-accent hover:underline"
+                className="text-[11px] uppercase tracking-[0.14em] text-accent hover:underline"
               >
                 {d.openInbox}
               </Link>
@@ -395,7 +395,7 @@ export default async function AdminDashboardPage() {
                     <p className="font-medium text-fg-primary">
                       {tp.productName}
                     </p>
-                    <p className="text-[10.5px] text-fg-muted">
+                    <p className="text-[11px] text-fg-muted">
                       {f(d.unitsConfirmed, {
                         count: tp.unitsOrdered,
                       })}
@@ -424,7 +424,34 @@ export default async function AdminDashboardPage() {
           {data.salesTrends.length === 0 ? (
             <p className="mt-5 text-[12px] text-fg-muted">{d.noTrendsYet}</p>
           ) : (
-            <div className="mt-4 space-y-2.5">
+            <>
+              <div
+                className="mt-5 flex h-36 items-end gap-1.5 border-b border-border-subtle pb-px"
+                role="img"
+                aria-label={d.dailyActivityTitle}
+              >
+                {(() => {
+                  const maxValue = Math.max(
+                    ...data.salesTrends.map((t) => t.confirmedValue),
+                    1,
+                  );
+                  return data.salesTrends.map((day) => {
+                    const heightPct =
+                      day.confirmedValue > 0
+                        ? Math.max((day.confirmedValue / maxValue) * 100, 3)
+                        : 0;
+                    return (
+                      <div
+                        key={`bar-${day.date}`}
+                        title={`${day.date} · ${formatRwf(day.confirmedValue)}`}
+                        className="min-w-0 flex-1 bg-chart-1"
+                        style={{ height: `${heightPct}%` }}
+                      />
+                    );
+                  });
+                })()}
+              </div>
+              <div className="mt-4 space-y-2.5">
               {data.salesTrends.map((day) => (
                 <div
                   key={day.date}
@@ -442,13 +469,14 @@ export default async function AdminDashboardPage() {
                     <span className="font-medium text-fg-primary">
                       {formatRwf(day.confirmedValue)} {d.confirmedShort}
                     </span>
-                    <span className="ml-2 text-[10.5px] text-fg-muted">
+                    <span className="ml-2 text-[11px] text-fg-muted">
                       ({formatRwf(day.requestValue)} {d.pendingShort})
                     </span>
                   </div>
                 </div>
               ))}
-            </div>
+              </div>
+            </>
           )}
         </section>
       </div>

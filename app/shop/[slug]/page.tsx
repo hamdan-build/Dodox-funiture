@@ -143,7 +143,7 @@ export default async function ProductPage({
             {badges.map((badge) => (
               <span
                 key={badge}
-                className="bg-peach px-2.5 py-1 text-[8px] uppercase tracking-[0.14em] text-peach-ink"
+                className="bg-peach px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-peach-ink"
               >
                 {badge}
               </span>
@@ -173,7 +173,7 @@ export default async function ProductPage({
                   <p className="font-display text-[18px] leading-tight text-fg-primary">
                     {dict.product.conciergeCardTitle}
                   </p>
-                  <p className="mt-1 max-w-sm text-[10.5px] leading-relaxed text-fg-muted">
+                  <p className="mt-1 max-w-sm text-[11px] leading-relaxed text-fg-muted">
                     {dict.product.conciergeCardDesc}
                   </p>
                 </div>
@@ -206,7 +206,7 @@ export default async function ProductPage({
             <div className="mt-5 grid grid-cols-2 gap-3">
               {product.dimensions.slice(0, 4).map((row) => (
                 <div key={row.label} className="border-l border-accent/40 pl-3">
-                  <p className="text-[9px] uppercase tracking-[0.12em] text-fg-muted">
+                  <p className="text-[11px] uppercase tracking-[0.12em] text-fg-muted">
                     {row.label}
                   </p>
                   <p className="mt-1 text-[13px] text-fg-primary">{row.value}</p>
@@ -217,7 +217,7 @@ export default async function ProductPage({
               {product.colors.map((color) => (
                 <span
                   key={color.name}
-                  className="inline-flex items-center gap-2 border border-border-default bg-bg-card px-2.5 py-1.5 text-[9px] uppercase tracking-[0.1em] text-fg-secondary"
+                  className="inline-flex items-center gap-2 border border-border-default bg-bg-card px-2.5 py-1.5 text-[11px] uppercase tracking-[0.1em] text-fg-secondary"
                 >
                   <span
                     className="h-3 w-3 rounded-full border border-border-strong/30"
@@ -354,7 +354,7 @@ export default async function ProductPage({
           </div>
           <div className="flex flex-col gap-3 border border-border-default bg-bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {dict.product.speakAtelier}
               </p>
               <a
@@ -391,7 +391,7 @@ export default async function ProductPage({
         />
         <div className="absolute inset-0 bg-espresso/55" />
         <div className="container-shell relative flex h-full flex-col items-center justify-center text-center">
-          <p className="text-[9px] uppercase tracking-[0.24em] text-cream/75">
+          <p className="text-[11px] uppercase tracking-[0.24em] text-cream/75">
             {dict.product.promiseEyebrow}
           </p>
           <p className="mt-3 max-w-xl font-display text-3xl text-cream">

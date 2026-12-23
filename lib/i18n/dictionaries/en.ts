@@ -1251,6 +1251,7 @@ export const enDictionary = {
       sendResetLink: "Send reset link",
       resetEyebrow: "Password Rotation",
       resetTitle: "Choose a New Password",
+      resetPageDesc: "Set a new password for your Xirel staff account.",
       resetSuccessBody:
         "Your staff password has been updated and previous sessions revoked.",
       signInWithNew: "Sign in with new password",

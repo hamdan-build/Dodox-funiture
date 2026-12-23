@@ -48,7 +48,7 @@ export function Price({
         </span>
       ) : null}
       {showBadge && discount > 0 ? (
-        <span className="bg-peach px-2 py-1 text-[9px] font-medium uppercase tracking-[0.12em] text-peach-ink">
+        <span className="bg-peach px-2 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-peach-ink">
           {f(dict.product.savePercent, { percent: discount })}
         </span>
       ) : null}

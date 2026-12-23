@@ -52,7 +52,7 @@ export async function CuratedSpaces({
           </p>
           <Link
             href="/shop"
-            className="link-underline mt-3 hidden text-[10px] sm:inline-flex"
+            className="link-underline mt-3 hidden text-[11px] sm:inline-flex"
           >
             {dict.home.spacesViewFull}
             <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
@@ -79,14 +79,14 @@ export async function CuratedSpaces({
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-espresso/88 via-espresso/28 to-transparent opacity-90 transition-opacity duration-500 group-hover:opacity-100" />
             <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 lg:p-6">
-              <p className="text-[8px] uppercase tracking-[0.22em] text-cream/70 sm:text-[9px]">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-cream/70 sm:text-[11px]">
                 {space.eyebrow}
               </p>
               <h3 className="mt-1.5 font-display text-[22px] leading-tight text-cream sm:text-[26px]">
                 {space.title}
               </h3>
               <div className="mt-1 flex items-end justify-between gap-3">
-                <p className="max-w-[85%] line-clamp-2 text-[10px] leading-relaxed text-cream/75 sm:text-[11px]">
+                <p className="max-w-[85%] line-clamp-2 text-[11px] leading-relaxed text-cream/75 sm:text-[11px]">
                   {space.blurb}
                 </p>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-cream/35 text-cream transition-all duration-500 group-hover:border-cream group-hover:bg-cream group-hover:text-espresso">
@@ -105,7 +105,7 @@ export async function CuratedSpaces({
 
       <Link
         href="/shop"
-        className="link-underline mt-8 inline-flex text-[10px] sm:hidden"
+        className="link-underline mt-8 inline-flex text-[11px] sm:hidden"
       >
         {dict.home.spacesViewFull}
         <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />

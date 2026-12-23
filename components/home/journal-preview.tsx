@@ -21,7 +21,7 @@ export async function JournalPreview() {
           title={dict.home.journalTitle}
           description={dict.home.journalDescription}
           action={
-            <Link href="/journal" className="link-underline text-[10px]">
+            <Link href="/journal" className="link-underline text-[11px]">
               {dict.home.journalViewAll}
               <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
             </Link>
@@ -42,7 +42,7 @@ export async function JournalPreview() {
                   />
                 </div>
                 <div className="mt-4">
-                  <p className="flex items-center gap-2 text-[9px] uppercase tracking-[0.16em] text-fg-muted">
+                  <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
                     <span className="text-accent">{post.category}</span>
                     <span
                       className="h-2.5 w-px bg-border-default"
@@ -60,7 +60,7 @@ export async function JournalPreview() {
                   <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-fg-muted">
                     {post.excerpt}
                   </p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-[9px] uppercase tracking-[0.16em] text-fg-secondary">
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-fg-secondary">
                     {post.readTime}
                     <ArrowRight
                       size={11}

@@ -126,7 +126,7 @@ export function SiteFooter() {
 
           {columns.map((column) => (
             <div key={column.heading}>
-              <h3 className="text-[10px] font-medium uppercase tracking-[0.2em] text-fg-muted">
+              <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-fg-muted">
                 {column.heading}
               </h3>
               <ul className="mt-5 space-y-2.5">
@@ -159,7 +159,7 @@ export function SiteFooter() {
           <p>
             {f(dict.nav.footerCopyright, { year, name: siteConfig.name })}
           </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[10px] uppercase tracking-[0.16em]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] uppercase tracking-[0.16em]">
             <span>
               {f(dict.nav.footerCraftedIn, {
                 city: siteConfig.contact.city,

@@ -264,7 +264,7 @@ export default function AdminCustomerDetailPage() {
                     key={addr.id}
                     className="border border-border-default bg-bg-input p-3.5 text-[12px]"
                   >
-                    <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-accent">
+                    <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-accent">
                       <MapPin size={12} aria-hidden="true" /> {addr.label}
                     </p>
                     <p className="mt-1 font-medium text-fg-primary">
@@ -318,7 +318,7 @@ export default function AdminCustomerDetailPage() {
                   className="border border-border-default bg-bg-input p-3 text-[12px]"
                 >
                   <p className="text-fg-primary">{n.note}</p>
-                  <p className="mt-1 text-[10.5px] text-fg-muted">
+                  <p className="mt-1 text-[11px] text-fg-muted">
                     {n.authorEmail ?? "Concierge"} ·{" "}
                     {formatDateTime(n.createdAt)}
                   </p>
@@ -334,7 +334,7 @@ export default function AdminCustomerDetailPage() {
           </h2>
           <form onSubmit={handleSaveProfile} className="mt-4 space-y-3.5">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {dict.checkout.firstName}
               </span>
               <input
@@ -345,7 +345,7 @@ export default function AdminCustomerDetailPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {dict.checkout.lastName}
               </span>
               <input
@@ -356,7 +356,7 @@ export default function AdminCustomerDetailPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {dict.checkout.telephone}
               </span>
               <input
@@ -368,7 +368,7 @@ export default function AdminCustomerDetailPage() {
             </label>
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {dict.checkout.city}
                 </span>
                 <input
@@ -379,7 +379,7 @@ export default function AdminCustomerDetailPage() {
                 />
               </label>
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {dict.checkout.district}
                 </span>
                 <input

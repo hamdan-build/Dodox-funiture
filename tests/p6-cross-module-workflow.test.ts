@@ -544,6 +544,10 @@ describe("P6 Workflow D — business identity across storefront, admin and comms
       "components/layout/site-footer.tsx",
       "app/layout.tsx",
       "app/admin/login/page.tsx",
+      "components/admin/auth/login-view.tsx",
+      "components/admin/auth/forgot-password-view.tsx",
+      "components/admin/auth/reset-password-view.tsx",
+      "components/admin/auth/bootstrap-view.tsx",
       "lib/server/email/templates.ts",
       "lib/i18n/dictionaries/en.ts",
     ];
@@ -567,8 +571,13 @@ describe("P6 Workflow D — business identity across storefront, admin and comms
     expect(readFileSync("components/ui/logo.tsx", "utf8")).toContain(
       "siteConfig",
     );
+    // The login surface was split into a server page (metadata) + client
+    // view; the brand eyebrow lives in the view that renders the screen.
+    expect(
+      readFileSync("components/admin/auth/login-view.tsx", "utf8"),
+    ).toContain("brandEyebrow");
     expect(readFileSync("app/admin/login/page.tsx", "utf8")).toContain(
-      "brandEyebrow",
+      "noIndex: true",
     );
   });
 });

@@ -142,7 +142,7 @@ export function TrackOrderForm() {
             )}
           </button>
           <div className="mt-4 border border-border-default bg-bg-input p-3.5">
-            <p className="text-[10px] leading-relaxed text-fg-muted">
+            <p className="text-[11px] leading-relaxed text-fg-muted">
               <strong className="font-medium text-fg-primary">
                 {dict.forms.trackOrder.verifiedLookupStrong}
               </strong>{" "}
@@ -152,7 +152,7 @@ export function TrackOrderForm() {
         </form>
 
         <div className="mt-3 border border-border-default bg-bg-raised/60 p-4">
-          <p className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+          <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
             {dict.forms.trackOrder.needHelp}
           </p>
           <p className="mt-1 text-[11px] leading-relaxed text-fg-secondary">
@@ -192,14 +192,14 @@ export function TrackOrderForm() {
                 <p className="mt-1 font-display text-2xl tracking-[0.04em] text-fg-primary">
                   {order.reference}
                 </p>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.1em] text-fg-muted">
+                <p className="mt-1 text-[11px] uppercase tracking-[0.1em] text-fg-muted">
                   {f(dict.forms.trackOrder.placedBy, {
                     date: formatDate(order.createdAt),
                     name: `${order.customer.firstName} ${order.customer.lastName}`,
                   })}
                 </p>
               </div>
-              <span className="bg-peach px-2.5 py-1 text-[9px] uppercase tracking-[0.12em] text-peach-ink">
+              <span className="bg-peach px-2.5 py-1 text-[11px] uppercase tracking-[0.12em] text-peach-ink">
                 {translateStatus(dict, order.status)}
               </span>
             </div>
@@ -253,7 +253,7 @@ export function TrackOrderForm() {
                         >
                           {stage.title}
                         </p>
-                        <p className="mt-0.5 text-[10.5px] leading-relaxed text-fg-muted">
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-fg-muted">
                           {stage.description}
                         </p>
                       </div>
@@ -265,7 +265,7 @@ export function TrackOrderForm() {
 
             {order.statusHistory && order.statusHistory.length > 0 ? (
               <div className="mt-5 border-t border-border-default pt-4">
-                <p className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {dict.forms.trackOrder.conciergeUpdates}
                 </p>
                 <ul className="mt-2.5 space-y-2">
@@ -275,7 +275,7 @@ export function TrackOrderForm() {
                       className="border-l border-accent/55 pl-3 text-[11px]"
                     >
                       <p className="text-fg-secondary">{ev.note}</p>
-                      <p className="text-[9.5px] text-fg-muted">
+                      <p className="text-[11px] text-fg-muted">
                         {formatDate(ev.createdAt)}
                       </p>
                     </li>
@@ -285,7 +285,7 @@ export function TrackOrderForm() {
             ) : null}
 
             <div className="mt-4 border-t border-border-default pt-4">
-              <p className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {dict.forms.trackOrder.requestSummary}
               </p>
               <ul className="mt-2 space-y-1.5">
@@ -305,7 +305,7 @@ export function TrackOrderForm() {
                 ))}
               </ul>
               <div className="mt-3 flex items-center justify-between border-t border-border-default pt-2.5">
-                <span className="text-[9px] uppercase tracking-[0.12em] text-fg-muted">
+                <span className="text-[11px] uppercase tracking-[0.12em] text-fg-muted">
                   {dict.forms.trackOrder.totalRequest}
                 </span>
                 <span className="font-display text-xl tabular-nums text-fg-primary">
@@ -324,7 +324,7 @@ export function TrackOrderForm() {
             </p>
             <Link
               href="/contact"
-              className="mt-4 text-[10px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
+              className="mt-4 text-[11px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
             >
               {dict.forms.trackOrder.askConcierge}
             </Link>

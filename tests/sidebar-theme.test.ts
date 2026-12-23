@@ -51,12 +51,13 @@ describe("Admin Sidebar — Light, Dark & System Theme Architecture & Accessibil
     const darkBlock = extractBlock(globalsCss, "html.dark");
     const themeInlineBlock = extractBlock(globalsCss, "@theme inline");
 
-    // Light mode must use DODOX parchment/ivory surfaces, dark ink text, bronze accents & warm dividers
+    // Light mode must use Xirel parchment/ivory surfaces, dark timber ink text, oak accents & warm dividers
+    // (ivory reconciled to brand #f3efe5, ink to brand timber #292820 — see DESIGN.md)
     expect(getVar(lightBlock, "--surface-sidebar")).toBe("#fbf8f1");
-    expect(getVar(lightBlock, "--surface-sidebar-footer")).toBe("#f7f2e8");
+    expect(getVar(lightBlock, "--surface-sidebar-footer")).toBe("#f3efe5");
     expect(getVar(lightBlock, "--surface-sidebar-hover")).toBe("#efe6d5");
     expect(getVar(lightBlock, "--surface-sidebar-active")).toBe("#f1e4d3");
-    expect(getVar(lightBlock, "--fg-sidebar")).toBe("#221e19");
+    expect(getVar(lightBlock, "--fg-sidebar")).toBe("#292820");
     expect(getVar(lightBlock, "--fg-sidebar-secondary")).toBe("#4c443a");
     expect(getVar(lightBlock, "--fg-sidebar-muted")).toBe("#6e5539");
     expect(getVar(lightBlock, "--fg-sidebar-icon")).toBe("#6e5539");

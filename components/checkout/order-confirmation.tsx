@@ -21,6 +21,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { siteConfig, whatsappLink } from "@/data/site";
 import { fetchVerifiedOrder } from "@/lib/orders";
 import { isDynamicMediaSrc } from "@/lib/utils";
+import { sweepPage } from "@/components/liquid-glass";
 import type { OrderRecord } from "@/types";
 
 export function OrderConfirmation() {
@@ -60,14 +61,32 @@ export function OrderConfirmation() {
       setLoaded(true);
       return;
     }
-    fetchVerifiedOrder({
+    // The order fetch doubles as the Liquid Glass sweep's `work` (Phase 4's
+    // single order-confirmation transition): the wave gathers while the record
+    // loads and crosses as the page settles. sweepPage returns false under
+    // reduced motion / without WebGL / without view transitions — the page then
+    // behaves exactly as before. A rejected fetch now lands on the existing
+    // verify-failure state instead of an endless skeleton.
+    const work = fetchVerifiedOrder({
       reference,
       trackingToken: tokenParam,
-    }).then((found) => {
-      if (!cancelled) {
-        setOrder(found);
-        setLoaded(true);
-      }
+    })
+      .then((found) => {
+        if (!cancelled) {
+          setOrder(found);
+          setLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoaded(true);
+        }
+      });
+    sweepPage({
+      at: { x: window.innerWidth / 2, y: window.innerHeight * 0.42 },
+      from: "center",
+      work,
+      change: () => undefined,
     });
     return () => {
       cancelled = true;
@@ -99,7 +118,7 @@ export function OrderConfirmation() {
           secondary={
             <Link
               href="/shop"
-              className="text-[10px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
+              className="text-[11px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
             >
               {dict.checkout.confirmReturnCollection}
             </Link>
@@ -134,13 +153,13 @@ export function OrderConfirmation() {
           </p>
 
           <div className="mx-auto mt-6 flex max-w-md flex-col items-center gap-1 border border-border-default bg-bg-app px-5 py-4">
-            <span className="text-[9px] uppercase tracking-[0.16em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.16em] text-fg-muted">
               {dict.checkout.confirmRefLabel}
             </span>
             <span className="font-display text-2xl tracking-[0.08em] text-fg-primary">
               {order.reference}
             </span>
-            <span className="text-[9px] uppercase tracking-[0.1em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.1em] text-fg-muted">
               {f(dict.checkout.confirmPlacedOn, {
                 date: formatDate(order.createdAt),
               })}
@@ -225,7 +244,7 @@ export function OrderConfirmation() {
                       >
                         {line.name}
                       </Link>
-                      <p className="truncate text-[10px] text-fg-muted">
+                      <p className="truncate text-[11px] text-fg-muted">
                         {line.variantSummary} ·{" "}
                         {f(dict.checkout.qtyShort, { qty: line.quantity })}
                       </p>
@@ -258,11 +277,11 @@ export function OrderConfirmation() {
                 <br />
                 {order.customer.phone} · {order.customer.email}
               </p>
-              <p className="mt-2 text-[10px] uppercase tracking-[0.1em] text-fg-muted">
+              <p className="mt-2 text-[11px] uppercase tracking-[0.1em] text-fg-muted">
                 {deliveryLabel}
               </p>
               {order.customer.notes ? (
-                <p className="mt-2 border-t border-border-default pt-2 text-[10.5px] leading-relaxed text-fg-muted">
+                <p className="mt-2 border-t border-border-default pt-2 text-[11px] leading-relaxed text-fg-muted">
                   {f(dict.checkout.confirmNotesPrefix, {
                     notes: order.customer.notes,
                   })}
@@ -322,7 +341,7 @@ export function OrderConfirmation() {
                   </span>
                 </div>
                 <div className="flex items-end justify-between pt-1">
-                  <span className="text-[9px] uppercase tracking-[0.12em] text-fg-muted">
+                  <span className="text-[11px] uppercase tracking-[0.12em] text-fg-muted">
                     {dict.common.total}
                   </span>
                   <span className="font-display text-2xl tabular-nums text-fg-primary">
@@ -333,13 +352,13 @@ export function OrderConfirmation() {
             </div>
 
             <div className="border border-border-default bg-bg-raised/60 p-4">
-              <p className="text-[10px] leading-relaxed text-fg-secondary">
+              <p className="text-[11px] leading-relaxed text-fg-secondary">
                 {dict.checkout.confirmNoPaymentNote}
               </p>
             </div>
 
             <div className="border border-border-default bg-bg-input p-4">
-              <p className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {dict.nav.atelierConciergeLabel}
               </p>
               <a
@@ -352,7 +371,7 @@ export function OrderConfirmation() {
                 href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex text-[10px] uppercase tracking-[0.12em] text-accent underline decoration-border-default underline-offset-4"
+                className="mt-2 inline-flex text-[11px] uppercase tracking-[0.12em] text-accent underline decoration-border-default underline-offset-4"
               >
                 {dict.checkout.confirmWhatsappCta}
               </a>

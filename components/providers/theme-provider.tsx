@@ -52,7 +52,7 @@ function applyResolvedTheme(
 
   const meta = document.querySelector('meta[name="theme-color"]:not([media])');
   if (meta) {
-    meta.setAttribute("content", resolved === "dark" ? "#171512" : "#f7f2e8");
+    meta.setAttribute("content", resolved === "dark" ? "#171512" : "#f3efe5");
   }
 }
 

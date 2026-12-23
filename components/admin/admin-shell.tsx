@@ -374,7 +374,7 @@ export function AdminShell({
           <span className="font-display text-xl tracking-[0.14em] text-fg-sidebar">
             {siteConfig.wordmark}
           </span>
-          <span className="text-[8.5px] uppercase tracking-[0.26em] text-fg-sidebar-muted">
+          <span className="text-[11px] uppercase tracking-[0.26em] text-fg-sidebar-muted">
             {dict.admin.shell.subtitle}
           </span>
         </Link>
@@ -399,7 +399,7 @@ export function AdminShell({
           if (visibleItems.length === 0) return null;
           return (
             <div key={group.title}>
-              <p className="mb-1.5 px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-fg-sidebar-muted">
+              <p className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-fg-sidebar-muted">
                 {group.title}
               </p>
               <ul className="space-y-0.5">
@@ -444,7 +444,7 @@ export function AdminShell({
         <Link
           href="/"
           target="_blank"
-          className="flex items-center justify-between border border-border-sidebar bg-bg-sidebar px-3 py-2 text-[10px] font-medium uppercase tracking-[0.14em] text-fg-sidebar-secondary transition-colors duration-200 hover:border-sidebar-accent hover:bg-bg-sidebar-hover hover:text-fg-sidebar focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-accent"
+          className="flex items-center justify-between border border-border-sidebar bg-bg-sidebar px-3 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-sidebar-secondary transition-colors duration-200 hover:border-sidebar-accent hover:bg-bg-sidebar-hover hover:text-fg-sidebar focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-accent"
         >
           <span>{dict.admin.shell.publicStorefront}</span>
           <ExternalLink
@@ -458,7 +458,7 @@ export function AdminShell({
             <p className="truncate text-[12px] font-medium text-fg-sidebar">
               {admin.firstName} {admin.lastName}
             </p>
-            <p className="truncate text-[10.5px] text-fg-sidebar-muted">
+            <p className="truncate text-[11px] text-fg-sidebar-muted">
               {primaryRoleLabel}
             </p>
           </div>
@@ -478,7 +478,7 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-screen bg-bg-app text-fg-primary">
+    <div className="min-h-dvh bg-bg-app text-fg-primary">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block">
         {renderSidebarContent()}
       </aside>
@@ -502,7 +502,7 @@ export function AdminShell({
         </div>
       ) : null}
 
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <div className="flex min-h-dvh flex-col lg:pl-64">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border-default bg-bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -586,13 +586,13 @@ export function AdminShell({
               {searchOpen && searchResults ? (
                 <div className="absolute right-0 top-11 z-50 w-80 border border-border-default bg-bg-elevated p-3 shadow-xl sm:w-96">
                   <div className="flex items-center justify-between border-b border-border-default pb-2">
-                    <span className="text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+                    <span className="text-[11px] uppercase tracking-[0.16em] text-fg-muted">
                       {dict.admin.shell.quickJump}
                     </span>
                     <button
                       type="button"
                       onClick={() => setSearchOpen(false)}
-                      className="px-1.5 py-0.5 text-[10px] text-fg-muted transition-colors hover:bg-bg-hover hover:text-fg-primary"
+                      className="px-1.5 py-0.5 text-[11px] text-fg-muted transition-colors hover:bg-bg-hover hover:text-fg-primary"
                     >
                       {dict.common.close}
                     </button>
@@ -601,7 +601,7 @@ export function AdminShell({
                   <div className="max-h-80 space-y-3 overflow-y-auto pt-2 text-[12px]">
                     {searchResults.orders.length > 0 ? (
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.14em] text-accent">
+                        <p className="text-[11px] uppercase tracking-[0.14em] text-accent">
                           {dict.admin.shell.searchOrders}
                         </p>
                         {searchResults.orders.map((ord) => (
@@ -624,7 +624,7 @@ export function AdminShell({
 
                     {searchResults.products.length > 0 ? (
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.14em] text-accent">
+                        <p className="text-[11px] uppercase tracking-[0.14em] text-accent">
                           {dict.admin.shell.searchProducts}
                         </p>
                         {searchResults.products.map((prod) => (
@@ -644,7 +644,7 @@ export function AdminShell({
 
                     {searchResults.customers.length > 0 ? (
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.14em] text-accent">
+                        <p className="text-[11px] uppercase tracking-[0.14em] text-accent">
                           {dict.admin.shell.searchCustomers}
                         </p>
                         {searchResults.customers.map((c) => (
@@ -661,7 +661,7 @@ export function AdminShell({
 
                     {searchResults.enquiries.length > 0 ? (
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.14em] text-accent">
+                        <p className="text-[11px] uppercase tracking-[0.14em] text-accent">
                           {dict.admin.shell.searchEnquiries}
                         </p>
                         {searchResults.enquiries.map((e) => (
@@ -703,7 +703,7 @@ export function AdminShell({
               >
                 <Bell size={15} aria-hidden="true" />
                 {unreadCount > 0 ? (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-semibold text-fg-on-accent">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-fg-on-accent">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 ) : null}
@@ -712,14 +712,14 @@ export function AdminShell({
               {notifOpen ? (
                 <div className="absolute right-0 top-11 z-50 w-80 border border-border-default bg-bg-elevated p-4 shadow-xl sm:w-96">
                   <div className="flex items-center justify-between border-b border-border-default pb-2.5">
-                    <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-fg-primary">
+                    <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-fg-primary">
                       {dict.admin.shell.notifications}
                     </p>
                     {unreadCount > 0 ? (
                       <button
                         type="button"
                         onClick={handleMarkAllRead}
-                        className="text-[10px] text-accent hover:underline"
+                        className="text-[11px] text-accent hover:underline"
                       >
                         {dict.admin.shell.markAllRead}
                       </button>
@@ -764,7 +764,7 @@ export function AdminShell({
 
             {/* Staff Initials Badge */}
             <div className="hidden items-center gap-2 border border-border-default bg-bg-input px-2.5 py-1.5 xl:flex">
-              <span className="flex h-6 w-6 items-center justify-center bg-accent text-[10px] font-medium text-fg-on-accent">
+              <span className="flex h-6 w-6 items-center justify-center bg-accent text-[11px] font-medium text-fg-on-accent">
                 {initials(`${admin.firstName} ${admin.lastName}`)}
               </span>
               <span className="text-[11px] font-medium text-fg-primary">

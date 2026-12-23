@@ -354,7 +354,7 @@ export function ProductEditor({
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-productName">
                   {dict.admin.productEditor.productName} *
                 </label>
                 <input
@@ -364,10 +364,10 @@ export function ProductEditor({
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Imanzi Low-Profile Sofa"
                   className={adminInputClass}
-                />
+                id="pe-productName" />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-urlSlug">
                   {dict.admin.productEditor.urlSlug}
                 </label>
                 <input
@@ -376,12 +376,12 @@ export function ProductEditor({
                   onChange={(e) => setSlug(e.target.value)}
                   placeholder="imanzi-low-profile-sofa"
                   className={`font-mono ${adminInputClass}`}
-                />
+                id="pe-urlSlug" />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-subtitleLabel">
                 {dict.admin.productEditor.subtitleLabel}
               </label>
               <input
@@ -389,11 +389,11 @@ export function ProductEditor({
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
                 className={adminInputClass}
-              />
+              id="pe-subtitleLabel" />
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-editorialDesc">
                 {dict.admin.productEditor.editorialDesc} *
               </label>
               <textarea
@@ -402,11 +402,11 @@ export function ProductEditor({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className={adminTextareaClass}
-              />
+              id="pe-editorialDesc" />
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-craftStory">
                 {dict.admin.productEditor.craftStory}
               </label>
               <textarea
@@ -414,7 +414,7 @@ export function ProductEditor({
                 value={story}
                 onChange={(e) => setStory(e.target.value)}
                 className={adminTextareaClass}
-              />
+              id="pe-craftStory" />
             </div>
           </section>
 
@@ -704,7 +704,7 @@ export function ProductEditor({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-materialsCsv">
                   {dict.admin.productEditor.materialsCsv}
                 </label>
                 <input
@@ -712,10 +712,10 @@ export function ProductEditor({
                   value={materialsText}
                   onChange={(e) => setMaterialsText(e.target.value)}
                   className={adminInputClass}
-                />
+                id="pe-materialsCsv" />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-tagsCsv">
                   {dict.admin.productEditor.tagsCsv}
                 </label>
                 <input
@@ -724,14 +724,14 @@ export function ProductEditor({
                   onChange={(e) => setTagsText(e.target.value)}
                   placeholder="modular, bouclé, hospitality"
                   className={adminInputClass}
-                />
+                id="pe-tagsCsv" />
               </div>
             </div>
 
             {/* Colors */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-swatchesLabel">
                   {dict.admin.productEditor.swatchesLabel}
                 </label>
                 <button
@@ -760,7 +760,7 @@ export function ProductEditor({
                         setColors(next);
                       }}
                       className="h-8 w-8 cursor-pointer border border-border-default bg-bg-input p-0.5"
-                    />
+                    id="pe-swatchesLabel" />
                     <input
                       type="text"
                       value={c.name}
@@ -790,7 +790,7 @@ export function ProductEditor({
             {/* Dimensions */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-archDimsLabel">
                   {dict.admin.productEditor.archDimsLabel}
                 </label>
                 <button
@@ -816,7 +816,7 @@ export function ProductEditor({
                       }}
                       placeholder="Seat Height"
                       className="w-1/3 border border-border-input bg-bg-input px-2.5 py-1.5 text-xs text-fg-primary focus:border-border-focus focus:outline-none"
-                    />
+                    id="pe-archDimsLabel" />
                     <input
                       type="text"
                       value={d.value}
@@ -846,7 +846,7 @@ export function ProductEditor({
             {/* Craft Specs */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-craftSpecsLabel">
                   {dict.admin.productEditor.craftSpecsLabel}
                 </label>
                 <button
@@ -870,7 +870,7 @@ export function ProductEditor({
                       }}
                       placeholder="Frame"
                       className="w-1/3 border border-border-input bg-bg-input px-2.5 py-1.5 text-xs text-fg-primary focus:border-border-focus focus:outline-none"
-                    />
+                    id="pe-craftSpecsLabel" />
                     <input
                       type="text"
                       value={s.value}
@@ -898,7 +898,7 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-careInstructions">
                 {dict.admin.productEditor.careInstructions}
               </label>
               <textarea
@@ -906,7 +906,7 @@ export function ProductEditor({
                 value={careText}
                 onChange={(e) => setCareText(e.target.value)}
                 className={adminTextareaClass}
-              />
+              id="pe-careInstructions" />
             </div>
           </section>
         </div>
@@ -920,7 +920,7 @@ export function ProductEditor({
             </h2>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-basePriceLabel">
                 {dict.admin.productEditor.basePriceLabel} *
               </label>
               <input
@@ -931,11 +931,11 @@ export function ProductEditor({
                 value={basePrice}
                 onChange={(e) => setBasePrice(Number(e.target.value))}
                 className={`font-medium ${adminInputClass}`}
-              />
+              id="pe-basePriceLabel" />
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-comparePriceLabel">
                 {dict.admin.productEditor.comparePriceLabel}
               </label>
               <input
@@ -945,11 +945,11 @@ export function ProductEditor({
                 value={compareAtPrice}
                 onChange={(e) => setCompareAtPrice(e.target.value)}
                 className={adminInputClass}
-              />
+              id="pe-comparePriceLabel" />
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-colSku">
                 {dict.admin.products.colSku}
               </label>
               <input
@@ -958,18 +958,17 @@ export function ProductEditor({
                 onChange={(e) => setSku(e.target.value)}
                 placeholder="DDX-0121"
                 className={`font-mono ${adminInputClass}`}
-              />
+              id="pe-colSku" />
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-availabilityLabel">
                 {dict.admin.productEditor.availabilityLabel} *
               </label>
               <select
                 value={availability}
                 onChange={(e) => setAvailability(e.target.value as Availability)}
-                className={adminSelectClass}
-              >
+                className={adminSelectClass} id="pe-availabilityLabel">
                 <option value="in-stock">
                   {translateAvailability(dict, "in-stock")}
                 </option>
@@ -986,7 +985,7 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-leadTimeLabel">
                 {dict.admin.productEditor.leadTimeLabel} *
               </label>
               <input
@@ -995,12 +994,12 @@ export function ProductEditor({
                 value={leadTime}
                 onChange={(e) => setLeadTime(e.target.value)}
                 className={adminInputClass}
-              />
+              id="pe-leadTimeLabel" />
             </div>
 
             {mode === "create" && (
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-initialStockLabel">
                   {dict.admin.productEditor.initialStockLabel}
                 </label>
                 <input
@@ -1010,7 +1009,7 @@ export function ProductEditor({
                   value={initialStock}
                   onChange={(e) => setInitialStock(Number(e.target.value) || 0)}
                   className={adminInputClass}
-                />
+                id="pe-initialStockLabel" />
               </div>
             )}
           </section>
@@ -1022,15 +1021,14 @@ export function ProductEditor({
             </h2>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-primaryCategory">
                 {dict.admin.productEditor.primaryCategory} *
               </label>
               <select
                 required
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className={adminSelectClass}
-              >
+                className={adminSelectClass} id="pe-primaryCategory">
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -1040,14 +1038,13 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-curatedCollection">
                 {dict.admin.productEditor.curatedCollection}
               </label>
               <select
                 value={collectionId}
                 onChange={(e) => setCollectionId(e.target.value)}
-                className={adminSelectClass}
-              >
+                className={adminSelectClass} id="pe-curatedCollection">
                 <option value="">{dict.common.none}</option>
                 {collections.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -1059,7 +1056,7 @@ export function ProductEditor({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-editorialBadge">
                   {dict.admin.productEditor.editorialBadge}
                 </label>
                 <input
@@ -1068,10 +1065,10 @@ export function ProductEditor({
                   onChange={(e) => setBadge(e.target.value)}
                   placeholder="Bestseller, New"
                   className={adminInputClass}
-                />
+                id="pe-editorialBadge" />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-seatingCapacity">
                   {dict.admin.productEditor.seatingCapacity}
                 </label>
                 <input
@@ -1081,7 +1078,7 @@ export function ProductEditor({
                   value={seating}
                   onChange={(e) => setSeating(e.target.value)}
                   className={adminInputClass}
-                />
+                id="pe-seatingCapacity" />
               </div>
             </div>
 
@@ -1102,7 +1099,7 @@ export function ProductEditor({
               {dict.admin.productEditor.seoHeading}
             </h2>
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-seoTitle">
                 {dict.admin.productEditor.seoTitle}
               </label>
               <input
@@ -1111,10 +1108,10 @@ export function ProductEditor({
                 onChange={(e) => setSeoTitle(e.target.value)}
                 placeholder={name}
                 className={adminInputClass}
-              />
+              id="pe-seoTitle" />
             </div>
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-seoDesc">
                 {dict.admin.productEditor.seoDesc}
               </label>
               <textarea
@@ -1122,7 +1119,7 @@ export function ProductEditor({
                 value={seoDescription}
                 onChange={(e) => setSeoDescription(e.target.value)}
                 className={adminTextareaClass}
-              />
+              id="pe-seoDesc" />
             </div>
           </section>
         </div>

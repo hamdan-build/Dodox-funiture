@@ -175,9 +175,9 @@ export default function AdminAtelierEnquiriesPage() {
       </div>
 
       <div className="overflow-x-auto border border-border-default bg-bg-card">
-        <table className="w-full border-collapse text-left text-[12px]">
+        <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
           <thead>
-            <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+            <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
               <th className="px-4 py-3">{dict.admin.dashboard.colReference}</th>
               <th className="px-4 py-3">{dict.admin.dashboard.colClient}</th>
               <th className="px-4 py-3">{a.colBrief}</th>
@@ -207,7 +207,7 @@ export default function AdminAtelierEnquiriesPage() {
                 <tr key={row.id} className="hover:bg-bg-hover/65">
                   <td className="px-4 py-3 font-mono text-[11.5px] text-accent">
                     {row.reference}
-                    <span className="block font-sans text-[10.5px] text-fg-muted">
+                    <span className="block font-sans text-[11px] text-fg-muted">
                       {formatDate(row.createdAt)}
                     </span>
                   </td>
@@ -264,13 +264,13 @@ export default function AdminAtelierEnquiriesPage() {
           <form onSubmit={handleSave} className="space-y-4">
             <div className="grid gap-3 border border-border-default bg-bg-raised/60 p-4 text-[12px] sm:grid-cols-2">
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {dict.forms.atelier.summarySize}
                 </p>
                 <p className="mt-0.5 text-fg-primary">{selected.dimensions}</p>
               </div>
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {dict.forms.atelier.summaryMaterial}
                 </p>
                 <p className="mt-0.5 text-fg-primary">
@@ -278,13 +278,13 @@ export default function AdminAtelierEnquiriesPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {dict.forms.atelier.summaryBudget}
                 </p>
                 <p className="mt-0.5 text-fg-primary">{selected.budget}</p>
               </div>
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {dict.forms.atelier.summaryContact}
                 </p>
                 <p className="mt-0.5 uppercase text-fg-primary">
@@ -294,7 +294,7 @@ export default function AdminAtelierEnquiriesPage() {
             </div>
 
             <div>
-              <p className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {a.clientBrief}
               </p>
               <p className="mt-1 whitespace-pre-wrap border border-border-default bg-bg-input p-3 text-[12.5px] leading-relaxed text-fg-primary">
@@ -304,7 +304,7 @@ export default function AdminAtelierEnquiriesPage() {
 
             {selected.referenceImages.length > 0 ? (
               <div>
-                <p className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {dict.forms.atelier.refImages} (
                   {selected.referenceImages.length})
                 </p>
@@ -327,7 +327,7 @@ export default function AdminAtelierEnquiriesPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {a.workflowStage}
                 </span>
                 <select
@@ -344,7 +344,7 @@ export default function AdminAtelierEnquiriesPage() {
               </label>
 
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {a.quotationRwf}
                 </span>
                 <input
@@ -359,7 +359,7 @@ export default function AdminAtelierEnquiriesPage() {
             </div>
 
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {a.designerNotes}
               </span>
               <textarea

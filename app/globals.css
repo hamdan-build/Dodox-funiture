@@ -4,7 +4,10 @@
 
 /* ============================================================================
  * XIREL DESIGN SYSTEM — SEMANTIC TOKENS (LIGHT & WARM ATELIER DARK)
- * Light palette preserves the established Xirel ivory/parchment/bronze identity.
+ * Brand palette (reconciled): timber #292820, oak #a17a50 (single accent,
+ * darkened to #8a6540 wherever it carries text — AA on ivory), ivory #f3efe5,
+ * parchment #fbf8f1, forest #3d4a3a. Light palette preserves the Xirel
+ * ivory/parchment/oak identity.
  * Dark palette uses warm espresso-charcoal architectural surfaces (WCAG 2.2 AA).
  * ========================================================================== */
 
@@ -12,15 +15,16 @@
   color-scheme: light;
 
   /* Core Xirel palette tokens (Light) */
-  --ds-ivory: #f7f2e8;
+  --ds-ivory: #f3efe5;
   --ds-parchment: #fbf8f1;
   --ds-shell: #f1e9db;
   --ds-sand: #e7dac6;
   --ds-taupe: #c9b79c;
-  --ds-bronze: #7e5f3c;
-  --ds-bronze-hover: #664b2d;
-  --ds-on-bronze: #f7f2e8;
-  --ds-ink: #221e19;
+  --ds-oak: #a17a50;
+  --ds-bronze: #8a6540;
+  --ds-bronze-hover: #755434;
+  --ds-on-bronze: #f3efe5;
+  --ds-ink: #292820;
   --ds-ink-soft: #4c443a;
   --ds-muted: #6f6453;
   --ds-line: #ded2be;
@@ -29,27 +33,28 @@
   --ds-forest: #3d4a3a;
 
   /* Semantic surface tokens */
-  --surface-app: #f7f2e8;
-  --surface-admin-app: #f4efe5;
+  --surface-app: #f3efe5;
+  --surface-admin-app: #f3efe5;
   --surface-sidebar: #fbf8f1;
-  --surface-sidebar-footer: #f7f2e8;
+  --surface-sidebar-footer: #f3efe5;
   --surface-sidebar-hover: #efe6d5;
   --surface-sidebar-active: #f1e4d3;
-  --surface-header: #f7f2e8;
+  --surface-header: #f3efe5;
   --surface-admin-header: #fbf8f1;
   --surface-card: #fbf8f1;
   --surface-elevated: #fbf8f1;
   --surface-raised: #f1e9db;
+  --surface-subtle: #f1e9db;
   --surface-hover: #efe6d5;
   --surface-active: #e7dac6;
   --surface-selected: #f3e1d1;
   --surface-disabled: #ede5d8;
   --surface-input: #fbf8f1;
-  --surface-tooltip: #221e19;
+  --surface-tooltip: #292820;
   --surface-overlay: rgba(24, 20, 15, 0.52);
 
   /* Semantic sidebar foreground & border tokens (Light — Xirel Parchment & Bronze) */
-  --fg-sidebar: #221e19;
+  --fg-sidebar: #292820;
   --fg-sidebar-secondary: #4c443a;
   --fg-sidebar-muted: #6e5539;
   --fg-sidebar-icon: #6e5539;
@@ -57,31 +62,32 @@
   --border-sidebar: #ded2be;
 
   /* Semantic foreground & text tokens */
-  --fg-primary: #221e19;
+  --fg-primary: #292820;
   --fg-secondary: #4c443a;
   --fg-muted: #6f6453;
+  --fg-subtle: #776b58;
   --fg-disabled: #9b8e7b;
-  --fg-inverse: #f7f2e8;
-  --fg-on-accent: #f7f2e8;
+  --fg-inverse: #f3efe5;
+  --fg-on-accent: #f3efe5;
   --fg-on-selected: #5e4530;
-  --fg-tooltip: #f7f2e8;
-  --fg-link: #7e5f3c;
-  --fg-link-hover: #664b2d;
+  --fg-tooltip: #f3efe5;
+  --fg-link: #8a6540;
+  --fg-link-hover: #755434;
 
   /* Semantic border & divider tokens */
   --border-subtle: #e7ddd0;
   --border-default: #ded2be;
   --border-strong: #c9b79c;
   --border-input: #d4c5ae;
-  --border-input-focus: #7e5f3c;
+  --border-input-focus: #8a6540;
   --divider-default: #ded2be;
 
   /* Semantic brand accent & focus tokens */
-  --accent-primary: #7e5f3c;
-  --accent-hover: #664b2d;
-  --accent-active: #533c22;
+  --accent-primary: #8a6540;
+  --accent-hover: #755434;
+  --accent-active: #5f4530;
   --accent-subtle: #f3e1d1;
-  --focus-ring: #7e5f3c;
+  --focus-ring: #8a6540;
 
   /* Semantic status tokens (WCAG 2.2 AA >= 7.0:1) */
   --status-error-bg: #fbeae6;
@@ -101,7 +107,7 @@
   --status-info-border: #9dbad4;
 
   /* Chart & analytics visualization tokens */
-  --chart-1: #7e5f3c;
+  --chart-1: #8a6540;
   --chart-2: #3d4a3a;
   --chart-3: #9d754c;
   --chart-4: #6f6453;
@@ -123,6 +129,7 @@ html.dark {
   --ds-shell: #2b261f;
   --ds-sand: #3a3024;
   --ds-taupe: #6e5f4c;
+  --ds-oak: #c49a68;
   --ds-bronze: #c49a68;
   --ds-bronze-hover: #d3ac7d;
   --ds-on-bronze: #171512;
@@ -146,6 +153,7 @@ html.dark {
   --surface-card: #211e19;
   --surface-elevated: #26221c;
   --surface-raised: #2b261f;
+  --surface-subtle: #2b261f;
   --surface-hover: #342d24;
   --surface-active: #3a3024;
   --surface-selected: #3a3024;
@@ -166,6 +174,7 @@ html.dark {
   --fg-primary: #f4eee4;
   --fg-secondary: #c9bdab;
   --fg-muted: #a99b87;
+  --fg-subtle: #8d8170;
   --fg-disabled: #6f6456;
   --fg-inverse: #171512;
   --fg-on-accent: #171512;
@@ -237,14 +246,17 @@ html.dark {
   --color-peach: var(--ds-peach);
   --color-peach-ink: var(--ds-peach-ink);
   --color-forest: var(--ds-forest);
+  --color-oak: var(--ds-oak);
 
   /* Immutable editorial / photographic anchor tokens (never invert) */
-  --color-espresso: #221e19;
-  --color-cream: #f7f2e8;
+  --color-espresso: #292820;
+  --color-cream: #f3efe5;
   --color-olive: #2f2a22;
 
   /* Explicit semantic surface utilities */
   --color-bg-app: var(--surface-app);
+  --color-bg-canvas: var(--surface-app);
+  --color-bg-subtle: var(--surface-subtle);
   --color-bg-admin: var(--surface-admin-app);
   --color-bg-surface: var(--surface-admin-header);
   --color-bg-sidebar: var(--surface-sidebar);
@@ -275,6 +287,7 @@ html.dark {
 
   /* Explicit semantic foreground utilities */
   --color-fg-primary: var(--fg-primary);
+  --color-fg-subtle: var(--fg-subtle);
   --color-fg-secondary: var(--fg-secondary);
   --color-fg-muted: var(--fg-muted);
   --color-fg-disabled: var(--fg-disabled);
@@ -438,6 +451,7 @@ html.dark {
     letter-spacing: -0.015em;
     color: var(--fg-primary);
     font-size: clamp(2rem, 4.2vw, 3.35rem);
+    text-wrap: balance;
   }
 
   .display-title-lg {
@@ -447,6 +461,7 @@ html.dark {
     letter-spacing: -0.02em;
     color: var(--fg-primary);
     font-size: clamp(2.4rem, 5.4vw, 4.4rem);
+    text-wrap: balance;
   }
 
   .lede {
@@ -512,6 +527,7 @@ html.dark {
     line-height: 1.85;
     color: var(--fg-secondary);
     margin-bottom: 1.35rem;
+    text-wrap: pretty;
   }
 
   .prose-editorial h2 {
