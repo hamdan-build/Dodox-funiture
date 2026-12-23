@@ -26,7 +26,7 @@ export function Price({
   const valueClass = {
     sm: "text-[13px]",
     md: "text-[15px]",
-    lg: "font-display text-[30px] leading-none sm:text-[36px]",
+    lg: "text-[28px] font-semibold leading-none sm:text-[34px]",
   }[size];
 
   return (
@@ -36,7 +36,7 @@ export function Price({
       <span
         className={cn(
           "tabular-nums text-fg-primary",
-          size === "lg" ? "font-display" : "font-medium tracking-[0.01em]",
+          "font-medium tracking-normal",
           valueClass,
         )}
       >
@@ -48,7 +48,7 @@ export function Price({
         </span>
       ) : null}
       {showBadge && discount > 0 ? (
-        <span className="bg-peach px-2 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-peach-ink">
+        <span className="rounded-full bg-peach px-2 py-0.5 text-[12px] font-medium text-peach-ink">
           {f(dict.product.savePercent, { percent: discount })}
         </span>
       ) : null}

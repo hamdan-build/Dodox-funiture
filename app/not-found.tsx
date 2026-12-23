@@ -21,13 +21,13 @@ export default async function NotFound() {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/"
-              className="text-[11px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
+              className="text-[12px] text-accent underline decoration-border-default underline-offset-4"
             >
               {dict.common.returnHome}
             </Link>
             <Link
               href="/contact"
-              className="text-[11px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
+              className="text-[12px] text-accent underline decoration-border-default underline-offset-4"
             >
               {p.notFoundAskConcierge}
             </Link>

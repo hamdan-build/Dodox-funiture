@@ -13,11 +13,10 @@ export type ButtonVariant =
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-medium uppercase tracking-[0.16em] transition-colors duration-200 disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
+  "inline-flex items-center justify-center gap-2 font-medium tracking-normal transition-colors duration-150 ease-out disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 const variants: Record<ButtonVariant, string> = {
-  primary:
-    "bg-accent text-fg-on-accent hover:bg-accent-hover active:bg-accent-active shadow-[0_1px_0_rgba(0,0,0,0.04)]",
+  primary: "bg-accent text-fg-on-accent hover:bg-accent-hover active:bg-accent-active",
   dark: "bg-fg-primary text-fg-inverse hover:opacity-90 active:opacity-80",
   outline:
     "border border-fg-primary/30 bg-transparent text-fg-primary hover:border-fg-primary hover:bg-fg-primary hover:text-fg-inverse active:opacity-85",
@@ -31,9 +30,9 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "min-h-9 px-4 py-1.5 text-[11px]",
-  md: "min-h-11 px-6 py-2 text-[11px] sm:text-[11px]",
-  lg: "min-h-[52px] px-8 py-2.5 text-[11px]",
+  sm: "min-h-9 px-4 py-1.5 text-[13px]",
+  md: "min-h-11 px-6 py-2 text-[14px]",
+  lg: "min-h-[52px] px-8 py-2.5 text-[15px]",
 };
 
 export function buttonStyles({

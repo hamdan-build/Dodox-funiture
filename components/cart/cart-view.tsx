@@ -106,7 +106,7 @@ export function CartView({
           secondary={
             <Link
               href="/wishlist"
-              className="text-[11px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
+              className="text-[12px] text-accent underline decoration-border-default underline-offset-4"
             >
               {dict.cart.viewWishlist}
             </Link>
@@ -186,7 +186,7 @@ export function CartView({
             <h1 className="font-display text-[34px] leading-none text-fg-primary sm:text-[44px]">
               {dict.cart.title}
             </h1>
-            <span className="border border-border-default bg-bg-raised px-2.5 py-1 text-[11px] uppercase tracking-[0.12em] text-fg-secondary">
+            <span className="border border-border-default bg-bg-raised px-2.5 py-1 text-[12px] text-fg-secondary">
               {f(
                 totals.itemCount === 1
                   ? dict.cart.curatedSingular
@@ -196,7 +196,7 @@ export function CartView({
             </span>
           </div>
         </div>
-        <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-fg-muted">
+        <p className="flex items-center gap-1.5 text-[12px] text-fg-muted">
           <Lock
             size={11}
             strokeWidth={1.5}
@@ -208,7 +208,7 @@ export function CartView({
       </div>
 
       <div className="mt-5 border border-border-default bg-bg-raised/60 px-4 py-3.5 sm:px-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
           <p className="flex items-center gap-2 text-fg-secondary">
             <Sparkles
               size={12}
@@ -220,7 +220,7 @@ export function CartView({
               ? f(dict.cart.privilegeAddMore, { amount: formatRwf(remaining) })
               : dict.cart.privilegeUnlocked}
           </p>
-          <span className="text-[11px] uppercase tracking-[0.1em] text-accent">
+          <span className="text-[12px] text-accent">
             {f(dict.cart.completePct, { progress })}
           </span>
         </div>
@@ -263,7 +263,7 @@ export function CartView({
                       >
                         {item.name}
                       </Link>
-                      <p className="mt-1 text-[11px] text-fg-muted">
+                      <p className="mt-1 text-[12px] text-fg-muted">
                         {variantSummary(item.selections)}
                       </p>
                     </div>
@@ -272,7 +272,7 @@ export function CartView({
                     </p>
                   </div>
 
-                  <p className="mt-2 inline-flex w-fit items-center gap-1.5 bg-bg-raised px-2 py-1 text-[11px] uppercase tracking-[0.1em] text-fg-secondary">
+                  <p className="mt-2 inline-flex w-fit items-center gap-1.5 bg-bg-raised px-2 py-1 text-[12px] text-fg-secondary">
                     <Package
                       size={10}
                       strokeWidth={1.4}
@@ -297,7 +297,7 @@ export function CartView({
                       <button
                         type="button"
                         onClick={() => handleSaveForLater(item.key)}
-                        className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-accent"
+                        className="inline-flex items-center gap-1.5 text-[12px] text-fg-muted transition-colors hover:text-accent"
                       >
                         <Heart size={11} strokeWidth={1.4} aria-hidden="true" />
                         {dict.cart.saveForLater}
@@ -305,7 +305,7 @@ export function CartView({
                       <button
                         type="button"
                         onClick={() => removeItem(item.key)}
-                        className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-accent"
+                        className="inline-flex items-center gap-1.5 text-[12px] text-fg-muted transition-colors hover:text-accent"
                         aria-label={f(dict.cart.drawerRemoveAria, {
                           name: item.name,
                         })}
@@ -340,11 +340,11 @@ export function CartView({
                     <p className="text-[12px] text-fg-primary">
                       {dict.cart.whiteGloveTitle}
                     </p>
-                    <span className="bg-bg-raised px-2 py-0.5 text-[11px] uppercase tracking-[0.1em] text-fg-secondary">
+                    <span className="bg-bg-raised px-2 py-0.5 text-[12px] text-fg-secondary">
                       {dict.cart.includedFree}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">
+                  <p className="mt-1 text-[12px] leading-relaxed text-fg-muted">
                     {dict.cart.whiteGloveDesc}
                   </p>
                 </div>
@@ -370,11 +370,11 @@ export function CartView({
                     <p className="text-[12px] text-fg-primary">
                       {dict.cart.careTitle}
                     </p>
-                    <span className="text-[11px] tabular-nums text-fg-primary">
+                    <span className="text-[12px] tabular-nums text-fg-primary">
                       +{formatRwf(careProtection.price)}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">
+                  <p className="mt-1 text-[12px] leading-relaxed text-fg-muted">
                     {dict.cart.careDesc}
                   </p>
                 </div>
@@ -405,7 +405,7 @@ export function CartView({
                   }}
                   placeholder={dict.cart.codePlaceholder}
                   aria-label={dict.cart.codeAria}
-                  className="h-11 w-full border border-border-input bg-bg-input pl-9 pr-3 text-[12px] uppercase tracking-[0.06em] text-fg-primary placeholder:normal-case placeholder:tracking-normal placeholder:text-fg-muted/70 focus:border-border-focus focus:outline-none"
+                  className="h-11 w-full border border-border-input bg-bg-input pl-9 pr-3 text-[12px] text-fg-primary placeholder:normal-case placeholder:tracking-normal placeholder:text-fg-muted/70 focus:border-border-focus focus:outline-none"
                 />
               </div>
               <button
@@ -418,7 +418,7 @@ export function CartView({
             </form>
             {codeError ? (
               <p
-                className="mt-2 text-[11px] font-medium text-status-error-fg"
+                className="mt-2 text-[12px] font-medium text-status-error-fg"
                 role="alert"
               >
                 {codeError}
@@ -426,7 +426,7 @@ export function CartView({
             ) : null}
             {appliedPromo ? (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 bg-peach px-3 py-1.5 text-[11px] uppercase tracking-[0.1em] text-peach-ink">
+                <span className="inline-flex items-center gap-2 bg-peach px-3 py-1.5 text-[12px] text-peach-ink">
                   <Check size={11} strokeWidth={2} aria-hidden="true" />
                   {appliedPromo.code} · −{formatRwf(appliedPromo.amount)}
                   <button
@@ -444,12 +444,12 @@ export function CartView({
                     ×
                   </button>
                 </span>
-                <span className="text-[11px] text-fg-muted">
+                <span className="text-[12px] text-fg-muted">
                   {appliedPromo.label}
                 </span>
               </div>
             ) : (
-              <p className="mt-2 text-[11px] text-fg-muted">
+              <p className="mt-2 text-[12px] text-fg-muted">
                 {dict.cart.codeHint}
               </p>
             )}
@@ -477,10 +477,10 @@ export function CartView({
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="text-[11px] font-medium text-fg-primary">
+                  <p className="text-[12px] font-medium text-fg-primary">
                     {item.title}
                   </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">
+                  <p className="mt-1 text-[12px] leading-relaxed text-fg-muted">
                     {item.copy}
                   </p>
                 </div>
@@ -495,7 +495,7 @@ export function CartView({
               <h2 className="font-display text-[22px] text-fg-primary">
                 {dict.cart.summaryTitle}
               </h2>
-              <span className="text-[11px] uppercase tracking-[0.1em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {f(
                   totals.itemCount === 1
                     ? dict.cart.selectedSingular
@@ -516,7 +516,7 @@ export function CartView({
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-fg-muted">
                     {dict.cart.promoPrivilege}
-                    <span className="bg-peach px-1.5 py-0.5 text-[11px] uppercase tracking-[0.08em] text-peach-ink">
+                    <span className="bg-peach px-1.5 py-0.5 text-[12px] text-peach-ink">
                       {promoCode}
                     </span>
                   </span>
@@ -538,22 +538,22 @@ export function CartView({
               <div className="flex items-start justify-between">
                 <span className="text-fg-muted">
                   {dict.cart.kigaliLogistics}
-                  <span className="mt-0.5 block text-[11px] text-fg-muted/80">
+                  <span className="mt-0.5 block text-[12px] text-fg-muted/80">
                     {dict.cart.roomAssembly}
                   </span>
                 </span>
-                <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-status-success-fg">
+                <span className="text-[12px] font-medium text-status-success-fg">
                   {dict.common.free}
                 </span>
               </div>
               <div className="flex items-start justify-between">
                 <span className="text-fg-muted">
                   {dict.cart.deliveryEstimate}
-                  <span className="mt-0.5 block text-[11px] text-fg-muted/80">
+                  <span className="mt-0.5 block text-[12px] text-fg-muted/80">
                     {dict.cart.confirmedAfterReview}
                   </span>
                 </span>
-                <span className="text-[11px] uppercase tracking-[0.08em] text-fg-secondary">
+                <span className="text-[12px] text-fg-secondary">
                   {dict.cart.tenToFourteenDays}
                 </span>
               </div>
@@ -570,14 +570,14 @@ export function CartView({
             <div className="bg-bg-raised/60 px-5 py-5">
               <div className="flex items-end justify-between gap-3">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                  <p className="text-[12px] text-fg-muted">
                     {dict.cart.totalInvestment}
                   </p>
                   <p className="mt-1 font-display text-[30px] leading-none tabular-nums text-fg-primary">
                     {formatRwf(totals.total)}
                   </p>
                 </div>
-                <p className="max-w-[42%] text-right text-[11px] leading-relaxed text-fg-muted">
+                <p className="max-w-[42%] text-right text-[12px] leading-relaxed text-fg-muted">
                   {dict.cart.dutiesNote}
                 </p>
               </div>
@@ -602,10 +602,10 @@ export function CartView({
             </div>
 
             <div className="border-t border-border-default px-5 py-4">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+              <p className="text-[12px] text-fg-muted">
                 {dict.cart.howOrderingWorks}
               </p>
-              <ul className="mt-2.5 space-y-2 text-[11px] leading-relaxed text-fg-muted">
+              <ul className="mt-2.5 space-y-2 text-[12px] leading-relaxed text-fg-muted">
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1 w-1 shrink-0 bg-accent" />
                   {dict.cart.howStep1}
@@ -625,7 +625,7 @@ export function CartView({
                 rel="noopener noreferrer"
                 className={cn(
                   "mt-4 flex items-center gap-2.5 border border-border-default bg-bg-raised/60 px-3 py-2.5",
-                  "text-[11px] leading-relaxed text-fg-secondary transition-colors hover:border-border-strong hover:bg-bg-hover",
+                  "text-[12px] leading-relaxed text-fg-secondary transition-colors hover:border-border-strong hover:bg-bg-hover",
                 )}
               >
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-bg-card text-accent">
@@ -650,7 +650,7 @@ export function CartView({
           </div>
           <Link
             href="/shop"
-            className="link-underline hidden text-[11px] sm:inline-flex"
+            className="link-underline hidden text-[12px] sm:inline-flex"
           >
             {dict.cart.viewAccents}
             <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />

@@ -269,7 +269,7 @@ export default function AdminStaffAndAuditPage() {
         <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[12px] text-fg-muted">
                 <th className="px-4 py-3">{st.colStaff}</th>
                 <th className="px-4 py-3">{st.colRole}</th>
                 <th className="px-4 py-3">{st.colSessions}</th>
@@ -285,13 +285,13 @@ export default function AdminStaffAndAuditPage() {
                     <p className="font-medium text-fg-primary">
                       {m.firstName} {m.lastName}
                     </p>
-                    <p className="text-[11px] text-fg-muted">{m.email}</p>
+                    <p className="text-[12px] text-fg-muted">{m.email}</p>
                   </td>
                   <td className="px-4 py-3">
                     {m.roles.map((r) => (
                       <span
                         key={r.id}
-                        className="inline-flex items-center gap-1 border border-accent/35 bg-bg-raised px-2 py-0.5 text-[11px] uppercase tracking-[0.12em] text-fg-primary"
+                        className="inline-flex items-center gap-1 border border-accent/35 bg-bg-raised px-2 py-0.5 text-[12px] text-fg-primary"
                       >
                         <Shield
                           size={10}
@@ -305,7 +305,7 @@ export default function AdminStaffAndAuditPage() {
                   <td className="px-4 py-3 font-mono text-[11.5px] text-fg-primary">
                     {f(st.activeCount, { count: m.activeSessions })}
                   </td>
-                  <td className="px-4 py-3 text-[11px] text-fg-muted">
+                  <td className="px-4 py-3 text-[12px] text-fg-muted">
                     {m.lastLoginAt ? formatDateTime(m.lastLoginAt) : st.never}
                   </td>
                   <td className="px-4 py-3">
@@ -352,7 +352,7 @@ export default function AdminStaffAndAuditPage() {
               key={r.id}
               className="border border-border-default bg-bg-card p-5"
             >
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
+              <p className="font-mono text-[12px] text-accent">
                 {r.slug}
               </p>
               <h3 className="mt-1 font-display text-xl text-fg-primary">
@@ -361,7 +361,7 @@ export default function AdminStaffAndAuditPage() {
               <p className="mt-2 text-[12px] leading-relaxed text-fg-muted">
                 {r.description}
               </p>
-              <p className="mt-4 border-t border-border-subtle pt-3 font-mono text-[11px] text-fg-primary">
+              <p className="mt-4 border-t border-border-subtle pt-3 font-mono text-[12px] text-fg-primary">
                 {f(st.granularPermissions, { count: r.permissionCount })}
               </p>
             </div>
@@ -373,7 +373,7 @@ export default function AdminStaffAndAuditPage() {
         <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[12px] text-fg-muted">
                 <th className="px-4 py-3">
                   {dict.admin.inventory.colTimestamp}
                 </th>
@@ -385,13 +385,13 @@ export default function AdminStaffAndAuditPage() {
             <tbody className="divide-y divide-border-subtle">
               {auditLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-bg-hover/65">
-                  <td className="px-4 py-2.5 text-[11px] tabular-nums text-fg-muted">
+                  <td className="px-4 py-2.5 text-[12px] tabular-nums text-fg-muted">
                     {formatDateTime(log.createdAt)}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-[11px] text-fg-primary">
+                  <td className="px-4 py-2.5 font-mono text-[12px] text-fg-primary">
                     {log.actorEmail ?? "system"}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-[11px] text-accent">
+                  <td className="px-4 py-2.5 font-mono text-[12px] text-accent">
                     {log.action}
                   </td>
                   <td className="px-4 py-2.5 text-fg-secondary">
@@ -408,7 +408,7 @@ export default function AdminStaffAndAuditPage() {
         <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[12px] text-fg-muted">
                 <th className="px-4 py-3">
                   {dict.admin.inventory.colTimestamp}
                 </th>
@@ -420,7 +420,7 @@ export default function AdminStaffAndAuditPage() {
             <tbody className="divide-y divide-border-subtle">
               {loginAttempts.map((att) => (
                 <tr key={att.id} className="hover:bg-bg-hover/65">
-                  <td className="px-4 py-2.5 text-[11px] tabular-nums text-fg-muted">
+                  <td className="px-4 py-2.5 text-[12px] tabular-nums text-fg-muted">
                     {formatDateTime(att.createdAt)}
                   </td>
                   <td className="px-4 py-2.5 font-mono text-[11.5px] text-fg-primary">
@@ -451,7 +451,7 @@ export default function AdminStaffAndAuditPage() {
         <form onSubmit={handleCreate} className="space-y-3.5">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {dict.checkout.firstName} *
               </span>
               <input
@@ -463,7 +463,7 @@ export default function AdminStaffAndAuditPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {dict.checkout.lastName} *
               </span>
               <input
@@ -476,7 +476,7 @@ export default function AdminStaffAndAuditPage() {
             </label>
           </div>
           <label className="block">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {st.workEmail} *
             </span>
             <input
@@ -489,7 +489,7 @@ export default function AdminStaffAndAuditPage() {
             />
           </label>
           <label className="block">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {st.rbacRole} *
             </span>
             <select
@@ -505,7 +505,7 @@ export default function AdminStaffAndAuditPage() {
             </select>
           </label>
           <label className="block">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {st.initialPassword} *
             </span>
             <input
@@ -546,7 +546,7 @@ export default function AdminStaffAndAuditPage() {
         {editTarget ? (
           <form onSubmit={handleUpdateStaff} className="space-y-4">
             <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {st.colRole}
               </span>
               <select
@@ -562,7 +562,7 @@ export default function AdminStaffAndAuditPage() {
               </select>
             </label>
             <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {st.rotatePasswordLabel}
               </span>
               <input

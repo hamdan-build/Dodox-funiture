@@ -43,7 +43,7 @@ export function ForgotPasswordView() {
       </div>
 
       <div className="mx-auto my-8 w-full max-w-md border border-border-default bg-bg-card p-7 sm:p-9">
-        <p className="text-[11px] uppercase tracking-[0.24em] text-accent">
+        <p className="text-[12px] text-accent">
           {dict.admin.auth.recoveryEyebrow}
         </p>
         <h1 className="mt-1 font-display text-3xl text-fg-primary">
@@ -72,7 +72,7 @@ export function ForgotPasswordView() {
               {dict.admin.auth.recoveryDesc}
             </p>
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-fg-secondary">
+              <label className="mb-1.5 block text-[12px] font-medium text-fg-secondary">
                 {dict.admin.auth.staffEmail}
               </label>
               <input
@@ -103,7 +103,7 @@ export function ForgotPasswordView() {
             <div className="text-center">
               <Link
                 href="/admin/login"
-                className="text-[11px] uppercase tracking-[0.14em] text-fg-muted hover:text-accent"
+                className="text-[12px] text-fg-muted hover:text-accent"
               >
                 {dict.admin.auth.backToSignIn}
               </Link>

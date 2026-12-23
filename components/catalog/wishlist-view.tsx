@@ -58,7 +58,7 @@ export function WishlistView({ products }: { products: Product[] }) {
           secondary={
             <Link
               href="/custom-atelier"
-              className="text-[11px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
+              className="text-[12px] text-accent underline decoration-border-default underline-offset-4"
             >
               {dict.catalog.wishlistEmptySecondary}
             </Link>
@@ -77,7 +77,7 @@ export function WishlistView({ products }: { products: Product[] }) {
             {dict.catalog.wishlistTitle}
           </h1>
         </div>
-        <p className="text-[11px] uppercase tracking-[0.12em] text-fg-muted">
+        <p className="text-[12px] text-fg-muted">
           {f(
             items.length === 1
               ? dict.catalog.wishlistSavedSingular
@@ -132,7 +132,7 @@ export function WishlistView({ products }: { products: Product[] }) {
               </div>
 
               <div className="flex flex-1 flex-col p-3.5">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+                <p className="text-[12px] text-fg-muted">
                   {translateAvailability(dict, displayAvailability)}
                 </p>
                 <h2 className="mt-1.5 font-display text-[17px] leading-snug text-fg-primary">
@@ -177,7 +177,7 @@ export function WishlistView({ products }: { products: Product[] }) {
                   <button
                     type="button"
                     onClick={() => remove(item.productId)}
-                    className="mt-2 w-full py-1 text-[11px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-accent"
+                    className="mt-2 w-full py-1 text-[12px] text-fg-muted transition-colors hover:text-accent"
                   >
                     {dict.common.remove}
                   </button>

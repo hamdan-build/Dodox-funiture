@@ -354,11 +354,11 @@ export default function AdminCategoriesAndCollectionsPage() {
                     <h3 className="font-display text-xl text-fg-primary">
                       {cat.name}
                     </h3>
-                    <span className="font-mono text-[11px] text-fg-muted">
+                    <span className="font-mono text-[12px] text-fg-muted">
                       #{cat.sortOrder}
                     </span>
                   </div>
-                  <p className="mt-0.5 font-mono text-[11px] text-accent">
+                  <p className="mt-0.5 font-mono text-[12px] text-accent">
                     /shop?category={cat.slug}
                   </p>
                   <p className="mt-2 line-clamp-2 text-xs text-fg-secondary">
@@ -433,7 +433,7 @@ export default function AdminCategoriesAndCollectionsPage() {
                   </h3>
                   <div className="flex items-center gap-1.5">
                     {col.isFeatured && (
-                      <span className="border border-accent/35 bg-bg-raised px-2 py-0.5 text-[11px] uppercase tracking-[0.14em] text-fg-primary">
+                      <span className="border border-accent/35 bg-bg-raised px-2 py-0.5 text-[12px] text-fg-primary">
                         {dict.admin.products.featuredBadge}
                       </span>
                     )}
@@ -442,7 +442,7 @@ export default function AdminCategoriesAndCollectionsPage() {
                     />
                   </div>
                 </div>
-                <p className="mt-1 font-mono text-[11px] text-accent">
+                <p className="mt-1 font-mono text-[12px] text-accent">
                   /shop?collection={col.slug}
                 </p>
                 <p className="mt-2 text-xs text-fg-secondary">
@@ -511,7 +511,7 @@ export default function AdminCategoriesAndCollectionsPage() {
           <form onSubmit={handleSaveCategory} className="space-y-3.5">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[12px] text-fg-muted">
                   {c.nameLabel} *
                 </label>
                 <input
@@ -525,7 +525,7 @@ export default function AdminCategoriesAndCollectionsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[12px] text-fg-muted">
                   {c.shortNavLabel} *
                 </label>
                 <input
@@ -543,7 +543,7 @@ export default function AdminCategoriesAndCollectionsPage() {
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[12px] text-fg-muted">
                   {c.slugLabel}
                 </label>
                 <input
@@ -556,7 +556,7 @@ export default function AdminCategoriesAndCollectionsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[12px] text-fg-muted">
                   {c.parentCategory}
                 </label>
                 <select
@@ -577,7 +577,7 @@ export default function AdminCategoriesAndCollectionsPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[12px] text-fg-muted">
                   {c.sortOrder}
                 </label>
                 <input
@@ -595,7 +595,7 @@ export default function AdminCategoriesAndCollectionsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[12px] text-fg-muted">
                 {c.tagline}
               </label>
               <input
@@ -609,7 +609,7 @@ export default function AdminCategoriesAndCollectionsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[12px] text-fg-muted">
                 {c.description}
               </label>
               <textarea
@@ -624,7 +624,7 @@ export default function AdminCategoriesAndCollectionsPage() {
 
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <label className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="text-[12px] text-fg-muted">
                   {c.heroImageUrl} *
                 </label>
                 <label className="inline-flex cursor-pointer items-center gap-1 text-xs text-accent underline transition-colors hover:text-accent-hover">
@@ -704,7 +704,7 @@ export default function AdminCategoriesAndCollectionsPage() {
           <form onSubmit={handleSaveCollection} className="space-y-3.5">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[12px] text-fg-muted">
                   {c.collectionName} *
                 </label>
                 <input
@@ -718,7 +718,7 @@ export default function AdminCategoriesAndCollectionsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <label className="mb-1 block text-[12px] text-fg-muted">
                   {c.slugLabel}
                 </label>
                 <input
@@ -733,7 +733,7 @@ export default function AdminCategoriesAndCollectionsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[12px] text-fg-muted">
                 {c.tagline}
               </label>
               <input
@@ -747,7 +747,7 @@ export default function AdminCategoriesAndCollectionsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[12px] text-fg-muted">
                 {c.description}
               </label>
               <textarea
@@ -761,7 +761,7 @@ export default function AdminCategoriesAndCollectionsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1.5 block text-[12px] text-fg-muted">
                 {f(c.assignedPieces, { count: colModal.productIds.length })}
               </label>
               <div className="max-h-44 space-y-1.5 overflow-y-auto border border-border-default bg-bg-input p-3">

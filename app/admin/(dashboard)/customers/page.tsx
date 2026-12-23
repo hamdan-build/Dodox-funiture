@@ -120,7 +120,7 @@ export default function AdminCustomersPage() {
       <div className="overflow-x-auto border border-border-default bg-bg-card">
         <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
           <thead>
-            <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+            <tr className="border-b border-border-default bg-bg-raised/60 text-[12px] text-fg-muted">
               <th className="px-4 py-3">{dict.admin.dashboard.colClient}</th>
               <th className="px-4 py-3">{dict.admin.inventory.colLocation}</th>
               <th className="px-4 py-3 text-right">{c.colRequests}</th>
@@ -150,14 +150,14 @@ export default function AdminCustomersPage() {
                 <tr key={row.id} className="hover:bg-bg-hover/65">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center bg-bg-raised text-[11px] font-medium text-fg-primary">
+                      <span className="flex h-8 w-8 items-center justify-center bg-bg-raised text-[12px] font-medium text-fg-primary">
                         <Users size={13} aria-hidden="true" />
                       </span>
                       <div>
                         <p className="font-medium text-fg-primary">
                           {row.firstName} {row.lastName}
                         </p>
-                        <p className="text-[11px] text-fg-muted">
+                        <p className="text-[12px] text-fg-muted">
                           {row.email} · {row.phone}
                         </p>
                       </div>
@@ -172,7 +172,7 @@ export default function AdminCustomersPage() {
                   <td className="px-4 py-3 text-right font-mono tabular-nums text-fg-primary">
                     {formatRwf(row.confirmedSpendAmount)}
                     {row.totalRequestedAmount > row.confirmedSpendAmount ? (
-                      <span className="block text-[11px] text-fg-muted">
+                      <span className="block text-[12px] text-fg-muted">
                         ({formatRwf(row.totalRequestedAmount)})
                       </span>
                     ) : null}

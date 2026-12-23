@@ -23,7 +23,7 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "flex flex-col gap-6 sm:gap-8",
+        "flex flex-col gap-6 border-t border-border-default pt-6 sm:gap-8",
         centered
           ? "items-center text-center"
           : "sm:flex-row sm:items-end sm:justify-between",

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { JournalList } from "@/components/home/journal-list";
-import { NewsletterSection } from "@/components/home/newsletter-section";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { getServerI18n } from "@/lib/i18n/server";
 import { getPublishedJournalPostsFromDb } from "@/lib/server/services/cms.service";
@@ -30,7 +29,6 @@ export default async function JournalPage() {
         <Breadcrumbs items={[{ label: dict.pages.journalBreadcrumb }]} />
       </div>
       <JournalList initialPosts={posts} />
-      <NewsletterSection />
     </>
   );
 }

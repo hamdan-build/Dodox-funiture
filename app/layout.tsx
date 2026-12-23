@@ -28,38 +28,6 @@ const inter = localFont({
   weight: "100 900",
 });
 
-const cormorant = localFont({
-  src: [
-    {
-      path: "../public/fonts/cormorant-garamond-latin-400-normal.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/cormorant-garamond-latin-500-normal.woff2",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/cormorant-garamond-latin-600-normal.woff2",
-      weight: "600",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/cormorant-garamond-latin-400-italic.woff2",
-      weight: "400",
-      style: "italic",
-    },
-    {
-      path: "../public/fonts/cormorant-garamond-latin-500-italic.woff2",
-      weight: "500",
-      style: "italic",
-    },
-  ],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
@@ -132,7 +100,6 @@ export default async function RootLayout({
       className={cn(
         themePreference === "dark" && "dark",
         inter.variable,
-        cormorant.variable,
       )}
       suppressHydrationWarning
     >

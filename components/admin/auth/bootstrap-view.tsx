@@ -115,7 +115,7 @@ export function AdminBootstrapView() {
       <div className="mx-auto my-8 w-full max-w-lg border border-border-default bg-bg-card p-7 sm:p-9">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.24em] text-accent">
+            <p className="text-[12px] text-accent">
               {dict.admin.auth.bootstrapEyebrow}
             </p>
             <h1 className="mt-1 font-display text-3xl text-fg-primary">
@@ -133,7 +133,7 @@ export function AdminBootstrapView() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
           <div>
-            <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-fg-secondary">
+            <label className="mb-1.5 block text-[12px] font-medium text-fg-secondary">
               {dict.admin.auth.bootstrapTokenLabel}
             </label>
             <input
@@ -148,7 +148,7 @@ export function AdminBootstrapView() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-fg-secondary">
+              <label className="mb-1.5 block text-[12px] font-medium text-fg-secondary">
                 {dict.checkout.firstName}
               </label>
               <input
@@ -160,7 +160,7 @@ export function AdminBootstrapView() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-fg-secondary">
+              <label className="mb-1.5 block text-[12px] font-medium text-fg-secondary">
                 {dict.checkout.lastName}
               </label>
               <input
@@ -174,7 +174,7 @@ export function AdminBootstrapView() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-fg-secondary">
+            <label className="mb-1.5 block text-[12px] font-medium text-fg-secondary">
               {dict.admin.auth.adminEmail}
             </label>
             <input
@@ -188,7 +188,7 @@ export function AdminBootstrapView() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-fg-secondary">
+            <label className="mb-1.5 block text-[12px] font-medium text-fg-secondary">
               {dict.admin.auth.strongPasswordLabel}
             </label>
             <input
@@ -224,7 +224,7 @@ export function AdminBootstrapView() {
         <div className="mt-5 text-center">
           <Link
             href="/admin/login"
-            className="text-[11px] uppercase tracking-[0.14em] text-fg-muted hover:text-accent"
+            className="text-[12px] text-fg-muted hover:text-accent"
           >
             {dict.admin.auth.backToSignIn}
           </Link>

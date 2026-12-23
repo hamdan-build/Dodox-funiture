@@ -19,6 +19,7 @@ const eslintConfig = [
       ".data/**",
       "node_modules/**",
       "public/**",
+      "qa-shots/**",
       "next-env.d.ts",
       "cloudflare-env.d.ts",
     ],

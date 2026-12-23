@@ -111,7 +111,7 @@ export default function AdminNewsletterPage() {
       <div className="overflow-x-auto border border-border-default bg-bg-card">
         <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
           <thead>
-            <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+            <tr className="border-b border-border-default bg-bg-raised/60 text-[12px] text-fg-muted">
               <th className="px-4 py-3">{nl.colEmail}</th>
               <th className="px-4 py-3">{nl.colSource}</th>
               <th className="px-4 py-3">{nl.colConsented}</th>
@@ -147,7 +147,7 @@ export default function AdminNewsletterPage() {
                       {s.email}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-[11px] uppercase tracking-[0.12em] text-fg-muted">
+                  <td className="px-4 py-3 text-[12px] text-fg-muted">
                     {s.consentSource}
                   </td>
                   <td className="px-4 py-3 text-[11.5px] text-fg-muted">

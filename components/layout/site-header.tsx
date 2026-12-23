@@ -46,7 +46,7 @@ function DesktopNavLinks({ items }: { items: NavItem[] }) {
             key={item.href}
             href={item.href}
             className={cn(
-              "relative py-1 text-[11px] font-medium uppercase tracking-[0.15em] transition-colors",
+              "relative py-1 text-[13px] font-medium tracking-normal transition-colors duration-150 ease-out",
               active
                 ? "text-fg-primary"
                 : "text-fg-secondary hover:text-fg-primary",
@@ -100,13 +100,13 @@ export function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-default/80 bg-bg-header/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border-default bg-bg-header">
       <div className="container-shell flex h-[74px] items-center justify-between gap-3 sm:h-[82px]">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
-            className="flex h-10 w-10 items-center justify-center border border-border-default text-fg-primary transition-colors hover:bg-bg-hover xl:hidden"
+            className="flex h-10 w-10 items-center justify-center text-fg-primary transition-colors duration-150 ease-out hover:bg-bg-hover xl:hidden"
             aria-label={dict.nav.openNavAria}
           >
             <Menu size={17} strokeWidth={1.5} aria-hidden="true" />
@@ -123,7 +123,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="py-1 text-[11px] font-medium uppercase tracking-[0.15em] text-fg-secondary"
+                className="py-1 text-[13px] font-medium tracking-normal text-fg-secondary"
               >
                 {item.label}
               </Link>
@@ -155,7 +155,7 @@ export function SiteHeader() {
           >
             <Heart size={18} strokeWidth={1.5} aria-hidden="true" />
             {savedCount > 0 ? (
-              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-fg-on-accent">
+              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[12px] font-semibold text-fg-on-accent">
                 {savedCount}
               </span>
             ) : null}
@@ -168,11 +168,11 @@ export function SiteHeader() {
             aria-label={f(dict.nav.bagCountAria, { count })}
           >
             <ShoppingBag size={18} strokeWidth={1.5} aria-hidden="true" />
-            <span className="hidden text-[11px] font-medium uppercase tracking-[0.14em] md:inline">
+            <span className="hidden text-[13px] font-medium tracking-normal md:inline">
               {dict.nav.bagShort}
             </span>
             {count > 0 ? (
-              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-fg-on-accent">
+              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[12px] font-semibold text-fg-on-accent">
                 {count}
               </span>
             ) : null}

@@ -235,13 +235,20 @@ export async function getDashboardOverview(actor: DashboardActor) {
     }));
   }
 
-  const [recentAtelier, recentContacts] = await Promise.all([
+  const [recentAtelier, pendingAtelierRows, recentContacts] = await Promise.all([
     visibility.enquiries
       ? db
           .select()
           .from(atelierEnquiries)
           .orderBy(desc(atelierEnquiries.createdAt))
           .limit(5)
+      : Promise.resolve([]),
+    // Untouched atelier commissions ("new") — the queue a project lead works.
+    visibility.enquiries
+      ? db
+          .select({ value: count() })
+          .from(atelierEnquiries)
+          .where(eq(atelierEnquiries.status, "new"))
       : Promise.resolve([]),
     visibility.enquiries
       ? db
@@ -301,6 +308,9 @@ export async function getDashboardOverview(actor: DashboardActor) {
       lowStockCount,
       outOfStockCount,
       madeToOrderCount,
+      pendingAtelierCount: visibility.enquiries
+        ? pendingAtelierRows[0]?.value ?? 0
+        : 0,
     },
     recentOrders: visibility.orders
       ? allOrders.slice(0, 8).map((o) => ({

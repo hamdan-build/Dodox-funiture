@@ -74,7 +74,7 @@ export function ThemeSwitcher({
               onClick={() => setTheme(opt.value)}
               aria-pressed={isActive}
               className={cn(
-                "inline-flex min-h-8 items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.12em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+                "inline-flex min-h-8 items-center gap-1.5 px-2.5 py-1 text-[12px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
                 isActive
                   ? "bg-accent text-fg-on-accent"
                   : "text-fg-secondary hover:bg-bg-hover hover:text-fg-primary",
@@ -124,7 +124,7 @@ export function ThemeSwitcher({
             align === "right" ? "right-0" : "left-0",
           )}
         >
-          <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-muted">
+          <p className="px-2.5 py-1.5 text-[12px] font-semibold text-fg-muted">
             {dict.common.themeLabel}
           </p>
           {options.map((opt) => {

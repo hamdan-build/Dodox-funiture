@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { NewsletterSection } from "@/components/home/newsletter-section";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { formatLocalizedDate } from "@/lib/i18n";
 import { getServerI18n } from "@/lib/i18n/server";
@@ -72,7 +71,7 @@ export default async function JournalEntryPage({
           <p className="mx-auto mt-4 max-w-2xl text-[14px] leading-relaxed text-fg-secondary">
             {post.excerpt}
           </p>
-          <p className="mt-4 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+          <p className="mt-4 text-[12px] text-fg-muted">
             {formatLocalizedDate(post.date, locale)} · {p.journalBylineSuffix}
           </p>
         </div>
@@ -102,7 +101,7 @@ export default async function JournalEntryPage({
           </div>
 
           {post.isSample !== false ? (
-            <div className="mt-8 border border-border-default bg-bg-subtle/40 p-4 text-[11px] leading-relaxed text-fg-muted">
+            <div className="mt-8 border border-border-default bg-bg-subtle/40 p-4 text-[12px] leading-relaxed text-fg-muted">
               <strong className="font-medium text-fg-primary">
                 {p.journalEditorialStrong}
               </strong>{" "}
@@ -113,14 +112,14 @@ export default async function JournalEntryPage({
           <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border-default pt-5">
             <Link
               href="/journal"
-              className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-fg-primary transition-colors hover:text-accent"
+              className="inline-flex items-center gap-2 text-[12px] text-fg-primary transition-colors hover:text-accent"
             >
               <ArrowLeft size={12} strokeWidth={1.5} aria-hidden="true" />
               {p.journalAllEntries}
             </Link>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-accent"
+              className="inline-flex items-center gap-2 text-[12px] text-accent"
             >
               {p.journalExploreCollection}
               <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
@@ -151,7 +150,7 @@ export default async function JournalEntryPage({
                       className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                     />
                   </div>
-                  <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-accent">
+                  <p className="mt-3 text-[12px] text-accent">
                     {entry.category}
                   </p>
                   <h3 className="mt-1.5 font-display text-xl leading-snug text-fg-primary group-hover:text-accent">
@@ -164,7 +163,6 @@ export default async function JournalEntryPage({
         </section>
       ) : null}
 
-      <NewsletterSection />
     </>
   );
 }

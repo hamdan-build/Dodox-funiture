@@ -62,7 +62,7 @@ export function AdminLoginView() {
       <div className="mx-auto my-8 w-full max-w-md border border-border-default bg-bg-card p-7 sm:p-9">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.24em] text-accent">
+            <p className="text-[12px] text-accent">
               {dict.admin.auth.brandEyebrow}
             </p>
             <h1 className="mt-1 font-display text-3xl text-fg-primary">
@@ -101,7 +101,7 @@ export function AdminLoginView() {
           <div>
             <label
               htmlFor="admin-email"
-              className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-fg-secondary"
+              className="mb-1.5 block text-[12px] font-medium text-fg-secondary"
             >
               {dict.admin.auth.staffEmail}
             </label>
@@ -121,13 +121,13 @@ export function AdminLoginView() {
             <div className="mb-1.5 flex items-center justify-between">
               <label
                 htmlFor="admin-password"
-                className="text-[11px] font-medium uppercase tracking-[0.16em] text-fg-secondary"
+                className="text-[12px] font-medium text-fg-secondary"
               >
                 {dict.admin.auth.password}
               </label>
               <Link
                 href="/admin/forgot-password"
-                className="text-[11px] uppercase tracking-[0.12em] text-accent hover:underline"
+                className="text-[12px] text-accent hover:underline"
               >
                 {dict.admin.auth.forgotPassword}
               </Link>
@@ -165,7 +165,7 @@ export function AdminLoginView() {
         <div className="mt-6 border-t border-border-default pt-4 text-center">
           <Link
             href="/"
-            className="text-[11px] uppercase tracking-[0.16em] text-fg-muted hover:text-accent"
+            className="text-[12px] text-fg-muted hover:text-accent"
           >
             {dict.admin.auth.returnStorefront}
           </Link>

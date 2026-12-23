@@ -204,7 +204,7 @@ export const TurnstileWidget = forwardRef<TurnstileHandle, TurnstileWidgetProps>
           className="min-h-[48px] [&_.cf-turnstile]:max-w-full"
         />
         {failed ? (
-          <div className="flex items-center justify-between gap-2 text-[11px] text-status-error-fg">
+          <div className="flex items-center justify-between gap-2 text-[12px] text-status-error-fg">
             <span>
               {dict.forms.turnstile.failed}{" "}
               <span className="text-fg-muted">
@@ -214,14 +214,14 @@ export const TurnstileWidget = forwardRef<TurnstileHandle, TurnstileWidgetProps>
             <button
               type="button"
               onClick={doReset}
-              className="shrink-0 uppercase tracking-[0.12em] text-accent hover:underline"
+              className="shrink-0 text-accent hover:underline"
             >
               {dict.forms.turnstile.retry}
             </button>
           </div>
         ) : null}
         {!loaded && !failed ? (
-          <p className="text-[11px] text-fg-muted">
+          <p className="text-[12px] text-fg-muted">
             {dict.forms.turnstile.loading}
           </p>
         ) : null}

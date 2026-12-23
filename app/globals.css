@@ -3,93 +3,118 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
- * XIREL DESIGN SYSTEM — SEMANTIC TOKENS (LIGHT & WARM ATELIER DARK)
- * Brand palette (reconciled): timber #292820, oak #a17a50 (single accent,
- * darkened to #8a6540 wherever it carries text — AA on ivory), ivory #f3efe5,
- * parchment #fbf8f1, forest #3d4a3a. Light palette preserves the Xirel
- * ivory/parchment/oak identity.
- * Dark palette uses warm espresso-charcoal architectural surfaces (WCAG 2.2 AA).
+ * XIREL DESIGN SYSTEM — "THE ATELIER INDEX" (2026 visual redesign)
+ * Paper-and-ink system: warm white paper, near-black ink, one deep-forest
+ * action accent, hairline rules instead of cards. Photography carries warmth;
+ * typography carries hierarchy. Replaces the previous ivory/bronze/beige
+ * direction. Contrast: all text tokens meet WCAG 2.2 AA at rendered sizes.
  * ========================================================================== */
+
+/* Display face — Archivo Variable (width + weight axes), self-hosted. */
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("/fonts/archivo-latin-standard-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("/fonts/archivo-latin-ext-standard-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 :root {
   color-scheme: light;
 
-  /* Core Xirel palette tokens (Light) */
-  --ds-ivory: #f3efe5;
-  --ds-parchment: #fbf8f1;
-  --ds-shell: #f1e9db;
-  --ds-sand: #e7dac6;
-  --ds-taupe: #c9b79c;
-  --ds-oak: #a17a50;
-  --ds-bronze: #8a6540;
-  --ds-bronze-hover: #755434;
-  --ds-on-bronze: #f3efe5;
-  --ds-ink: #292820;
-  --ds-ink-soft: #4c443a;
-  --ds-muted: #6f6453;
-  --ds-line: #ded2be;
-  --ds-peach: #f3e1d1;
-  --ds-peach-ink: #5e4530;
-  --ds-forest: #3d4a3a;
+  /* Core palette — Atelier Index (Light) */
+  --ds-ivory: #faf9f5; /* paper base */
+  --ds-parchment: #ffffff; /* raised / studio surface */
+  --ds-shell: #f3f1ea; /* subtle panel */
+  --ds-sand: #eae7dd; /* hover / active fill */
+  --ds-taupe: #c6c1b2; /* strong line */
+  --ds-oak: #2e4636; /* material green (accent family) */
+  --ds-bronze: #2e4636; /* primary accent — forest, was bronze */
+  --ds-bronze-hover: #24382b;
+  --ds-on-bronze: #ffffff;
+  --ds-ink: #191813;
+  --ds-ink-soft: #4a473f;
+  --ds-muted: #6e6a5f;
+  --ds-line: #e3dfd4;
+  --ds-peach: #e7ede8; /* accent-subtle tint (forest) */
+  --ds-peach-ink: #24382b;
+  --ds-forest: #2e4636;
 
   /* Semantic surface tokens */
-  --surface-app: #f3efe5;
-  --surface-admin-app: #f3efe5;
-  --surface-sidebar: #fbf8f1;
-  --surface-sidebar-footer: #f3efe5;
-  --surface-sidebar-hover: #efe6d5;
-  --surface-sidebar-active: #f1e4d3;
-  --surface-header: #f3efe5;
-  --surface-admin-header: #fbf8f1;
-  --surface-card: #fbf8f1;
-  --surface-elevated: #fbf8f1;
-  --surface-raised: #f1e9db;
-  --surface-subtle: #f1e9db;
-  --surface-hover: #efe6d5;
-  --surface-active: #e7dac6;
-  --surface-selected: #f3e1d1;
-  --surface-disabled: #ede5d8;
-  --surface-input: #fbf8f1;
-  --surface-tooltip: #292820;
-  --surface-overlay: rgba(24, 20, 15, 0.52);
+  --surface-app: #faf9f5;
+  --surface-admin-app: #faf9f5;
+  --surface-sidebar: #211f1a; /* graphite operational shell */
+  --surface-sidebar-footer: #1b1a16;
+  --surface-sidebar-hover: #2b2924;
+  --surface-sidebar-active: #33312b;
+  --surface-header: #faf9f5;
+  --surface-admin-header: #ffffff;
+  --surface-card: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-raised: #f3f1ea;
+  --surface-subtle: #f3f1ea;
+  --surface-hover: #f1efe7;
+  --surface-active: #eae7dd;
+  --surface-selected: #e7ede8;
+  --surface-disabled: #eeece4;
+  --surface-input: #ffffff;
+  --surface-tooltip: #191813;
+  --surface-overlay: rgba(25, 24, 19, 0.55);
 
-  /* Semantic sidebar foreground & border tokens (Light — Xirel Parchment & Bronze) */
-  --fg-sidebar: #292820;
-  --fg-sidebar-secondary: #4c443a;
-  --fg-sidebar-muted: #6e5539;
-  --fg-sidebar-icon: #6e5539;
-  --accent-sidebar: #664b2d;
-  --border-sidebar: #ded2be;
+  /* Sidebar foreground & border (graphite — light & dark themes) */
+  --fg-sidebar: #f2f0e8;
+  --fg-sidebar-secondary: #c9c5b8;
+  --fg-sidebar-muted: #a39d89;
+  --fg-sidebar-icon: #a39d89;
+  --accent-sidebar: #9dbfa8;
+  --border-sidebar: #3a3830;
 
-  /* Semantic foreground & text tokens */
-  --fg-primary: #292820;
-  --fg-secondary: #4c443a;
-  --fg-muted: #6f6453;
-  --fg-subtle: #776b58;
-  --fg-disabled: #9b8e7b;
-  --fg-inverse: #f3efe5;
-  --fg-on-accent: #f3efe5;
-  --fg-on-selected: #5e4530;
-  --fg-tooltip: #f3efe5;
-  --fg-link: #8a6540;
-  --fg-link-hover: #755434;
+  /* Foreground & text tokens */
+  --fg-primary: #191813;
+  --fg-secondary: #4a473f;
+  --fg-muted: #6e6a5f;
+  --fg-subtle: #7b776b;
+  --fg-disabled: #a5a196;
+  --fg-inverse: #faf9f5;
+  --fg-on-accent: #ffffff;
+  --fg-on-selected: #24382b;
+  --fg-tooltip: #faf9f5;
+  --fg-link: #2e4636;
+  --fg-link-hover: #24382b;
 
-  /* Semantic border & divider tokens */
-  --border-subtle: #e7ddd0;
-  --border-default: #ded2be;
-  --border-strong: #c9b79c;
-  --border-input: #d4c5ae;
-  --border-input-focus: #8a6540;
-  --divider-default: #ded2be;
+  /* Border & divider tokens */
+  --border-subtle: #ebe8de;
+  --border-default: #e3dfd4;
+  --border-strong: #c6c1b2;
+  --border-input: #d8d4c8;
+  --border-input-focus: #2e4636;
+  --divider-default: #e3dfd4;
 
-  /* Semantic brand accent & focus tokens */
-  --accent-primary: #8a6540;
-  --accent-hover: #755434;
-  --accent-active: #5f4530;
-  --accent-subtle: #f3e1d1;
-  --focus-ring: #8a6540;
+  /* Brand accent & focus tokens */
+  --accent-primary: #2e4636;
+  --accent-hover: #24382b;
+  --accent-active: #1c2c22;
+  --accent-subtle: #e7ede8;
+  --focus-ring: #2e4636;
 
-  /* Semantic status tokens (WCAG 2.2 AA >= 7.0:1) */
+  /* Status tokens (WCAG 2.2 AA >= 7.0:1) */
   --status-error-bg: #fbeae6;
   --status-error-fg: #8a2d1e;
   --status-error-border: #d99d91;
@@ -106,99 +131,99 @@
   --status-info-fg: #1e486b;
   --status-info-border: #9dbad4;
 
-  /* Chart & analytics visualization tokens */
-  --chart-1: #8a6540;
-  --chart-2: #3d4a3a;
-  --chart-3: #9d754c;
-  --chart-4: #6f6453;
-  --chart-5: #b89f80;
-  --chart-grid: #e5dac8;
+  /* Chart tokens — forest family + clay */
+  --chart-1: #2e4636;
+  --chart-2: #7d9b86;
+  --chart-3: #a6532a;
+  --chart-4: #6e6a5f;
+  --chart-5: #c6c1b2;
+  --chart-grid: #e3dfd4;
 
-  /* Elevation shadows */
-  --shadow-card: 0 1px 2px rgba(34, 30, 25, 0.04);
-  --shadow-elevated: 0 18px 50px -24px rgba(34, 30, 25, 0.32);
-  --shadow-modal: 0 24px 80px -20px rgba(20, 16, 12, 0.42);
+  /* Elevation shadows — modals/menus only; surfaces stay ruled, not floating */
+  --shadow-card: none;
+  --shadow-elevated: 0 18px 50px -24px rgba(25, 24, 19, 0.28);
+  --shadow-modal: 0 24px 80px -20px rgba(25, 24, 19, 0.36);
 }
 
 html.dark {
   color-scheme: dark;
 
-  /* Core Xirel palette tokens (Dark — Warm Charcoal Atelier) */
-  --ds-ivory: #171512;
-  --ds-parchment: #211e19;
-  --ds-shell: #2b261f;
-  --ds-sand: #3a3024;
-  --ds-taupe: #6e5f4c;
-  --ds-oak: #c49a68;
-  --ds-bronze: #c49a68;
-  --ds-bronze-hover: #d3ac7d;
-  --ds-on-bronze: #171512;
-  --ds-ink: #f4eee4;
-  --ds-ink-soft: #c9bdab;
-  --ds-muted: #a99b87;
-  --ds-line: #514638;
-  --ds-peach: #382b1e;
-  --ds-peach-ink: #f0d8bd;
-  --ds-forest: #94c59e;
+  /* Core palette — Atelier Index (Dark) */
+  --ds-ivory: #15140f;
+  --ds-parchment: #1e1d17;
+  --ds-shell: #26251e;
+  --ds-sand: #302e26;
+  --ds-taupe: #6b675b;
+  --ds-oak: #9dbfa8;
+  --ds-bronze: #9dbfa8; /* accent lightens for dark surfaces */
+  --ds-bronze-hover: #b5d2be;
+  --ds-on-bronze: #15140f;
+  --ds-ink: #f1efe7;
+  --ds-ink-soft: #c6c2b4;
+  --ds-muted: #9d9784;
+  --ds-line: #33312a;
+  --ds-peach: #24302a;
+  --ds-peach-ink: #b5d2be;
+  --ds-forest: #9dbfa8;
 
   /* Semantic surface tokens */
-  --surface-app: #171512;
-  --surface-admin-app: #171512;
-  --surface-sidebar: #1d1a16;
-  --surface-sidebar-footer: #1a1713;
-  --surface-sidebar-hover: #29241e;
-  --surface-sidebar-active: #30281e;
-  --surface-header: #1d1a16;
-  --surface-admin-header: #1d1a16;
-  --surface-card: #211e19;
-  --surface-elevated: #26221c;
-  --surface-raised: #2b261f;
-  --surface-subtle: #2b261f;
-  --surface-hover: #342d24;
-  --surface-active: #3a3024;
-  --surface-selected: #3a3024;
-  --surface-disabled: #1e1b17;
-  --surface-input: #1b1814;
-  --surface-tooltip: #342d24;
-  --surface-overlay: rgba(8, 7, 5, 0.74);
+  --surface-app: #15140f;
+  --surface-admin-app: #15140f;
+  --surface-sidebar: #1a1914;
+  --surface-sidebar-footer: #16150f;
+  --surface-sidebar-hover: #24231d;
+  --surface-sidebar-active: #2c2b24;
+  --surface-header: #1a1914;
+  --surface-admin-header: #1e1d17;
+  --surface-card: #1e1d17;
+  --surface-elevated: #26251e;
+  --surface-raised: #26251e;
+  --surface-subtle: #26251e;
+  --surface-hover: #2a2922;
+  --surface-active: #302e26;
+  --surface-selected: #24302a;
+  --surface-disabled: #1b1a15;
+  --surface-input: #1a1914;
+  --surface-tooltip: #26251e;
+  --surface-overlay: rgba(8, 8, 6, 0.72);
 
-  /* Semantic sidebar foreground & border tokens (Dark — Charcoal Atelier) */
-  --fg-sidebar: #f4eee4;
-  --fg-sidebar-secondary: #c9bdab;
-  --fg-sidebar-muted: #a99b87;
-  --fg-sidebar-icon: #a99b87;
-  --accent-sidebar: #c49a68;
-  --border-sidebar: #514638;
+  /* Sidebar foreground & border (graphite) */
+  --fg-sidebar: #f1efe7;
+  --fg-sidebar-secondary: #c6c2b4;
+  --fg-sidebar-muted: #9d9784;
+  --fg-sidebar-icon: #9d9784;
+  --accent-sidebar: #9dbfa8;
+  --border-sidebar: #38362e;
 
-  /* Semantic foreground & text tokens */
-  --fg-primary: #f4eee4;
-  --fg-secondary: #c9bdab;
-  --fg-muted: #a99b87;
-  --fg-subtle: #8d8170;
-  --fg-disabled: #6f6456;
-  --fg-inverse: #171512;
-  --fg-on-accent: #171512;
-  --fg-on-selected: #f4eee4;
-  --fg-tooltip: #f4eee4;
-  --fg-link: #c49a68;
-  --fg-link-hover: #d8b588;
+  /* Foreground & text tokens */
+  --fg-primary: #f1efe7;
+  --fg-secondary: #c6c2b4;
+  --fg-muted: #9d9784;
+  --fg-subtle: #87816f;
+  --fg-disabled: #6b675b;
+  --fg-inverse: #15140f;
+  --fg-on-accent: #15140f;
+  --fg-on-selected: #b5d2be;
+  --fg-tooltip: #f1efe7;
+  --fg-link: #9dbfa8;
+  --fg-link-hover: #b5d2be;
 
-  /* Semantic border & divider tokens */
-  --border-subtle: #3d352b;
-  --border-default: #514638;
-  --border-strong: #6e5f4c;
-  --border-input: #514638;
-  --border-input-focus: #c49a68;
-  --divider-default: #514638;
+  /* Border & divider tokens */
+  --border-subtle: #2b2a23;
+  --border-default: #33312a;
+  --border-strong: #47443a;
+  --border-input: #3b3931;
+  --border-input-focus: #9dbfa8;
+  --divider-default: #33312a;
 
-  /* Semantic brand accent & focus tokens */
-  --accent-primary: #c49a68;
-  --accent-hover: #d3ac7d;
-  --accent-active: #b38754;
-  --accent-subtle: #382b1e;
-  --focus-ring: #c49a68;
+  /* Brand accent & focus tokens */
+  --accent-primary: #9dbfa8;
+  --accent-hover: #b5d2be;
+  --accent-active: #87ab93;
+  --accent-subtle: #24302a;
+  --focus-ring: #9dbfa8;
 
-  /* Semantic status tokens (WCAG 2.2 AA >= 8.6:1) */
+  /* Status tokens (WCAG 2.2 AA >= 8.6:1) */
   --status-error-bg: #3b1e1a;
   --status-error-fg: #f4b4aa;
   --status-error-border: #8c463b;
@@ -215,22 +240,22 @@ html.dark {
   --status-info-fg: #adcbe8;
   --status-info-border: #3d5b78;
 
-  /* Chart & analytics visualization tokens */
-  --chart-1: #c49a68;
-  --chart-2: #8ec399;
-  --chart-3: #e0b989;
-  --chart-4: #a99b87;
-  --chart-5: #7fa7cc;
-  --chart-grid: #342d24;
+  /* Chart tokens (dark) */
+  --chart-1: #9dbfa8;
+  --chart-2: #5f7f6b;
+  --chart-3: #c97e4f;
+  --chart-4: #9d9784;
+  --chart-5: #55524a;
+  --chart-grid: #33312a;
 
   /* Elevation shadows */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-elevated: 0 20px 52px -20px rgba(0, 0, 0, 0.68);
-  --shadow-modal: 0 28px 90px -18px rgba(0, 0, 0, 0.78);
+  --shadow-card: none;
+  --shadow-elevated: 0 20px 52px -20px rgba(0, 0, 0, 0.62);
+  --shadow-modal: 0 28px 90px -18px rgba(0, 0, 0, 0.74);
 }
 
 @theme inline {
-  /* Core adaptive Xirel palette utilities */
+  /* Core palette utilities (token names kept for compatibility) */
   --color-ivory: var(--ds-ivory);
   --color-parchment: var(--ds-parchment);
   --color-shell: var(--ds-shell);
@@ -248,10 +273,10 @@ html.dark {
   --color-forest: var(--ds-forest);
   --color-oak: var(--ds-oak);
 
-  /* Immutable editorial / photographic anchor tokens (never invert) */
-  --color-espresso: #292820;
-  --color-cream: #f3efe5;
-  --color-olive: #2f2a22;
+  /* Editorial / photographic anchors (never invert) */
+  --color-espresso: #191813;
+  --color-cream: #faf9f5;
+  --color-olive: #1c231d;
 
   /* Explicit semantic surface utilities */
   --color-bg-app: var(--surface-app);
@@ -283,7 +308,7 @@ html.dark {
   --color-fg-sidebar-icon: var(--fg-sidebar-icon);
   --color-sidebar-accent: var(--accent-sidebar);
   --color-border-sidebar: var(--border-sidebar);
-  --color-fg-sidebar-accent: #c9b79c;
+  --color-fg-sidebar-accent: #9dbfa8;
 
   /* Explicit semantic foreground utilities */
   --color-fg-primary: var(--fg-primary);
@@ -332,17 +357,27 @@ html.dark {
   --color-chart-5: var(--chart-5);
   --color-chart-grid: var(--chart-grid);
 
-  /* Typography */
-  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  /* Typography — display: Archivo (width+weight variable), functional: Inter */
+  --font-display: "Archivo Variable", "Archivo", ui-sans-serif, sans-serif;
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, sans-serif;
 
-  /* Motion */
+  /* Radius — architectural: controls near-square, full only for dots/avatars */
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+  --radius-4xl: 10px;
+
+  /* Motion — entrances only, ≤500ms, ease-out */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-fade-in: fade-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-slide-in-right: slide-in-right 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-slide-in-left: slide-in-left 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-in-right: slide-in-right 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-in-left: slide-in-left 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes fade-up {
     from {
@@ -419,7 +454,7 @@ html.dark {
   .container-shell {
     margin-inline: auto;
     width: 100%;
-    max-width: 1320px;
+    max-width: 87.5rem; /* 1400px editorial shell */
     padding-inline: 1.25rem;
   }
 
@@ -435,45 +470,51 @@ html.dark {
     }
   }
 
+  /* Section meta line — quiet, sentence case (replaces the old tracked
+     uppercase eyebrow; remaining usages get de-slopped in the page passes). */
   .eyebrow {
     font-family: var(--font-sans);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--accent-primary);
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: var(--fg-muted);
   }
 
+  /* Display roles — Archivo expanded semibold, tight, sentence case */
   .display-title {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 600;
+    font-stretch: 112%;
     line-height: 1.06;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
     color: var(--fg-primary);
-    font-size: clamp(2rem, 4.2vw, 3.35rem);
+    font-size: clamp(2.1rem, 4.4vw, 3.5rem);
     text-wrap: balance;
   }
 
   .display-title-lg {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 600;
+    font-stretch: 114%;
     line-height: 1.02;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     color: var(--fg-primary);
-    font-size: clamp(2.4rem, 5.4vw, 4.4rem);
+    font-size: clamp(2.6rem, 6vw, 5rem);
     text-wrap: balance;
   }
 
   .lede {
-    font-size: 0.96875rem;
+    font-size: 1rem;
     line-height: 1.7;
     color: var(--fg-secondary);
+    text-wrap: pretty;
   }
 
   .surface-card {
     background-color: var(--surface-card);
-    border: 1px solid var(--border-default);
-    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border-subtle);
+    box-shadow: none;
   }
 
   .link-underline {
@@ -481,12 +522,12 @@ html.dark {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--fg-primary);
-    transition: color 250ms var(--ease-editorial);
+    transition: color 160ms ease-out;
   }
 
   .link-underline::after {
@@ -500,7 +541,7 @@ html.dark {
     transform-origin: left center;
     transform: scaleX(0.35);
     opacity: 0.55;
-    transition: transform 380ms var(--ease-editorial), opacity 250ms ease;
+    transition: transform 180ms ease-out, opacity 160ms ease-out;
   }
 
   .link-underline:hover {
@@ -514,17 +555,17 @@ html.dark {
 
   .field-label {
     display: block;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--fg-secondary);
     margin-bottom: 0.5rem;
   }
 
   .prose-editorial p {
-    font-size: 1.03125rem;
-    line-height: 1.85;
+    font-size: 1.0625rem;
+    line-height: 1.8;
     color: var(--fg-secondary);
     margin-bottom: 1.35rem;
     text-wrap: pretty;
@@ -532,6 +573,9 @@ html.dark {
 
   .prose-editorial h2 {
     font-family: var(--font-display);
+    font-weight: 600;
+    font-stretch: 108%;
+    letter-spacing: -0.015em;
     font-size: clamp(1.65rem, 2.6vw, 2.2rem);
     line-height: 1.18;
     color: var(--fg-primary);
@@ -541,7 +585,9 @@ html.dark {
 
   .prose-editorial blockquote {
     font-family: var(--font-display);
-    font-style: italic;
+    font-weight: 500;
+    font-stretch: 106%;
+    font-style: normal;
     font-size: clamp(1.35rem, 2.2vw, 1.75rem);
     line-height: 1.4;
     color: var(--fg-primary);

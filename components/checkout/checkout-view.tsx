@@ -242,7 +242,7 @@ export function CheckoutView() {
         </div>
         <Link
           href="/cart"
-          className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-accent"
+          className="inline-flex items-center gap-1.5 text-[12px] text-fg-muted transition-colors hover:text-accent"
         >
           <ArrowLeft size={11} strokeWidth={1.5} aria-hidden="true" />
           {dict.checkout.returnToBag}
@@ -256,7 +256,7 @@ export function CheckoutView() {
           className="mt-0.5 shrink-0 text-accent"
           aria-hidden="true"
         />
-        <p className="text-[11px] leading-relaxed text-fg-secondary">
+        <p className="text-[12px] leading-relaxed text-fg-secondary">
           <strong className="font-medium text-fg-primary">
             {dict.checkout.noPaymentStrong}
           </strong>{" "}
@@ -274,14 +274,14 @@ export function CheckoutView() {
         <div className="space-y-4">
           <section className="border border-border-default bg-bg-card p-4 sm:p-6">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[11px] text-accent">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[12px] text-accent">
                 01
               </span>
               <h2 className="font-display text-xl text-fg-primary">
                 {dict.checkout.step1Title}
               </h2>
             </div>
-            <p className="mt-1.5 pl-8.5 text-[11px] text-fg-muted">
+            <p className="mt-1.5 pl-8.5 text-[12px] text-fg-muted">
               {dict.checkout.step1Hint}
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -317,7 +317,7 @@ export function CheckoutView() {
 
           <section className="border border-border-default bg-bg-card p-4 sm:p-6">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[11px] text-accent">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[12px] text-accent">
                 02
               </span>
               <h2 className="font-display text-xl text-fg-primary">
@@ -402,10 +402,10 @@ export function CheckoutView() {
                         />
                       ) : null}
                     </div>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-fg-muted">
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-fg-muted">
                       {option.description}
                     </p>
-                    <span className="mt-2 text-[11px] uppercase tracking-[0.1em] text-fg-secondary">
+                    <span className="mt-2 text-[12px] text-fg-secondary">
                       {option.meta}
                     </span>
                   </label>
@@ -425,7 +425,7 @@ export function CheckoutView() {
 
           <section className="border border-border-default bg-bg-card p-4 sm:p-6">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[11px] text-accent">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[12px] text-accent">
                 03
               </span>
               <h2 className="font-display text-xl text-fg-primary">
@@ -450,12 +450,12 @@ export function CheckoutView() {
                       <p className="truncate text-[12px] text-fg-primary">
                         {item.name}
                       </p>
-                      <p className="truncate text-[11px] text-fg-muted">
+                      <p className="truncate text-[12px] text-fg-muted">
                         {variantSummary(item.selections)} ·{" "}
                         {f(dict.checkout.qtyShort, { qty: item.quantity })}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[11px] tabular-nums text-fg-primary">
+                    <span className="shrink-0 text-[12px] tabular-nums text-fg-primary">
                       {formatRwf(item.unitPrice * item.quantity)}
                     </span>
                   </li>
@@ -508,7 +508,7 @@ export function CheckoutView() {
             >
               {dict.checkout.submitRequest}
             </GlassSlideToConfirm>
-            <p className="mt-2.5 text-center text-[11px] leading-relaxed text-fg-muted">
+            <p className="mt-2.5 text-center text-[12px] leading-relaxed text-fg-muted">
               {dict.checkout.secureRecordNote}
             </p>
           </section>
@@ -520,7 +520,7 @@ export function CheckoutView() {
               <h2 className="font-display text-[21px] text-fg-primary">
                 {dict.cart.summaryTitle}
               </h2>
-              <span className="text-[11px] uppercase tracking-[0.1em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {f(
                   totals.itemCount === 1
                     ? dict.checkout.itemsSingular
@@ -558,7 +558,7 @@ export function CheckoutView() {
                 <span className="text-fg-muted">
                   {dict.checkout.kigaliLogisticsShort}
                 </span>
-                <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-status-success-fg">
+                <span className="text-[12px] font-medium text-status-success-fg">
                   {dict.common.free}
                 </span>
               </div>
@@ -570,18 +570,18 @@ export function CheckoutView() {
               </div>
             </div>
             <div className="border-t border-border-default bg-bg-raised/60 px-5 py-5">
-              <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <p className="text-[12px] text-fg-muted">
                 {dict.cart.totalInvestment}
               </p>
               <p className="mt-1 font-display text-[30px] leading-none tabular-nums text-fg-primary">
                 {formatRwf(totals.total)}
               </p>
-              <p className="mt-2 text-[11px] leading-relaxed text-fg-muted">
+              <p className="mt-2 text-[12px] leading-relaxed text-fg-muted">
                 {dict.checkout.noPaymentNowNote}
               </p>
             </div>
             <div className="border-t border-border-default px-5 py-4">
-              <p className="flex items-start gap-2 text-[11px] leading-relaxed text-fg-muted">
+              <p className="flex items-start gap-2 text-[12px] leading-relaxed text-fg-muted">
                 <Phone
                   size={12}
                   strokeWidth={1.4}
@@ -592,7 +592,7 @@ export function CheckoutView() {
                   phone: siteConfig.contact.phone,
                 })}
               </p>
-              <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-fg-muted">
+              <p className="mt-3 flex items-start gap-2 text-[12px] leading-relaxed text-fg-muted">
                 <Sparkles
                   size={12}
                   strokeWidth={1.4}

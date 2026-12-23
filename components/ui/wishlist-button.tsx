@@ -48,7 +48,7 @@ export function WishlistButton({
         type="button"
         onClick={handleClick}
         className={cn(
-          "inline-flex min-h-9 items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-fg-secondary transition-colors hover:text-accent",
+          "inline-flex min-h-9 items-center gap-2 text-[12px] text-fg-secondary transition-colors hover:text-accent",
           className,
         )}
         aria-pressed={saved}
@@ -75,7 +75,7 @@ export function WishlistButton({
           : `${buttonLabel}: ${item.name}`
       }
       className={cn(
-        "flex h-9 w-9 items-center justify-center rounded-full border border-border-default bg-bg-card/90 text-fg-primary backdrop-blur-sm transition-colors hover:border-accent hover:bg-bg-hover hover:text-accent",
+        "flex h-9 w-9 items-center justify-center rounded-full border border-border-default bg-bg-card text-fg-primary transition-colors hover:border-accent hover:bg-bg-hover hover:text-accent",
         className,
       )}
     >

@@ -256,7 +256,7 @@ export default function AdminReportsPage() {
                           <p className="font-medium text-fg-primary">
                             {p.name}
                           </p>
-                          <p className="text-[11px] text-fg-muted">
+                          <p className="text-[12px] text-fg-muted">
                             {f(r.unitsRequested, { count: p.units })}
                           </p>
                         </div>
@@ -278,7 +278,7 @@ export default function AdminReportsPage() {
               </h2>
               <dl className="mt-4 grid grid-cols-2 gap-4 text-[12px]">
                 <div className="border border-border-default bg-bg-input p-3.5">
-                  <dt className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                  <dt className="text-[12px] text-fg-muted">
                     {r.crmProfiles}
                   </dt>
                   <dd className="mt-1 font-display text-2xl text-fg-primary">
@@ -286,7 +286,7 @@ export default function AdminReportsPage() {
                   </dd>
                 </div>
                 <div className="border border-border-default bg-bg-input p-3.5">
-                  <dt className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                  <dt className="text-[12px] text-fg-muted">
                     {r.activeNewsletter}
                   </dt>
                   <dd className="mt-1 font-display text-2xl text-fg-primary">
@@ -294,7 +294,7 @@ export default function AdminReportsPage() {
                   </dd>
                 </div>
                 <div className="border border-border-default bg-bg-input p-3.5">
-                  <dt className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                  <dt className="text-[12px] text-fg-muted">
                     {r.avgConfirmedOrder}
                   </dt>
                   <dd className="mt-1 font-mono text-sm font-medium text-fg-primary">
@@ -302,7 +302,7 @@ export default function AdminReportsPage() {
                   </dd>
                 </div>
                 <div className="border border-border-default bg-bg-input p-3.5">
-                  <dt className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                  <dt className="text-[12px] text-fg-muted">
                     {r.estVatIncluded}
                   </dt>
                   <dd className="mt-1 font-mono text-sm font-medium text-fg-primary">
@@ -328,7 +328,7 @@ export default function AdminReportsPage() {
                       className="flex items-center justify-between py-2"
                     >
                       <div>
-                        <span className="font-mono text-[11px] text-accent">
+                        <span className="font-mono text-[12px] text-accent">
                           {item.sku}
                         </span>
                         <p className="text-fg-primary">{item.productName}</p>
@@ -358,7 +358,7 @@ export default function AdminReportsPage() {
                       className="flex items-center justify-between py-2"
                     >
                       <div>
-                        <span className="font-mono text-[11px] text-accent">
+                        <span className="font-mono text-[12px] text-accent">
                           {item.sku}
                         </span>
                         <p className="text-fg-primary">{item.productName}</p>

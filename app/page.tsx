@@ -5,9 +5,8 @@ import { CuratedSpaces } from "@/components/home/curated-spaces";
 import { FeaturedProducts } from "@/components/home/featured-products";
 import { Hero } from "@/components/home/hero";
 import { JournalPreview } from "@/components/home/journal-preview";
-import { NewsletterSection } from "@/components/home/newsletter-section";
-import { Standard } from "@/components/home/standard";
-import { Testimonials } from "@/components/home/testimonials";
+import { ServiceRule } from "@/components/home/service-rule";
+import { Showroom } from "@/components/home/showroom";
 import { siteConfig } from "@/data/site";
 import { buildMetadata } from "@/lib/seo";
 
@@ -23,14 +22,13 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <CuratedSpaces />
+      <ServiceRule />
       <FeaturedProducts />
-      <AtelierPromo />
+      <CuratedSpaces />
       <Craftsmanship />
-      <Standard />
-      <Testimonials />
+      <AtelierPromo />
       <JournalPreview />
-      <NewsletterSection />
+      <Showroom />
     </>
   );
 }

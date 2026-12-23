@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { buttonStyles } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
-import { StarRating } from "@/components/ui/star-rating";
 import { WishlistButton } from "@/components/ui/wishlist-button";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { buildCartItem, toWishlistItem } from "@/lib/cart";
@@ -68,11 +67,11 @@ function VariantOptionButton({
           style={{ backgroundColor: option.swatch }}
           aria-hidden="true"
         />
-        <span className="text-[11px] leading-tight text-fg-secondary">
+        <span className="text-[12px] leading-tight text-fg-secondary">
           {option.label}
         </span>
         {deltaLabel ? (
-          <span className="text-[11px] tabular-nums text-fg-muted">
+          <span className="text-[12px] tabular-nums text-fg-muted">
             {deltaLabel}
           </span>
         ) : null}
@@ -92,15 +91,15 @@ function VariantOptionButton({
           : "border-border-default hover:border-border-strong hover:bg-bg-hover",
       )}
     >
-      <span className="text-[11px] font-medium text-fg-primary">
+      <span className="text-[12px] font-medium text-fg-primary">
         {option.label}
       </span>
       {option.helper ? (
-        <span className="mt-0.5 text-[11px] leading-tight text-fg-muted">
+        <span className="mt-0.5 text-[12px] leading-tight text-fg-muted">
           {option.helper}
         </span>
       ) : null}
-      <span className="mt-1 text-[11px] tabular-nums text-accent">
+      <span className="mt-1 text-[12px] tabular-nums text-accent">
         {deltaLabel ?? includedLabel}
       </span>
     </button>
@@ -154,20 +153,13 @@ export function PurchasePanel({ product }: { product: Product }) {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-fg-muted">
+          <p className="text-[12px] text-fg-muted">
             {product.collection ?? product.materials.join(" · ")}
           </p>
           <h1 className="mt-2 font-display text-[30px] leading-[1.05] text-fg-primary sm:text-[38px] lg:text-[42px]">
             {product.name}
           </h1>
         </div>
-        {product.rating && product.reviewCount ? (
-          <StarRating
-            rating={product.rating}
-            count={product.reviewCount}
-            className="mt-1"
-          />
-        ) : null}
       </div>
 
       <p className="mt-3 text-[13px] leading-relaxed text-fg-secondary">
@@ -185,17 +177,17 @@ export function PurchasePanel({ product }: { product: Product }) {
             </span>
           ) : null}
           {discountPercent > 0 ? (
-            <span className="bg-peach px-2 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-peach-ink">
+            <span className="bg-peach px-2 py-1 text-[12px] font-medium text-peach-ink">
               {f(dict.product.savePercent, { percent: discountPercent })}
             </span>
           ) : null}
         </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-fg-muted">
+        <p className="mt-2 text-[12px] leading-relaxed text-fg-muted">
           {dict.product.pricingNote}
         </p>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] uppercase tracking-[0.1em]">
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px]">
         <span className="flex items-center gap-1.5 text-fg-secondary">
           <span
             aria-hidden="true"
@@ -218,7 +210,7 @@ export function PurchasePanel({ product }: { product: Product }) {
         {product.variants.map((group) => (
           <div key={group.id}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-fg-secondary">
+              <p className="text-[12px] font-medium text-fg-secondary">
                 {group.label}:
                 <span className="ml-1.5 normal-case tracking-normal text-fg-primary">
                   {group.options.find(
@@ -227,7 +219,7 @@ export function PurchasePanel({ product }: { product: Product }) {
                 </span>
               </p>
               {group.helper ? (
-                <span className="text-[11px] text-fg-muted">{group.helper}</span>
+                <span className="text-[12px] text-fg-muted">{group.helper}</span>
               ) : null}
             </div>
             <div
@@ -298,7 +290,7 @@ export function PurchasePanel({ product }: { product: Product }) {
           />
           <Link
             href="/contact"
-            className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-accent"
+            className="inline-flex items-center gap-1.5 text-[12px] text-fg-muted transition-colors hover:text-accent"
           >
             {dict.product.askConcierge}
             <ArrowRight size={11} strokeWidth={1.5} aria-hidden="true" />
@@ -308,7 +300,7 @@ export function PurchasePanel({ product }: { product: Product }) {
 
       <div className="mt-6 grid gap-2 sm:grid-cols-2">
         <div className="border border-border-default bg-bg-card p-3.5">
-          <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-fg-primary">
+          <p className="flex items-center gap-1.5 text-[12px] text-fg-primary">
             <Truck
               size={12}
               strokeWidth={1.4}
@@ -317,12 +309,12 @@ export function PurchasePanel({ product }: { product: Product }) {
             />
             {dict.product.whiteGloveTitle}
           </p>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-fg-muted">
+          <p className="mt-1.5 text-[12px] leading-relaxed text-fg-muted">
             {dict.product.whiteGloveDesc}
           </p>
         </div>
         <div className="border border-border-default bg-bg-card p-3.5">
-          <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-fg-primary">
+          <p className="flex items-center gap-1.5 text-[12px] text-fg-primary">
             <ShieldCheck
               size={12}
               strokeWidth={1.4}
@@ -331,7 +323,7 @@ export function PurchasePanel({ product }: { product: Product }) {
             />
             {dict.product.warrantyTitle}
           </p>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-fg-muted">
+          <p className="mt-1.5 text-[12px] leading-relaxed text-fg-muted">
             {dict.product.warrantyDesc}
           </p>
         </div>
@@ -346,10 +338,10 @@ export function PurchasePanel({ product }: { product: Product }) {
             aria-hidden="true"
           />
           <div>
-            <p className="text-[11px] font-medium text-fg-primary">
+            <p className="text-[12px] font-medium text-fg-primary">
               {dict.product.customDimTitle}
             </p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-fg-muted">
+            <p className="mt-0.5 text-[12px] leading-relaxed text-fg-muted">
               {dict.product.customDimDesc}
             </p>
           </div>
@@ -382,7 +374,7 @@ export function PurchasePanel({ product }: { product: Product }) {
           },
         ].map((item) => (
           <li key={item.label}>
-            <p className="flex items-center justify-center gap-1 text-[11px] uppercase tracking-[0.08em] text-fg-secondary">
+            <p className="flex items-center justify-center gap-1 text-[12px] text-fg-secondary">
               <Check
                 size={9}
                 strokeWidth={1.8}
@@ -391,17 +383,17 @@ export function PurchasePanel({ product }: { product: Product }) {
               />
               {item.label}
             </p>
-            <p className="mt-0.5 text-[11px] uppercase tracking-[0.08em] text-fg-muted">
+            <p className="mt-0.5 text-[12px] text-fg-muted">
               {item.value}
             </p>
           </li>
         ))}
       </ul>
 
-      <div className="fixed inset-x-0 bottom-[57px] z-30 border-t border-border-default bg-bg-header/95 px-4 py-2.5 backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-[57px] z-30 border-t border-border-default bg-bg-header px-4 py-2.5 lg:hidden">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] uppercase tracking-[0.1em] text-fg-muted">
+            <p className="truncate text-[12px] text-fg-muted">
               {variantSummary(selections)}
             </p>
             <p className="font-display text-[19px] leading-tight tabular-nums text-fg-primary">

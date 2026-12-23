@@ -299,7 +299,7 @@ export function ProductEditor({
         <div>
           <Link
             href="/admin/products"
-            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-fg-muted transition-colors hover:text-fg-primary"
+            className="inline-flex items-center gap-1.5 text-xs text-fg-muted transition-colors hover:text-fg-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             {dict.admin.productEditor.backToProducts}
@@ -318,7 +318,7 @@ export function ProductEditor({
             onChange={(e) =>
               setStatus(e.target.value as "draft" | "published" | "archived")
             }
-            className="h-9 border border-border-input bg-bg-card px-3 text-xs uppercase tracking-[0.14em] text-fg-primary transition-colors hover:border-border-strong focus:border-border-focus focus:outline-none"
+            className="h-9 border border-border-input bg-bg-card px-3 text-xs text-fg-primary transition-colors hover:border-border-strong focus:border-border-focus focus:outline-none"
           >
             <option value="published">
               {dict.common.status}: {translateStatus(dict, "published")}
@@ -354,7 +354,7 @@ export function ProductEditor({
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-productName">
+                <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-productName">
                   {dict.admin.productEditor.productName} *
                 </label>
                 <input
@@ -367,7 +367,7 @@ export function ProductEditor({
                 id="pe-productName" />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-urlSlug">
+                <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-urlSlug">
                   {dict.admin.productEditor.urlSlug}
                 </label>
                 <input
@@ -381,7 +381,7 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-subtitleLabel">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-subtitleLabel">
                 {dict.admin.productEditor.subtitleLabel}
               </label>
               <input
@@ -393,7 +393,7 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-editorialDesc">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-editorialDesc">
                 {dict.admin.productEditor.editorialDesc} *
               </label>
               <textarea
@@ -406,7 +406,7 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-craftStory">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-craftStory">
                 {dict.admin.productEditor.craftStory}
               </label>
               <textarea
@@ -704,7 +704,7 @@ export function ProductEditor({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-materialsCsv">
+                <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-materialsCsv">
                   {dict.admin.productEditor.materialsCsv}
                 </label>
                 <input
@@ -715,7 +715,7 @@ export function ProductEditor({
                 id="pe-materialsCsv" />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-tagsCsv">
+                <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-tagsCsv">
                   {dict.admin.productEditor.tagsCsv}
                 </label>
                 <input
@@ -731,7 +731,7 @@ export function ProductEditor({
             {/* Colors */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-swatchesLabel">
+                <label className="text-[12px] text-fg-muted" htmlFor="pe-swatchesLabel">
                   {dict.admin.productEditor.swatchesLabel}
                 </label>
                 <button
@@ -790,7 +790,7 @@ export function ProductEditor({
             {/* Dimensions */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-archDimsLabel">
+                <label className="text-[12px] text-fg-muted" htmlFor="pe-archDimsLabel">
                   {dict.admin.productEditor.archDimsLabel}
                 </label>
                 <button
@@ -846,7 +846,7 @@ export function ProductEditor({
             {/* Craft Specs */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-craftSpecsLabel">
+                <label className="text-[12px] text-fg-muted" htmlFor="pe-craftSpecsLabel">
                   {dict.admin.productEditor.craftSpecsLabel}
                 </label>
                 <button
@@ -898,7 +898,7 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-careInstructions">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-careInstructions">
                 {dict.admin.productEditor.careInstructions}
               </label>
               <textarea
@@ -920,7 +920,7 @@ export function ProductEditor({
             </h2>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-basePriceLabel">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-basePriceLabel">
                 {dict.admin.productEditor.basePriceLabel} *
               </label>
               <input
@@ -935,7 +935,7 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-comparePriceLabel">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-comparePriceLabel">
                 {dict.admin.productEditor.comparePriceLabel}
               </label>
               <input
@@ -949,7 +949,7 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-colSku">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-colSku">
                 {dict.admin.products.colSku}
               </label>
               <input
@@ -962,7 +962,7 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-availabilityLabel">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-availabilityLabel">
                 {dict.admin.productEditor.availabilityLabel} *
               </label>
               <select
@@ -985,7 +985,7 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-leadTimeLabel">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-leadTimeLabel">
                 {dict.admin.productEditor.leadTimeLabel} *
               </label>
               <input
@@ -999,7 +999,7 @@ export function ProductEditor({
 
             {mode === "create" && (
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-initialStockLabel">
+                <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-initialStockLabel">
                   {dict.admin.productEditor.initialStockLabel}
                 </label>
                 <input
@@ -1021,7 +1021,7 @@ export function ProductEditor({
             </h2>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-primaryCategory">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-primaryCategory">
                 {dict.admin.productEditor.primaryCategory} *
               </label>
               <select
@@ -1038,7 +1038,7 @@ export function ProductEditor({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-curatedCollection">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-curatedCollection">
                 {dict.admin.productEditor.curatedCollection}
               </label>
               <select
@@ -1056,7 +1056,7 @@ export function ProductEditor({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-editorialBadge">
+                <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-editorialBadge">
                   {dict.admin.productEditor.editorialBadge}
                 </label>
                 <input
@@ -1068,7 +1068,7 @@ export function ProductEditor({
                 id="pe-editorialBadge" />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-seatingCapacity">
+                <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-seatingCapacity">
                   {dict.admin.productEditor.seatingCapacity}
                 </label>
                 <input
@@ -1099,7 +1099,7 @@ export function ProductEditor({
               {dict.admin.productEditor.seoHeading}
             </h2>
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-seoTitle">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-seoTitle">
                 {dict.admin.productEditor.seoTitle}
               </label>
               <input
@@ -1111,7 +1111,7 @@ export function ProductEditor({
               id="pe-seoTitle" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted" htmlFor="pe-seoDesc">
+              <label className="mb-1 block text-[12px] text-fg-muted" htmlFor="pe-seoDesc">
                 {dict.admin.productEditor.seoDesc}
               </label>
               <textarea
@@ -1158,7 +1158,7 @@ export function ProductEditor({
                   className="h-full w-full object-cover"
                 />
               </div>
-              <p className="truncate p-2 text-[11px] text-fg-primary">
+              <p className="truncate p-2 text-[12px] text-fg-primary">
                 {asset.filename}
               </p>
             </button>

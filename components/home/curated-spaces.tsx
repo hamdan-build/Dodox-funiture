@@ -1,115 +1,83 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { curatedSpaces as defaultSpaces } from "@/data/categories";
-import { translateRoomShortName } from "@/lib/i18n";
 import { getServerI18n } from "@/lib/i18n/server";
 import { getPublishedCategoriesFromDb } from "@/lib/server/services/catalogue.service";
 import { isDynamicMediaSrc } from "@/lib/utils";
-import type { Category } from "@/types";
 
+/**
+ * Asymmetric category mosaic: two wide stages over three tall tiles.
+ * Room names do the work — no gradient captions, no decorative numbering.
+ */
 export async function CuratedSpaces({
   categories,
 }: {
-  categories?: Category[];
+  categories?: import("@/types").Category[];
 }) {
   const [{ dict }, liveCategories] = await Promise.all([
     getServerI18n(),
     categories ? Promise.resolve(categories) : getPublishedCategoriesFromDb(),
   ]);
-  const customAtelierTile = defaultSpaces[defaultSpaces.length - 1];
+  const spaces = liveCategories.slice(0, 5);
 
-  const spaces = [
-    ...liveCategories.slice(0, 5).map((cat, idx) => ({
-      slug: cat.slug,
-      eyebrow: `${String(idx + 1).padStart(2, "0")} · ${translateRoomShortName(
-        dict,
-        cat.slug,
-        cat.shortName,
-      )}`,
-      title: cat.name,
-      blurb: cat.tagline || cat.description,
-      image: cat.image,
-      alt: cat.alt,
-      href: `/shop?category=${cat.slug}`,
-    })),
-    {
-      ...customAtelierTile,
-      title: dict.nav.footerLinkAtelier,
-    },
-  ];
+  if (!spaces.length) return null;
 
   return (
-    <section className="container-shell py-16 sm:py-20 lg:py-24">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
-        <div>
-          <p className="eyebrow mb-3">{dict.home.spacesEyebrow}</p>
+    <section className="border-t border-border-default bg-bg-subtle/40 py-14 sm:py-16 lg:py-20">
+      <div className="container-shell">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
           <h2 className="display-title">{dict.home.spacesTitle}</h2>
-        </div>
-        <div className="sm:max-w-[300px] sm:text-right">
-          <p className="text-[12px] leading-relaxed text-fg-muted">
+          <p className="max-w-sm text-[13px] leading-relaxed text-fg-muted sm:text-right">
             {dict.home.spacesDescription}
           </p>
-          <Link
-            href="/shop"
-            className="link-underline mt-3 hidden text-[11px] sm:inline-flex"
-          >
-            {dict.home.spacesViewFull}
-            <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
-          </Link>
         </div>
-      </div>
 
-      <div className="mt-9 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-        {spaces.map((space) => (
-          <Link
-            key={space.slug}
-            href={space.href}
-            className="group relative isolate overflow-hidden bg-bg-raised"
-          >
-            <div className="relative aspect-[4/5] w-full sm:aspect-[4/4.4]">
-              <Image
-                src={space.image}
-                alt={space.alt}
-                fill
-                unoptimized={isDynamicMediaSrc(space.image)}
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-              />
-            </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-espresso/88 via-espresso/28 to-transparent opacity-90 transition-opacity duration-500 group-hover:opacity-100" />
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 lg:p-6">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-cream/70 sm:text-[11px]">
-                {space.eyebrow}
-              </p>
-              <h3 className="mt-1.5 font-display text-[22px] leading-tight text-cream sm:text-[26px]">
-                {space.title}
-              </h3>
-              <div className="mt-1 flex items-end justify-between gap-3">
-                <p className="max-w-[85%] line-clamp-2 text-[11px] leading-relaxed text-cream/75 sm:text-[11px]">
-                  {space.blurb}
-                </p>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-cream/35 text-cream transition-all duration-500 group-hover:border-cream group-hover:bg-cream group-hover:text-espresso">
-                  <ArrowRight
-                    size={13}
-                    strokeWidth={1.5}
-                    className="-rotate-45"
-                    aria-hidden="true"
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
+          {spaces.map((space, index) => {
+            const wide = index < 2;
+            const className = wide
+              ? "lg:col-span-6"
+              : "lg:col-span-4";
+            return (
+              <Link
+                key={space.slug}
+                href={`/shop?category=${space.slug}`}
+                className={`group relative isolate block overflow-hidden bg-bg-raised ${className} ${
+                  wide ? "" : "max-lg:col-span-1"
+                }`}
+              >
+                <div
+                  className={`relative w-full ${
+                    wide ? "aspect-[4/3]" : "aspect-[4/5]"
+                  }`}
+                >
+                  <Image
+                    src={space.image}
+                    alt={space.alt}
+                    fill
+                    unoptimized={isDynamicMediaSrc(space.image)}
+                    sizes={
+                      wide ? "(max-width: 1024px) 50vw, 50vw" : "(max-width: 1024px) 50vw, 33vw"
+                    }
+                    className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                   />
-                </span>
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
+                </div>
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-espresso/80 via-espresso/35 to-transparent px-4 pb-4 pt-14 sm:px-5 sm:pb-5">
+                  <h3 className="font-display text-[19px] font-semibold tracking-[-0.01em] text-cream sm:text-[23px]">
+                    {space.name}
+                  </h3>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
 
-      <Link
-        href="/shop"
-        className="link-underline mt-8 inline-flex text-[11px] sm:hidden"
-      >
-        {dict.home.spacesViewFull}
-        <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
-      </Link>
+        <Link
+          href="/shop"
+          className="link-underline mt-6 inline-flex text-[13px]"
+        >
+          {dict.home.spacesViewFull}
+        </Link>
+      </div>
     </section>
   );
 }
