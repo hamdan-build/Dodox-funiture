@@ -27,7 +27,7 @@ export async function RelatedProducts({
             <p className="eyebrow">{dict.product.relatedEyebrow}</p>
             <h2 className="mt-2 display-title">{dict.product.relatedTitle}</h2>
           </div>
-          <Link href="/shop" className="link-underline text-[10px]">
+          <Link href="/shop" className="link-underline text-[11px]">
             {dict.product.relatedExploreAll}
             <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
           </Link>

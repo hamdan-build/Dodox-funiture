@@ -496,9 +496,9 @@ export default function AdminInventoryPage() {
           </div>
 
           <div className="overflow-x-auto border border-border-default bg-bg-card">
-            <table className="w-full border-collapse text-left text-[12px]">
+            <table className="w-full min-w-[880px] border-collapse text-left text-[12px]">
               <thead>
-                <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+                <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
                   <th className="px-4 py-3">{inv.colSkuPiece}</th>
                   <th className="px-4 py-3">{inv.colLocation}</th>
                   <th className="px-4 py-3 text-right">{inv.colOnHand}</th>
@@ -533,7 +533,7 @@ export default function AdminInventoryPage() {
                   data.items.map((row) => (
                     <tr key={row.id} className="hover:bg-bg-hover/65">
                       <td className="px-4 py-3">
-                        <p className="font-mono text-[10.5px] text-accent">
+                        <p className="font-mono text-[11px] text-accent">
                           {row.sku}
                         </p>
                         <Link
@@ -601,9 +601,9 @@ export default function AdminInventoryPage() {
 
       {tab === "movements" ? (
         <div className="overflow-x-auto border border-border-default bg-bg-card">
-          <table className="w-full border-collapse text-left text-[12px]">
+          <table className="w-full min-w-[880px] border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
                 <th className="px-4 py-3">{inv.colTimestamp}</th>
                 <th className="px-4 py-3">{inv.colSkuPiece}</th>
                 <th className="px-4 py-3">{inv.colMovement}</th>
@@ -630,7 +630,7 @@ export default function AdminInventoryPage() {
                       {formatDateTime(m.createdAt)}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="font-mono text-[10.5px] text-accent">
+                      <span className="font-mono text-[11px] text-accent">
                         {m.sku}
                       </span>
                       <p className="text-fg-primary">{m.productName}</p>
@@ -651,7 +651,7 @@ export default function AdminInventoryPage() {
                     </td>
                     <td className="px-4 py-3 text-[11.5px] text-fg-secondary">
                       {m.referenceId ? (
-                        <span className="mr-1.5 font-mono text-[10.5px] text-accent">
+                        <span className="mr-1.5 font-mono text-[11px] text-accent">
                           [{m.referenceId}]
                         </span>
                       ) : null}
@@ -682,7 +682,7 @@ export default function AdminInventoryPage() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
                       {s.code}
                     </p>
                     <h3 className="mt-1 font-display text-xl text-fg-primary">
@@ -713,9 +713,9 @@ export default function AdminInventoryPage() {
 
       {tab === "po" ? (
         <div className="overflow-x-auto border border-border-default bg-bg-card">
-          <table className="w-full border-collapse text-left text-[12px]">
+          <table className="w-full min-w-[880px] border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
                 <th className="px-4 py-3">PO</th>
                 <th className="px-4 py-3">{inv.newSupplier}</th>
                 <th className="px-4 py-3">{inv.skuToReplenish}</th>
@@ -796,7 +796,7 @@ export default function AdminInventoryPage() {
           <form onSubmit={handleSaveAdjust} className="space-y-4">
             <div className="grid grid-cols-3 gap-3 border border-border-default bg-bg-raised/60 p-3 text-center">
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {inv.currentOnHand}
                 </p>
                 <p className="mt-1 font-display text-2xl text-fg-primary">
@@ -804,7 +804,7 @@ export default function AdminInventoryPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {inv.colReserved}
                 </p>
                 <p className="mt-1 font-display text-2xl text-accent">
@@ -812,7 +812,7 @@ export default function AdminInventoryPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[9.5px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                   {inv.newOnHand}
                 </p>
                 <p className="mt-1 font-display text-2xl text-fg-primary">
@@ -823,7 +823,7 @@ export default function AdminInventoryPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
                   {inv.qtyChange}
                 </span>
                 <input
@@ -835,7 +835,7 @@ export default function AdminInventoryPage() {
               </label>
 
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
                   {inv.movementType}
                 </span>
                 <select
@@ -854,7 +854,7 @@ export default function AdminInventoryPage() {
             </div>
 
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
                 {inv.reasonAudit}
               </span>
               <input
@@ -868,7 +868,7 @@ export default function AdminInventoryPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
                   {inv.lowThresholdLabel}
                 </span>
                 <input
@@ -881,7 +881,7 @@ export default function AdminInventoryPage() {
               </label>
 
               <label className="block">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+                <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
                   {inv.warehouseLabel}
                 </span>
                 <input
@@ -927,7 +927,7 @@ export default function AdminInventoryPage() {
       >
         <form onSubmit={handleSaveSupplier} className="space-y-3.5">
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
               {inv.supplierName} *
             </span>
             <input
@@ -940,7 +940,7 @@ export default function AdminInventoryPage() {
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
                 {inv.contactPerson}
               </span>
               <input
@@ -951,7 +951,7 @@ export default function AdminInventoryPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
                 {dict.checkout.telephone}
               </span>
               <input
@@ -964,7 +964,7 @@ export default function AdminInventoryPage() {
             </label>
           </div>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
               {dict.checkout.city}
             </span>
             <input
@@ -975,7 +975,7 @@ export default function AdminInventoryPage() {
             />
           </label>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
               {inv.materialsSupplied}
             </span>
             <input
@@ -1008,7 +1008,7 @@ export default function AdminInventoryPage() {
       >
         <form onSubmit={handleCreatePo} className="space-y-3.5">
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
               {inv.newSupplier} *
             </span>
             <select
@@ -1027,7 +1027,7 @@ export default function AdminInventoryPage() {
           </label>
 
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
               {inv.skuToReplenish} *
             </span>
             <select
@@ -1046,7 +1046,7 @@ export default function AdminInventoryPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
                 {dict.common.quantity}
               </span>
               <input
@@ -1059,7 +1059,7 @@ export default function AdminInventoryPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.15em] text-fg-muted">
                 {inv.unitCostRwf}
               </span>
               <input

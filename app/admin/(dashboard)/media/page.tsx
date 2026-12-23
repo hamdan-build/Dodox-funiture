@@ -274,7 +274,7 @@ export default function AdminMediaLibraryPage() {
                   alt={asset.altText || asset.filename}
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                 />
-                <span className="absolute left-2 top-2 bg-espresso/85 px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-cream">
+                <span className="absolute left-2 top-2 bg-espresso/85 px-2 py-0.5 text-[11px] uppercase tracking-[0.14em] text-cream">
                   {asset.storageDriver.toUpperCase()} · {asset.folder}
                 </span>
               </div>
@@ -363,7 +363,7 @@ export default function AdminMediaLibraryPage() {
               </div>
             </div>
             <div>
-              <label className="mb-1.5 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {m.altText}
               </label>
               <input
@@ -376,7 +376,7 @@ export default function AdminMediaLibraryPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {m.folderPrefix}
               </label>
               <select

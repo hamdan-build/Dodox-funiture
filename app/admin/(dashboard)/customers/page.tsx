@@ -118,9 +118,9 @@ export default function AdminCustomersPage() {
       </div>
 
       <div className="overflow-x-auto border border-border-default bg-bg-card">
-        <table className="w-full border-collapse text-left text-[12px]">
+        <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
           <thead>
-            <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+            <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
               <th className="px-4 py-3">{dict.admin.dashboard.colClient}</th>
               <th className="px-4 py-3">{dict.admin.inventory.colLocation}</th>
               <th className="px-4 py-3 text-right">{c.colRequests}</th>
@@ -172,7 +172,7 @@ export default function AdminCustomersPage() {
                   <td className="px-4 py-3 text-right font-mono tabular-nums text-fg-primary">
                     {formatRwf(row.confirmedSpendAmount)}
                     {row.totalRequestedAmount > row.confirmedSpendAmount ? (
-                      <span className="block text-[10px] text-fg-muted">
+                      <span className="block text-[11px] text-fg-muted">
                         ({formatRwf(row.totalRequestedAmount)})
                       </span>
                     ) : null}

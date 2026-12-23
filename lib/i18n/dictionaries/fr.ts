@@ -1262,6 +1262,7 @@ export const frDictionary: Dictionary = {
       sendResetLink: "Envoyer le lien de réinitialisation",
       resetEyebrow: "Mise à Jour du Mot de Passe",
       resetTitle: "Choisir un Nouveau Mot de Passe",
+      resetPageDesc: "Définissez un nouveau mot de passe pour votre compte de personnel Xirel.",
       resetSuccessBody:
         "Votre mot de passe a été mis à jour et vos sessions précédentes révoquées.",
       signInWithNew: "Se connecter avec le nouveau mot de passe",

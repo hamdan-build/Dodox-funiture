@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { StorefrontChrome } from "@/components/layout/storefront-chrome";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { ToastRegion } from "@/components/ui/toast-region";
+import { StoreHydrator } from "@/components/store-hydrator";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { I18nProvider } from "@/components/providers/i18n-provider";
 import { siteConfig } from "@/data/site";
@@ -108,7 +109,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f2e8" },
+    { media: "(prefers-color-scheme: light)", color: "#f3efe5" },
     { media: "(prefers-color-scheme: dark)", color: "#171512" },
   ],
   width: "device-width",
@@ -137,7 +138,7 @@ export default async function RootLayout({
     >
       <head>
         <script
-          id="dodox-theme-init"
+          id="xirel-theme-init"
           dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
         />
       </head>
@@ -167,6 +168,10 @@ export default async function RootLayout({
             >
               {children}
             </StorefrontChrome>
+            {/* Restores persisted cart/wishlist after mount (stores use
+                skipHydration so SSR and the first client render both show the
+                empty state — no hydration mismatch). */}
+            <StoreHydrator />
             <ToastRegion />
           </I18nProvider>
         </ThemeProvider>

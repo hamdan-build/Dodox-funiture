@@ -8,12 +8,12 @@ function wrapEditorialEmail(title: string, bodyHtml: string): string {
   <meta charset="utf-8" />
   <title>${escapeHtml(title)}</title>
 </head>
-<body style="margin:0;padding:32px 16px;background:#f7f2e8;font-family:Georgia,serif;color:#221e19;">
+<body style="margin:0;padding:32px 16px;background:#f3efe5;font-family:Georgia,serif;color:#292820;">
   <div style="max-width:600px;margin:0 auto;background:#fbf8f1;border:1px solid #ded2be;padding:36px 32px;">
     <p style="margin:0 0 8px;font-family:sans-serif;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:#6f6453;">
       XIREL FURNITURE · KIGALI ATELIER
     </p>
-    <h1 style="margin:0 0 20px;font-weight:400;font-size:26px;line-height:1.2;color:#221e19;">
+    <h1 style="margin:0 0 20px;font-weight:400;font-size:26px;line-height:1.2;color:#292820;">
       ${escapeHtml(title)}
     </h1>
     <div style="font-family:sans-serif;font-size:14px;line-height:1.7;color:#4c443a;">
@@ -49,7 +49,7 @@ export function buildOrderReceivedEmail(params: {
      <p><strong>No payment has been collected online.</strong> Our Kigali concierge will review piece availability, lead times, and local payment arrangements with you directly.</p>
      <ul style="padding-left:18px;">${rows}</ul>
      <p><strong>Estimated Total:</strong> ${escapeHtml(formatRwf(params.totalAmount))}</p>
-     <p><a href="${escapeHtml(params.trackingUrl)}" style="display:inline-block;padding:10px 18px;background:#7e5f3c;color:#f7f2e8;text-decoration:none;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;">Track Your Request</a></p>`,
+     <p><a href="${escapeHtml(params.trackingUrl)}" style="display:inline-block;padding:10px 18px;background:#8a6540;color:#f3efe5;text-decoration:none;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;">Track Your Request</a></p>`,
   );
   const text = `Thank you, ${params.firstName}.\n\nYour Xirel order request (${params.reference}) has been received. Total: ${formatRwf(params.totalAmount)}. No payment has been taken online.\nTrack status: ${params.trackingUrl}`;
   return { subject, html, text };
@@ -64,14 +64,14 @@ export function buildOrderStatusEmail(params: {
 }) {
   const subject = `Order Update (${params.reference}) · ${params.newStatusLabel}`;
   const noteBlock = params.note
-    ? `<p style="padding:12px;background:#f1e9db;border-left:2px solid #7e5f3c;">${escapeHtml(params.note)}</p>`
+    ? `<p style="padding:12px;background:#f1e9db;border-left:2px solid #8a6540;">${escapeHtml(params.note)}</p>`
     : "";
   const html = wrapEditorialEmail(
     `Your order is now: ${params.newStatusLabel}`,
     `<p>Hello ${escapeHtml(params.firstName)},</p>
      <p>Your order request <strong>${escapeHtml(params.reference)}</strong> has been updated to <strong>${escapeHtml(params.newStatusLabel)}</strong>.</p>
      ${noteBlock}
-     <p><a href="${escapeHtml(params.trackingUrl)}" style="color:#7e5f3c;">View live order timeline</a></p>`,
+     <p><a href="${escapeHtml(params.trackingUrl)}" style="color:#8a6540;">View live order timeline</a></p>`,
   );
   const text = `Hello ${params.firstName},\nOrder ${params.reference} is now: ${params.newStatusLabel}.${params.note ? `\nNote: ${params.note}` : ""}\nTrack: ${params.trackingUrl}`;
   return { subject, html, text };
@@ -114,7 +114,7 @@ export function buildNewsletterWelcomeEmail(params: {
   const html = wrapEditorialEmail(
     "You are on the atelier list.",
     `<p>Thank you for subscribing to private seasonal previews and editorial notes from Xirel Furniture.</p>
-     <p style="font-size:12px;color:#6f6453;">You may <a href="${escapeHtml(params.unsubscribeUrl)}" style="color:#7e5f3c;">unsubscribe at any time</a>.</p>`,
+     <p style="font-size:12px;color:#6f6453;">You may <a href="${escapeHtml(params.unsubscribeUrl)}" style="color:#8a6540;">unsubscribe at any time</a>.</p>`,
   );
   const text = `Welcome to the Xirel Atelier List.\nUnsubscribe anytime: ${params.unsubscribeUrl}`;
   return { subject, html, text };
@@ -129,7 +129,7 @@ export function buildAdminAlertEmail(params: {
   const html = wrapEditorialEmail(
     params.eventTitle,
     `<p>${escapeHtml(params.summary)}</p>
-     <p><a href="${escapeHtml(params.adminUrl)}" style="color:#7e5f3c;">Open in Xirel Admin Portal</a></p>`,
+     <p><a href="${escapeHtml(params.adminUrl)}" style="color:#8a6540;">Open in Xirel Admin Portal</a></p>`,
   );
   const text = `${params.eventTitle}\n${params.summary}\nAdmin: ${params.adminUrl}`;
   return { subject, html, text };
@@ -144,7 +144,7 @@ export function buildPasswordResetEmail(params: {
     "Password Reset Request",
     `<p>Hello ${escapeHtml(params.firstName)},</p>
      <p>A password reset was requested for your Xirel Admin account. This link expires in 30 minutes:</p>
-     <p><a href="${escapeHtml(params.resetUrl)}" style="display:inline-block;padding:10px 18px;background:#7e5f3c;color:#f7f2e8;text-decoration:none;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;">Reset Password</a></p>
+     <p><a href="${escapeHtml(params.resetUrl)}" style="display:inline-block;padding:10px 18px;background:#8a6540;color:#f3efe5;text-decoration:none;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;">Reset Password</a></p>
      <p style="font-size:12px;color:#6f6453;">If you did not request this, you can safely ignore this message.</p>`,
   );
   const text = `Hello ${params.firstName},\nReset your Xirel Admin password (valid 30 minutes): ${params.resetUrl}`;

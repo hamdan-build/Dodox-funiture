@@ -107,10 +107,10 @@ export default async function ShopPage({
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <span className="bg-bg-subtle px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-fg-secondary">
+              <span className="bg-bg-subtle px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-fg-secondary">
                 {dict.catalog.shopPillHardwood}
               </span>
-              <span className="bg-peach px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-peach-ink">
+              <span className="bg-peach px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-peach-ink">
                 {dict.catalog.shopPillWhiteGlove}
               </span>
             </div>
@@ -120,7 +120,7 @@ export default async function ShopPage({
             <Link
               href="/shop"
               className={cn(
-                "shrink-0 px-4 py-2.5 text-[10.5px] uppercase tracking-[0.12em] transition-colors",
+                "shrink-0 px-4 py-2.5 text-[11px] uppercase tracking-[0.12em] transition-colors",
                 !activeCategory
                   ? "bg-btn-primary-bg text-btn-primary-fg"
                   : "bg-bg-subtle text-fg-secondary hover:bg-bg-hover hover:text-fg-primary",
@@ -135,7 +135,7 @@ export default async function ShopPage({
                 key={category.slug}
                 href={`/shop?category=${category.slug}`}
                 className={cn(
-                  "shrink-0 px-4 py-2.5 text-[10.5px] uppercase tracking-[0.12em] transition-colors",
+                  "shrink-0 px-4 py-2.5 text-[11px] uppercase tracking-[0.12em] transition-colors",
                   activeCategory?.slug === category.slug
                     ? "bg-btn-primary-bg text-btn-primary-fg"
                     : "bg-bg-subtle text-fg-secondary hover:bg-bg-hover hover:text-fg-primary",

@@ -183,7 +183,7 @@ export function NewsletterForm({
           <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
-      <p className="mt-2 text-[10px] leading-relaxed text-fg-muted">
+      <p className="mt-2 text-[11px] leading-relaxed text-fg-muted">
         {dict.forms.newsletter.privacyNote}
       </p>
     </form>

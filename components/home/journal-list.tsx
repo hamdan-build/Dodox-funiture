@@ -54,7 +54,7 @@ export function JournalList({
             />
             <div className="absolute inset-0 bg-gradient-to-t from-espresso/88 via-espresso/30 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-              <p className="text-[9px] uppercase tracking-[0.2em] text-cream/75">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-cream/75">
                 {f(dict.pages.journalFeaturedPrefix, {
                   category: featured.category,
                 })}
@@ -65,7 +65,7 @@ export function JournalList({
               <p className="mt-2 max-w-md text-[11.5px] leading-relaxed text-cream/75">
                 {featured.excerpt}
               </p>
-              <span className="mt-4 inline-flex items-center gap-2 text-[9px] uppercase tracking-[0.16em] text-cream">
+              <span className="mt-4 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-cream">
                 {dict.pages.journalReadStory}
                 <ArrowRight size={11} strokeWidth={1.5} aria-hidden="true" />
               </span>
@@ -78,7 +78,7 @@ export function JournalList({
             <p className="mt-3 text-[12.5px] leading-relaxed text-fg-muted">
               {dict.pages.journalHeroDesc}
             </p>
-            <p className="mt-4 border-l border-accent/45 pl-3 text-[10px] leading-relaxed text-fg-muted">
+            <p className="mt-4 border-l border-accent/45 pl-3 text-[11px] leading-relaxed text-fg-muted">
               {dict.pages.journalSampleNote}
             </p>
           </div>
@@ -96,7 +96,7 @@ export function JournalList({
                 type="button"
                 onClick={() => setCategory(entry)}
                 className={cn(
-                  "shrink-0 px-3.5 py-2 text-[10px] uppercase tracking-[0.12em] transition-colors",
+                  "shrink-0 px-3.5 py-2 text-[11px] uppercase tracking-[0.12em] transition-colors",
                   active
                     ? "bg-accent text-fg-on-accent"
                     : "border border-border-default bg-bg-card text-fg-secondary hover:bg-bg-hover hover:text-fg-primary",
@@ -129,7 +129,7 @@ export function JournalList({
                       className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                     />
                   </div>
-                  <p className="mt-3.5 flex items-center gap-2 text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+                  <p className="mt-3.5 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                     <span className="text-accent">{post.category}</span>
                     <span className="h-2.5 w-px bg-border-default" aria-hidden="true" />
                     {formatDate(post.date, {
@@ -144,7 +144,7 @@ export function JournalList({
                   <p className="mt-2 line-clamp-3 text-[12px] leading-relaxed text-fg-muted">
                     {post.excerpt}
                   </p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-[9px] uppercase tracking-[0.14em] text-fg-secondary">
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-fg-secondary">
                     {post.readTime}
                     <ArrowRight
                       size={11}

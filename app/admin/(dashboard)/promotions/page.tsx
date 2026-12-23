@@ -212,9 +212,9 @@ export default function AdminPromotionsPage() {
       />
 
       <div className="overflow-x-auto border border-border-default bg-bg-card">
-        <table className="w-full border-collapse text-left text-[12px]">
+        <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
           <thead>
-            <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+            <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
               <th className="px-4 py-3">{pr.colCodeLabel}</th>
               <th className="px-4 py-3">{pr.colBenefit}</th>
               <th className="px-4 py-3 text-right">{pr.colMinSubtotal}</th>
@@ -253,7 +253,7 @@ export default function AdminPromotionsPage() {
                         {c.code}
                       </span>
                       {c.isDemo ? (
-                        <span className="border border-accent/40 bg-peach px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-peach-ink">
+                        <span className="border border-accent/40 bg-peach px-1.5 py-0.5 text-[11px] uppercase tracking-[0.12em] text-peach-ink">
                           {pr.demoBadge}
                         </span>
                       ) : null}
@@ -267,7 +267,7 @@ export default function AdminPromotionsPage() {
                       ? formatRwf(c.value)
                       : `${c.value}%`}
                     {c.maximumDiscount ? (
-                      <span className="block text-[10.5px] text-fg-muted">
+                      <span className="block text-[11px] text-fg-muted">
                         Cap: {formatRwf(c.maximumDiscount)}
                       </span>
                     ) : null}
@@ -341,7 +341,7 @@ export default function AdminPromotionsPage() {
         <form onSubmit={handleSaveCoupon} className="space-y-3.5">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {pr.codeLabel} *
               </span>
               <input
@@ -354,7 +354,7 @@ export default function AdminPromotionsPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {pr.displayLabel} *
               </span>
               <input
@@ -369,7 +369,7 @@ export default function AdminPromotionsPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {pr.discountType}
               </span>
               <select
@@ -384,7 +384,7 @@ export default function AdminPromotionsPage() {
               </select>
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {discountType === "fixed" ? pr.amountRwf : pr.percentRange}
               </span>
               <input
@@ -401,7 +401,7 @@ export default function AdminPromotionsPage() {
 
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {pr.colMinSubtotal}
               </span>
               <input
@@ -413,7 +413,7 @@ export default function AdminPromotionsPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {pr.maxDiscountCap}
               </span>
               <input
@@ -425,7 +425,7 @@ export default function AdminPromotionsPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {pr.totalUsageCap}
               </span>
               <input
@@ -439,7 +439,7 @@ export default function AdminPromotionsPage() {
           </div>
 
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
               {dict.admin.categories.description}
             </span>
             <input

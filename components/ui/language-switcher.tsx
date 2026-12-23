@@ -67,7 +67,7 @@ export function LanguageSwitcher({
               aria-pressed={selected}
               lang={info.htmlLang}
               className={cn(
-                "inline-flex min-h-8 items-center gap-1.5 px-2.5 py-1 text-[10px] font-medium tracking-[0.06em] transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+                "inline-flex min-h-8 items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium tracking-[0.06em] transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
                 selected
                   ? "bg-accent text-fg-on-accent"
                   : "text-fg-secondary hover:bg-bg-hover hover:text-fg-primary",
@@ -123,7 +123,7 @@ export function LanguageSwitcher({
             align === "right" ? "right-0" : "left-0",
           )}
         >
-          <p className="px-2.5 py-1.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-fg-muted">
+          <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-muted">
             {dict.common.languageLabel}
           </p>
           {SUPPORTED_LOCALES.map((code) => {
@@ -148,7 +148,7 @@ export function LanguageSwitcher({
                 )}
               >
                 <span className="inline-flex items-center gap-2">
-                  <span className="w-6 text-[10px] font-semibold uppercase tracking-[0.1em] text-fg-muted">
+                  <span className="w-6 text-[11px] font-semibold uppercase tracking-[0.1em] text-fg-muted">
                     {info.shortCode}
                   </span>
                   <span>{info.nativeName}</span>

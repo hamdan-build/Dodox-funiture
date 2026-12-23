@@ -23,7 +23,7 @@ export async function FeaturedProducts({
           eyebrow={dict.home.featuredEyebrow}
           title={dict.home.featuredTitle}
           action={
-            <Link href="/shop" className="link-underline text-[10px]">
+            <Link href="/shop" className="link-underline text-[11px]">
               {dict.home.featuredViewAll}
               <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
             </Link>
@@ -35,7 +35,7 @@ export async function FeaturedProducts({
           className="mt-9"
           priorityCount={2}
         />
-        <p className="mt-6 text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+        <p className="mt-6 text-[11px] uppercase tracking-[0.14em] text-fg-muted">
           {dict.home.featuredPricesNote}
         </p>
       </div>

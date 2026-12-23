@@ -25,7 +25,7 @@ interface FiltersPanelProps {
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mb-3 text-[9px] font-medium uppercase tracking-[0.2em] text-fg-secondary">
+    <h3 className="mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-fg-secondary">
       {children}
     </h3>
   );
@@ -65,7 +65,7 @@ function CheckRow({
         className="sr-only"
       />
       {typeof count === "number" ? (
-        <span className="text-[10px] tabular-nums text-fg-muted">{count}</span>
+        <span className="text-[11px] tabular-nums text-fg-muted">{count}</span>
       ) : null}
     </label>
   );
@@ -151,7 +151,7 @@ export function FiltersPanel({
         <button
           type="button"
           onClick={onClear}
-          className="text-[9px] uppercase tracking-[0.14em] text-fg-muted underline decoration-border-default underline-offset-4 transition-colors hover:text-accent"
+          className="text-[11px] uppercase tracking-[0.14em] text-fg-muted underline decoration-border-default underline-offset-4 transition-colors hover:text-accent"
         >
           {dict.common.clearAll}
         </button>
@@ -231,7 +231,7 @@ export function FiltersPanel({
         />
         <div className="mt-3 grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="text-[9px] uppercase tracking-[0.1em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.1em] text-fg-muted">
               {dict.catalog.filterMin}
             </span>
             <input
@@ -247,7 +247,7 @@ export function FiltersPanel({
             />
           </label>
           <label className="block">
-            <span className="text-[9px] uppercase tracking-[0.1em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.1em] text-fg-muted">
               {dict.catalog.filterMax}
             </span>
             <input
@@ -263,7 +263,7 @@ export function FiltersPanel({
             />
           </label>
         </div>
-        <p className="mt-2 text-[10px] tabular-nums text-fg-muted">
+        <p className="mt-2 text-[11px] tabular-nums text-fg-muted">
           {formatRwf(filters.minPrice)} –{" "}
           {formatRwf(filters.maxPrice || priceBounds.max)}
         </p>
@@ -282,7 +282,7 @@ export function FiltersPanel({
                   toggleList(material, filters.materials, "materials")
                 }
                 className={cn(
-                  "border px-2.5 py-1.5 text-[10px] tracking-[0.02em] transition-colors",
+                  "border px-2.5 py-1.5 text-[11px] tracking-[0.02em] transition-colors",
                   active
                     ? "border-border-strong bg-peach text-peach-ink"
                     : "border-border-default bg-bg-input text-fg-secondary hover:border-border-strong hover:bg-bg-hover",
@@ -311,7 +311,7 @@ export function FiltersPanel({
                   type="button"
                   onClick={() => toggleList(color.name, filters.colors, "colors")}
                   className={cn(
-                    "inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-[10px] transition-colors",
+                    "inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-[11px] transition-colors",
                     active
                       ? "border-accent bg-bg-selected text-fg-primary"
                       : "border-border-default bg-bg-input text-fg-secondary hover:border-border-strong hover:bg-bg-hover",
@@ -389,7 +389,7 @@ export function FiltersPanel({
         </div>
       </div>
 
-      <div className="border-t border-border-default pt-4 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
+      <div className="border-t border-border-default pt-4 text-[11px] uppercase tracking-[0.12em] text-fg-muted">
         {f(
           resultCount === 1
             ? dict.catalog.filterMatchSingular

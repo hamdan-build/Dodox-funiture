@@ -8,9 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowLeft,
-  ArrowRight,
   Check,
-  Loader2,
   Lock,
   MapPin,
   Phone,
@@ -25,7 +23,7 @@ import {
 } from "@/components/forms/field";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { buttonStyles } from "@/components/ui/button";
+import { GlassSlideToConfirm } from "@/components/liquid-glass";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { siteConfig } from "@/data/site";
 import {
@@ -229,6 +227,7 @@ export function CheckoutView() {
           err instanceof Error ? err.message : dict.checkout.toastErrorFallback,
         variant: "error",
       });
+      throw err;
     }
   };
 
@@ -243,7 +242,7 @@ export function CheckoutView() {
         </div>
         <Link
           href="/cart"
-          className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-accent"
+          className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-accent"
         >
           <ArrowLeft size={11} strokeWidth={1.5} aria-hidden="true" />
           {dict.checkout.returnToBag}
@@ -257,7 +256,7 @@ export function CheckoutView() {
           className="mt-0.5 shrink-0 text-accent"
           aria-hidden="true"
         />
-        <p className="text-[10.5px] leading-relaxed text-fg-secondary">
+        <p className="text-[11px] leading-relaxed text-fg-secondary">
           <strong className="font-medium text-fg-primary">
             {dict.checkout.noPaymentStrong}
           </strong>{" "}
@@ -266,21 +265,23 @@ export function CheckoutView() {
       </div>
 
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={(event) => {
+          void handleSubmit(onSubmit)(event).catch(() => undefined);
+        }}
         noValidate
         className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px] xl:gap-8"
       >
         <div className="space-y-4">
           <section className="border border-border-default bg-bg-card p-4 sm:p-6">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[10px] text-accent">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[11px] text-accent">
                 01
               </span>
               <h2 className="font-display text-xl text-fg-primary">
                 {dict.checkout.step1Title}
               </h2>
             </div>
-            <p className="mt-1.5 pl-8.5 text-[10.5px] text-fg-muted">
+            <p className="mt-1.5 pl-8.5 text-[11px] text-fg-muted">
               {dict.checkout.step1Hint}
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -316,7 +317,7 @@ export function CheckoutView() {
 
           <section className="border border-border-default bg-bg-card p-4 sm:p-6">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[10px] text-accent">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[11px] text-accent">
                 02
               </span>
               <h2 className="font-display text-xl text-fg-primary">
@@ -401,10 +402,10 @@ export function CheckoutView() {
                         />
                       ) : null}
                     </div>
-                    <p className="mt-1.5 text-[10px] leading-relaxed text-fg-muted">
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-fg-muted">
                       {option.description}
                     </p>
-                    <span className="mt-2 text-[9px] uppercase tracking-[0.1em] text-fg-secondary">
+                    <span className="mt-2 text-[11px] uppercase tracking-[0.1em] text-fg-secondary">
                       {option.meta}
                     </span>
                   </label>
@@ -424,7 +425,7 @@ export function CheckoutView() {
 
           <section className="border border-border-default bg-bg-card p-4 sm:p-6">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[10px] text-accent">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent/45 text-[11px] text-accent">
                 03
               </span>
               <h2 className="font-display text-xl text-fg-primary">
@@ -449,7 +450,7 @@ export function CheckoutView() {
                       <p className="truncate text-[12px] text-fg-primary">
                         {item.name}
                       </p>
-                      <p className="truncate text-[9.5px] text-fg-muted">
+                      <p className="truncate text-[11px] text-fg-muted">
                         {variantSummary(item.selections)} ·{" "}
                         {f(dict.checkout.qtyShort, { qty: item.quantity })}
                       </p>
@@ -474,32 +475,40 @@ export function CheckoutView() {
               onTokenChange={setTurnstileToken}
               className="mt-5"
             />
-            <button
-              type="submit"
+            {/* Liquid Glass pilot (Phase 4): slide-to-confirm drives the exact
+                same react-hook-form submit path as the previous button —
+                validation, Turnstile, idempotency and order submission are
+                untouched. Keyboard: arrows/End/Home; springs back on error. */}
+            <GlassSlideToConfirm
+              className="mt-5"
+              fillClassName="bg-accent text-fg-on-accent"
               disabled={submitting}
-              className={buttonStyles({
-                size: "lg",
-                className: "mt-5 w-full",
-              })}
+              hint
+              pendingLabel={dict.checkout.submittingRequest}
+              onConfirm={() =>
+                new Promise<void>((resolve, reject) => {
+                  let invalid = false;
+                  handleSubmit(onSubmit, () => {
+                    invalid = true;
+                    // React Hook Form publishes formState.errors only AFTER
+                    // onInvalid returns (v7.66 emits state.next({errors}) at
+                    // the end of handleSubmit); rejecting synchronously here
+                    // would skip that emission and no field errors would
+                    // render. Defer the rejection one macrotask so the errors
+                    // land first, then spring the slide back.
+                    setTimeout(() => reject(new Error("validation")), 0);
+                  })().then(
+                    () => {
+                      if (!invalid) resolve();
+                    },
+                    (error: unknown) => reject(error),
+                  );
+                })
+              }
             >
-              {submitting ? (
-                <>
-                  <Loader2
-                    size={14}
-                    strokeWidth={1.6}
-                    className="animate-spin"
-                    aria-hidden="true"
-                  />
-                  {dict.checkout.submittingRequest}
-                </>
-              ) : (
-                <>
-                  {dict.checkout.submitRequest}
-                  <ArrowRight size={13} strokeWidth={1.5} aria-hidden="true" />
-                </>
-              )}
-            </button>
-            <p className="mt-2.5 text-center text-[9.5px] leading-relaxed text-fg-muted">
+              {dict.checkout.submitRequest}
+            </GlassSlideToConfirm>
+            <p className="mt-2.5 text-center text-[11px] leading-relaxed text-fg-muted">
               {dict.checkout.secureRecordNote}
             </p>
           </section>
@@ -511,7 +520,7 @@ export function CheckoutView() {
               <h2 className="font-display text-[21px] text-fg-primary">
                 {dict.cart.summaryTitle}
               </h2>
-              <span className="text-[9px] uppercase tracking-[0.1em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.1em] text-fg-muted">
                 {f(
                   totals.itemCount === 1
                     ? dict.checkout.itemsSingular
@@ -549,7 +558,7 @@ export function CheckoutView() {
                 <span className="text-fg-muted">
                   {dict.checkout.kigaliLogisticsShort}
                 </span>
-                <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-status-success-fg">
+                <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-status-success-fg">
                   {dict.common.free}
                 </span>
               </div>
@@ -561,18 +570,18 @@ export function CheckoutView() {
               </div>
             </div>
             <div className="border-t border-border-default bg-bg-raised/60 px-5 py-5">
-              <p className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {dict.cart.totalInvestment}
               </p>
               <p className="mt-1 font-display text-[30px] leading-none tabular-nums text-fg-primary">
                 {formatRwf(totals.total)}
               </p>
-              <p className="mt-2 text-[9.5px] leading-relaxed text-fg-muted">
+              <p className="mt-2 text-[11px] leading-relaxed text-fg-muted">
                 {dict.checkout.noPaymentNowNote}
               </p>
             </div>
             <div className="border-t border-border-default px-5 py-4">
-              <p className="flex items-start gap-2 text-[10px] leading-relaxed text-fg-muted">
+              <p className="flex items-start gap-2 text-[11px] leading-relaxed text-fg-muted">
                 <Phone
                   size={12}
                   strokeWidth={1.4}
@@ -583,7 +592,7 @@ export function CheckoutView() {
                   phone: siteConfig.contact.phone,
                 })}
               </p>
-              <p className="mt-3 flex items-start gap-2 text-[10px] leading-relaxed text-fg-muted">
+              <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-fg-muted">
                 <Sparkles
                   size={12}
                   strokeWidth={1.4}

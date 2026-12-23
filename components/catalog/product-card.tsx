@@ -111,7 +111,7 @@ export function ProductCard({
               type="button"
               disabled={isOutOfStock}
               onClick={handleQuickAdd}
-              className="inline-flex items-center gap-1.5 border border-border-default bg-bg-card px-3 py-2 text-[9px] font-medium uppercase tracking-[0.14em] text-fg-primary transition-colors hover:border-accent hover:bg-accent hover:text-fg-on-accent disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 border border-border-default bg-bg-card px-3 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-primary transition-colors hover:border-accent hover:bg-accent hover:text-fg-on-accent disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Plus size={11} strokeWidth={1.8} aria-hidden="true" />
               {isOutOfStock
@@ -138,7 +138,7 @@ export function ProductCard({
         )}
       >
         <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-[9px] uppercase tracking-[0.18em] text-fg-muted">
+          <p className="truncate text-[11px] uppercase tracking-[0.18em] text-fg-muted">
             {product.collection ?? product.materials[0]}
           </p>
           {product.rating ? (
@@ -180,7 +180,7 @@ export function ProductCard({
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-4">
           <div className="min-w-0">
-            <p className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+            <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
               {dict.catalog.cardFrom}
             </p>
             <Price value={product.price} size="sm" className="mt-0.5" />
@@ -189,7 +189,7 @@ export function ProductCard({
             type="button"
             disabled={isOutOfStock}
             onClick={handleQuickAdd}
-            className="inline-flex shrink-0 items-center gap-1 border border-border-default bg-bg-input px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-[0.14em] text-fg-primary transition-colors hover:border-accent hover:bg-accent hover:text-fg-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex shrink-0 items-center gap-1 border border-border-default bg-bg-input px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-primary transition-colors hover:border-accent hover:bg-accent hover:text-fg-on-accent disabled:cursor-not-allowed disabled:opacity-50"
             aria-label={f(dict.catalog.cardAddBagAria, { name: product.name })}
           >
             <Plus size={10} strokeWidth={1.8} aria-hidden="true" />

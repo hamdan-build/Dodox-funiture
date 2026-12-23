@@ -86,7 +86,7 @@ export default async function CustomAtelierPage() {
             tone="dark"
             className="mb-6"
           />
-          <p className="text-[9px] uppercase tracking-[0.24em] text-cream/70">
+          <p className="text-[11px] uppercase tracking-[0.24em] text-cream/70">
             {p.atelierHeroEyebrow}
           </p>
           <h1 className="mt-3 max-w-2xl font-display text-[38px] leading-[1.02] text-cream sm:text-[56px]">
@@ -105,7 +105,7 @@ export default async function CustomAtelierPage() {
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 items-center border border-cream/35 px-6 text-[10px] uppercase tracking-[0.16em] text-cream transition-colors hover:bg-cream hover:text-espresso"
+              className="inline-flex h-11 items-center border border-cream/35 px-6 text-[11px] uppercase tracking-[0.16em] text-cream transition-colors hover:bg-cream hover:text-espresso"
             >
               {p.atelierWhatsappCta}
             </a>
@@ -148,7 +148,7 @@ export default async function CustomAtelierPage() {
             </div>
 
             <div className="mt-8 border border-border-default bg-bg-card p-4">
-              <p className="text-[9px] uppercase tracking-[0.14em] text-fg-muted">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {p.atelierTimberLibrary}
               </p>
               <div className="mt-3 grid grid-cols-4 gap-2">
@@ -158,7 +158,7 @@ export default async function CustomAtelierPage() {
                       className="mx-auto block h-8 w-8 rounded-full border border-border-strong/20"
                       style={{ backgroundColor: swatch.hex }}
                     />
-                    <p className="mt-2 text-[8.5px] uppercase leading-tight tracking-[0.06em] text-fg-primary">
+                    <p className="mt-2 text-[11px] uppercase leading-tight tracking-[0.06em] text-fg-primary">
                       {swatch.name}
                     </p>
                   </div>

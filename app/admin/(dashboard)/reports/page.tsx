@@ -190,24 +190,37 @@ export default function AdminReportsPage() {
                 </p>
               ) : (
                 <div className="mt-4 divide-y divide-border-subtle text-[12px]">
-                  {data.statusBreakdown.map((st) => (
-                    <div
-                      key={st.status}
-                      className="flex items-center justify-between py-2.5"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <StatusBadge status={st.status} />
-                        <span className="text-fg-muted">
-                          {f(dict.admin.dashboard.ordersCount, {
-                            count: st.count,
-                          })}
+                  {(() => {
+                    const maxCount = Math.max(
+                      ...data.statusBreakdown.map((st) => st.count),
+                      1,
+                    );
+                    return data.statusBreakdown.map((st) => (
+                      <div
+                        key={st.status}
+                        className="relative flex items-center justify-between overflow-hidden py-2.5"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-y-0 left-0 bg-chart-2/20"
+                          style={{
+                            width: `${(st.count / maxCount) * 100}%`,
+                          }}
+                        />
+                        <div className="relative flex items-center gap-2.5">
+                          <StatusBadge status={st.status} />
+                          <span className="text-fg-muted">
+                            {f(dict.admin.dashboard.ordersCount, {
+                              count: st.count,
+                            })}
+                          </span>
+                        </div>
+                        <span className="relative font-mono tabular-nums text-fg-primary">
+                          {formatRwf(st.totalAmount)}
                         </span>
                       </div>
-                      <span className="font-mono tabular-nums text-fg-primary">
-                        {formatRwf(st.totalAmount)}
-                      </span>
-                    </div>
-                  ))}
+                    ));
+                  })()}
                 </div>
               )}
             </div>
@@ -222,22 +235,37 @@ export default function AdminReportsPage() {
                 </p>
               ) : (
                 <div className="mt-4 divide-y divide-border-subtle text-[12px]">
-                  {data.topPieces.map((p) => (
-                    <div
-                      key={p.slug}
-                      className="flex items-center justify-between py-2.5"
-                    >
-                      <div>
-                        <p className="font-medium text-fg-primary">{p.name}</p>
-                        <p className="text-[11px] text-fg-muted">
-                          {f(r.unitsRequested, { count: p.units })}
-                        </p>
+                  {(() => {
+                    const maxRevenue = Math.max(
+                      ...data.topPieces.map((piece) => piece.revenue),
+                      1,
+                    );
+                    return data.topPieces.map((p) => (
+                      <div
+                        key={p.slug}
+                        className="relative flex items-center justify-between overflow-hidden py-2.5"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-y-0 left-0 bg-chart-1/20"
+                          style={{
+                            width: `${(p.revenue / maxRevenue) * 100}%`,
+                          }}
+                        />
+                        <div className="relative">
+                          <p className="font-medium text-fg-primary">
+                            {p.name}
+                          </p>
+                          <p className="text-[11px] text-fg-muted">
+                            {f(r.unitsRequested, { count: p.units })}
+                          </p>
+                        </div>
+                        <span className="relative font-mono tabular-nums text-fg-primary">
+                          {formatRwf(p.revenue)}
+                        </span>
                       </div>
-                      <span className="font-mono tabular-nums text-fg-primary">
-                        {formatRwf(p.revenue)}
-                      </span>
-                    </div>
-                  ))}
+                    ));
+                  })()}
                 </div>
               )}
             </div>
@@ -250,7 +278,7 @@ export default function AdminReportsPage() {
               </h2>
               <dl className="mt-4 grid grid-cols-2 gap-4 text-[12px]">
                 <div className="border border-border-default bg-bg-input p-3.5">
-                  <dt className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  <dt className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                     {r.crmProfiles}
                   </dt>
                   <dd className="mt-1 font-display text-2xl text-fg-primary">
@@ -258,7 +286,7 @@ export default function AdminReportsPage() {
                   </dd>
                 </div>
                 <div className="border border-border-default bg-bg-input p-3.5">
-                  <dt className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  <dt className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                     {r.activeNewsletter}
                   </dt>
                   <dd className="mt-1 font-display text-2xl text-fg-primary">
@@ -266,7 +294,7 @@ export default function AdminReportsPage() {
                   </dd>
                 </div>
                 <div className="border border-border-default bg-bg-input p-3.5">
-                  <dt className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  <dt className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                     {r.avgConfirmedOrder}
                   </dt>
                   <dd className="mt-1 font-mono text-sm font-medium text-fg-primary">
@@ -274,7 +302,7 @@ export default function AdminReportsPage() {
                   </dd>
                 </div>
                 <div className="border border-border-default bg-bg-input p-3.5">
-                  <dt className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+                  <dt className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                     {r.estVatIncluded}
                   </dt>
                   <dd className="mt-1 font-mono text-sm font-medium text-fg-primary">
@@ -300,7 +328,7 @@ export default function AdminReportsPage() {
                       className="flex items-center justify-between py-2"
                     >
                       <div>
-                        <span className="font-mono text-[10.5px] text-accent">
+                        <span className="font-mono text-[11px] text-accent">
                           {item.sku}
                         </span>
                         <p className="text-fg-primary">{item.productName}</p>
@@ -330,7 +358,7 @@ export default function AdminReportsPage() {
                       className="flex items-center justify-between py-2"
                     >
                       <div>
-                        <span className="font-mono text-[10.5px] text-accent">
+                        <span className="font-mono text-[11px] text-accent">
                           {item.sku}
                         </span>
                         <p className="text-fg-primary">{item.productName}</p>

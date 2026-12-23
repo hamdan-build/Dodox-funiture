@@ -17,7 +17,7 @@ export async function AtelierPromo() {
     <section className="container-shell py-14 sm:py-16 lg:py-20">
       <div className="relative grid overflow-hidden border border-border-default bg-olive lg:grid-cols-2">
         <div className="relative z-10 px-6 py-10 sm:px-10 sm:py-12 lg:px-12 lg:py-14">
-          <p className="inline-flex items-center gap-2 border border-cream/20 bg-cream/5 px-3 py-1.5 text-[9px] uppercase tracking-[0.2em] text-cream/80">
+          <p className="inline-flex items-center gap-2 border border-cream/20 bg-cream/5 px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] text-cream/80">
             {dict.home.promoBadge}
           </p>
           <h2 className="mt-5 max-w-md font-display text-[34px] leading-[1.05] text-cream sm:text-[42px] lg:text-[46px]">
@@ -33,13 +33,13 @@ export async function AtelierPromo() {
             </Link>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 px-1 py-2 text-[10px] uppercase tracking-[0.16em] text-cream/80 transition-colors hover:text-cream"
+              className="inline-flex items-center gap-2 px-1 py-2 text-[11px] uppercase tracking-[0.16em] text-cream/80 transition-colors hover:text-cream"
             >
               <Video size={13} strokeWidth={1.4} aria-hidden="true" />
               {dict.home.promoSecondaryCta}
             </Link>
           </div>
-          <div className="mt-8 grid gap-2 border-t border-cream/15 pt-5 text-[10px] uppercase tracking-[0.12em] text-cream/70 sm:grid-cols-3">
+          <div className="mt-8 grid gap-2 border-t border-cream/15 pt-5 text-[11px] uppercase tracking-[0.12em] text-cream/70 sm:grid-cols-3">
             {bullets.map((item) => (
               <span key={item} className="flex items-center gap-1.5">
                 <Check

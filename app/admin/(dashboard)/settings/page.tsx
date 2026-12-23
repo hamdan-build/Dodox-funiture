@@ -458,9 +458,9 @@ export default function AdminSettingsPage() {
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldContactEmail}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (contact_email)
                 </span>
               </span>
@@ -475,9 +475,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldContactPhone}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (contact_phone)
                 </span>
               </span>
@@ -492,9 +492,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldWhatsappNumber}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (whatsapp_number)
                 </span>
               </span>
@@ -509,9 +509,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldShowroomHours}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (showroom_hours)
                 </span>
               </span>
@@ -526,9 +526,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block sm:col-span-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldShowroomAddress}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (showroom_address)
                 </span>
               </span>
@@ -543,9 +543,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldInstagramUrl}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (social_links.instagram)
                 </span>
               </span>
@@ -559,9 +559,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldPinterestUrl}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (social_links.pinterest)
                 </span>
               </span>
@@ -598,16 +598,16 @@ export default function AdminSettingsPage() {
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center border border-border-strong bg-bg-raised px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-fg-primary">
+            <span className="inline-flex items-center border border-border-strong bg-bg-raised px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-primary">
               {f(s.vatEffectiveLabel, { percent: vatPercentDisplay })}
             </span>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldVatRateBps}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (vat_rate_bps)
                 </span>
               </span>
@@ -645,9 +645,9 @@ export default function AdminSettingsPage() {
             </div>
 
             <label className="block sm:col-span-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldVatNote}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (vat_config.ownerVerificationNote)
                 </span>
               </span>
@@ -688,9 +688,9 @@ export default function AdminSettingsPage() {
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldPrivilegeThreshold}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (privilege_threshold)
                 </span>
               </span>
@@ -712,9 +712,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldKigaliFee}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (delivery_config.kigaliWhiteGloveFee)
                 </span>
               </span>
@@ -735,9 +735,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldRegionalFee}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (delivery_config.regionalCourierFee)
                 </span>
               </span>
@@ -773,9 +773,9 @@ export default function AdminSettingsPage() {
             </div>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldCarePrice}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (care_protection_price)
                 </span>
               </span>
@@ -797,9 +797,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldCareTitle}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (delivery_config.careProtectionTitle)
                 </span>
               </span>
@@ -816,9 +816,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block sm:col-span-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldCareDesc}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (delivery_config.careProtectionDescription)
                 </span>
               </span>
@@ -859,9 +859,9 @@ export default function AdminSettingsPage() {
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldAlertEmail}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (operational_alerts.adminNotificationEmail)
                 </span>
               </span>
@@ -878,9 +878,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldLowStockThreshold}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (operational_alerts.defaultLowStockThreshold)
                 </span>
               </span>
@@ -967,9 +967,9 @@ export default function AdminSettingsPage() {
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldStoreName}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (store_name)
                 </span>
               </span>
@@ -984,9 +984,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldLogoUrl}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (logo_url)
                 </span>
               </span>
@@ -1001,9 +1001,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldCurrency}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (currency)
                 </span>
               </span>
@@ -1021,9 +1021,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldOrderPrefix}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (order_reference_prefix)
                 </span>
               </span>
@@ -1059,9 +1059,9 @@ export default function AdminSettingsPage() {
             </div>
 
             <label className="block sm:col-span-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldAnnouncementMessages}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (announcement_banner.messages)
                 </span>
               </span>
@@ -1077,9 +1077,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block sm:col-span-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldAnnouncementMobile}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (announcement_banner.mobileMessage)
                 </span>
               </span>
@@ -1095,9 +1095,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldAnnouncementCtaLabel}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (announcement_banner.ctaLabel)
                 </span>
               </span>
@@ -1113,9 +1113,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldAnnouncementCtaHref}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (announcement_banner.ctaHref)
                 </span>
               </span>
@@ -1131,9 +1131,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldSeoTitle}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (seo_defaults.defaultTitle)
                 </span>
               </span>
@@ -1148,9 +1148,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldSeoSuffix}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (seo_defaults.titleSuffix)
                 </span>
               </span>
@@ -1164,9 +1164,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block sm:col-span-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldSeoDesc}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (seo_defaults.defaultDescription)
                 </span>
               </span>
@@ -1182,9 +1182,9 @@ export default function AdminSettingsPage() {
             </label>
 
             <label className="block sm:col-span-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                 {s.fieldSeoOgImage}{" "}
-                <span className="font-mono text-[9.5px] text-accent">
+                <span className="font-mono text-[11px] text-accent">
                   (seo_defaults.ogImage)
                 </span>
               </span>
@@ -1225,9 +1225,9 @@ export default function AdminSettingsPage() {
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {customItems.map((setting) => (
                 <label key={setting.key} className="block">
-                  <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-fg-muted">
+                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
                     {setting.label}{" "}
-                    <span className="font-mono text-[9.5px] text-accent">
+                    <span className="font-mono text-[11px] text-accent">
                       ({setting.key})
                     </span>
                   </span>

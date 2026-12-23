@@ -66,7 +66,7 @@ export async function Craftsmanship() {
                 className="object-cover"
               />
               <div className="absolute bottom-0 left-0 bg-espresso/85 px-4 py-2.5 backdrop-blur-sm">
-                <p className="text-[9px] uppercase tracking-[0.18em] text-cream/85">
+                <p className="text-[11px] uppercase tracking-[0.18em] text-cream/85">
                   {dict.home.craftImageBadge}
                 </p>
               </div>
@@ -77,7 +77,7 @@ export async function Craftsmanship() {
                 <h3 className="font-display text-xl text-fg-primary">
                   {dict.home.craftTimberHeading}
                 </h3>
-                <span className="hidden text-[9px] uppercase tracking-[0.14em] text-fg-muted sm:block">
+                <span className="hidden text-[11px] uppercase tracking-[0.14em] text-fg-muted sm:block">
                   {dict.home.craftSwatchLibrary}
                 </span>
               </div>
@@ -92,10 +92,10 @@ export async function Craftsmanship() {
                       style={{ backgroundColor: swatch.hex }}
                       aria-hidden="true"
                     />
-                    <p className="mt-2 text-[9px] font-medium uppercase leading-tight tracking-[0.08em] text-fg-primary">
+                    <p className="mt-2 text-[11px] font-medium uppercase leading-tight tracking-[0.08em] text-fg-primary">
                       {swatch.name}
                     </p>
-                    <p className="mt-0.5 text-[8px] uppercase tracking-[0.06em] text-fg-muted">
+                    <p className="mt-0.5 text-[11px] uppercase tracking-[0.06em] text-fg-muted">
                       {swatch.note}
                     </p>
                   </div>
@@ -112,7 +112,7 @@ export async function Craftsmanship() {
               <ol className="mt-5 space-y-4">
                 {steps.map((step) => (
                   <li key={step.step} className="flex gap-3.5">
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-accent/45 text-[10px] font-medium text-accent">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-accent/45 text-[11px] font-medium text-accent">
                       {step.step}
                     </span>
                     <div>
@@ -139,10 +139,10 @@ export async function Craftsmanship() {
                     size={17}
                     className="mx-auto text-accent"
                   />
-                  <p className="mt-2 text-[10px] font-medium text-fg-primary">
+                  <p className="mt-2 text-[11px] font-medium text-fg-primary">
                     {item.label}
                   </p>
-                  <p className="mt-0.5 text-[8.5px] uppercase leading-tight tracking-[0.08em] text-fg-muted">
+                  <p className="mt-0.5 text-[11px] uppercase leading-tight tracking-[0.08em] text-fg-muted">
                     {item.sub}
                   </p>
                 </div>

@@ -19,7 +19,7 @@ export async function Testimonials() {
         action={
           <Link
             href="/journal"
-            className="link-underline hidden text-[10px] sm:inline-flex"
+            className="link-underline hidden text-[11px] sm:inline-flex"
           >
             {dict.home.testimonialsReadJournal}
             <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
@@ -46,14 +46,14 @@ export async function Testimonials() {
               “{testimonial.quote}”
             </blockquote>
             <figcaption className="mt-6 flex items-center gap-3 border-t border-border-default/80 pt-4">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-peach text-[10px] font-medium text-peach-ink">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-peach text-[11px] font-medium text-peach-ink">
                 {testimonial.initials}
               </span>
               <div className="min-w-0">
                 <p className="truncate text-[11px] font-medium text-fg-primary">
                   {testimonial.author}
                 </p>
-                <p className="truncate text-[10px] text-fg-muted">
+                <p className="truncate text-[11px] text-fg-muted">
                   {testimonial.location} · {testimonial.piece}
                 </p>
               </div>
@@ -62,7 +62,7 @@ export async function Testimonials() {
         ))}
       </div>
 
-      <p className="mt-5 text-[10px] leading-relaxed text-fg-muted">
+      <p className="mt-5 text-[11px] leading-relaxed text-fg-muted">
         {dict.home.testimonialsDisclaimer}
       </p>
     </section>

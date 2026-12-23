@@ -267,9 +267,9 @@ export default function AdminStaffAndAuditPage() {
 
       {!loading && tab === "staff" ? (
         <div className="overflow-x-auto border border-border-default bg-bg-card">
-          <table className="w-full border-collapse text-left text-[12px]">
+          <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
                 <th className="px-4 py-3">{st.colStaff}</th>
                 <th className="px-4 py-3">{st.colRole}</th>
                 <th className="px-4 py-3">{st.colSessions}</th>
@@ -291,7 +291,7 @@ export default function AdminStaffAndAuditPage() {
                     {m.roles.map((r) => (
                       <span
                         key={r.id}
-                        className="inline-flex items-center gap-1 border border-accent/35 bg-bg-raised px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-fg-primary"
+                        className="inline-flex items-center gap-1 border border-accent/35 bg-bg-raised px-2 py-0.5 text-[11px] uppercase tracking-[0.12em] text-fg-primary"
                       >
                         <Shield
                           size={10}
@@ -352,7 +352,7 @@ export default function AdminStaffAndAuditPage() {
               key={r.id}
               className="border border-border-default bg-bg-card p-5"
             >
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
                 {r.slug}
               </p>
               <h3 className="mt-1 font-display text-xl text-fg-primary">
@@ -371,9 +371,9 @@ export default function AdminStaffAndAuditPage() {
 
       {!loading && tab === "audit" ? (
         <div className="overflow-x-auto border border-border-default bg-bg-card">
-          <table className="w-full border-collapse text-left text-[12px]">
+          <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
                 <th className="px-4 py-3">
                   {dict.admin.inventory.colTimestamp}
                 </th>
@@ -406,9 +406,9 @@ export default function AdminStaffAndAuditPage() {
 
       {!loading && tab === "logins" ? (
         <div className="overflow-x-auto border border-border-default bg-bg-card">
-          <table className="w-full border-collapse text-left text-[12px]">
+          <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
                 <th className="px-4 py-3">
                   {dict.admin.inventory.colTimestamp}
                 </th>
@@ -451,7 +451,7 @@ export default function AdminStaffAndAuditPage() {
         <form onSubmit={handleCreate} className="space-y-3.5">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {dict.checkout.firstName} *
               </span>
               <input
@@ -463,7 +463,7 @@ export default function AdminStaffAndAuditPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {dict.checkout.lastName} *
               </span>
               <input
@@ -476,7 +476,7 @@ export default function AdminStaffAndAuditPage() {
             </label>
           </div>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
               {st.workEmail} *
             </span>
             <input
@@ -489,7 +489,7 @@ export default function AdminStaffAndAuditPage() {
             />
           </label>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
               {st.rbacRole} *
             </span>
             <select
@@ -505,7 +505,7 @@ export default function AdminStaffAndAuditPage() {
             </select>
           </label>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
               {st.initialPassword} *
             </span>
             <input
@@ -546,7 +546,7 @@ export default function AdminStaffAndAuditPage() {
         {editTarget ? (
           <form onSubmit={handleUpdateStaff} className="space-y-4">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {st.colRole}
               </span>
               <select
@@ -562,7 +562,7 @@ export default function AdminStaffAndAuditPage() {
               </select>
             </label>
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {st.rotatePasswordLabel}
               </span>
               <input

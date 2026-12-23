@@ -228,8 +228,8 @@ export default function AdminProductsPage() {
         />
       ) : (
         <div className="overflow-x-auto border border-border-default bg-bg-card">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-border-default bg-bg-raised/60 text-[10px] uppercase tracking-[0.16em] text-fg-muted">
+          <table className="w-full min-w-[720px] text-left text-xs">
+            <thead className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
               <tr>
                 <th className="px-4 py-3">{p.colPiece}</th>
                 <th className="px-4 py-3">{p.colSku}</th>
@@ -262,7 +262,7 @@ export default function AdminProductsPage() {
                         </Link>
                         <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-fg-muted">
                           {product.featured && (
-                            <span className="border border-accent/35 bg-bg-raised px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-fg-primary">
+                            <span className="border border-accent/35 bg-bg-raised px-1.5 py-0.5 text-[11px] uppercase tracking-[0.12em] text-fg-primary">
                               {p.featuredBadge}
                             </span>
                           )}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 100" role="img" aria-labelledby="xirel-symbol-title">
+  <title id="xirel-symbol-title">Xirel Furniture symbol — four-piece interlocking mark (TEMPORARY vector)</title>
+  <g fill="#6E4B2F" stroke="#4C341F" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M0 3 L41 0 L54 28 L54 73 L45 79 L45 51 L11 51 Z"/>
+    <path d="M0 3 L41 0 L54 28 L54 73 L45 79 L45 51 L11 51 Z" transform="translate(112,0) scale(-1,1)"/>
+    <path d="M20 59 L43 59 L43 81 L54 81 L54 95 L50 99 L12 99 L5 95 Z"/>
+    <path d="M20 59 L43 59 L43 81 L54 81 L54 95 L50 99 L12 99 L5 95 Z" transform="translate(112,0) scale(-1,1)"/>
+  </g>
+  <g stroke="#A5825C" stroke-width="0.9" stroke-linecap="round" opacity="0.5" fill="none">
+    <path d="M8 8 L30 40"/>
+    <path d="M104 8 L82 40"/>
+    <path d="M22 66 L36 90"/>
+    <path d="M90 66 L76 90"/>
+  </g>
+</svg>

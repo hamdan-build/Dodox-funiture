@@ -160,9 +160,9 @@ export default function AdminContactMessagesPage() {
       </div>
 
       <div className="overflow-x-auto border border-border-default bg-bg-card">
-        <table className="w-full border-collapse text-left text-[12px]">
+        <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
           <thead>
-            <tr className="border-b border-border-default bg-bg-raised/60 text-[9.5px] uppercase tracking-[0.16em] text-fg-muted">
+            <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
               <th className="px-4 py-3">{dict.admin.dashboard.colReference}</th>
               <th className="px-4 py-3">{cm.colSender}</th>
               <th className="px-4 py-3">{cm.colSubjectExcerpt}</th>
@@ -197,7 +197,7 @@ export default function AdminContactMessagesPage() {
                 >
                   <td className="px-4 py-3 font-mono text-[11px] text-accent">
                     {row.reference}
-                    <span className="block font-sans text-[10px] text-fg-muted">
+                    <span className="block font-sans text-[11px] text-fg-muted">
                       {formatDate(row.createdAt)}
                     </span>
                   </td>
@@ -256,7 +256,7 @@ export default function AdminContactMessagesPage() {
             </div>
 
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {dict.common.status}
               </span>
               <select
@@ -276,7 +276,7 @@ export default function AdminContactMessagesPage() {
             </label>
 
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
                 {cm.resolutionNotes}
               </span>
               <textarea

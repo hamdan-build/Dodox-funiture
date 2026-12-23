@@ -103,7 +103,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 border px-2 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.12em]",
+        "inline-flex items-center gap-1.5 border px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.12em]",
         TONE_CLASSES[tone],
         className,
       )}
@@ -144,7 +144,7 @@ export function MetricCard({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-fg-muted">
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-fg-muted">
           {label}
         </p>
         {icon ? (
@@ -186,7 +186,7 @@ export function AdminPageHeader({
     <div className="mb-6 flex flex-col gap-4 border-b border-border-default pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow ? (
-          <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-accent">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">
             {eyebrow}
           </p>
         ) : null}
@@ -345,7 +345,7 @@ export function ConfirmDialog({
           onClick={onConfirm}
           disabled={loading}
           className={cn(
-            "inline-flex h-9 items-center justify-center px-4 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-60",
+            "inline-flex h-9 items-center justify-center px-4 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-60",
             destructive
               ? "border border-status-error-border bg-status-error-bg text-status-error-fg hover:opacity-90 focus-visible:outline-status-error-fg"
               : "bg-accent text-fg-on-accent hover:bg-accent-hover active:bg-accent-active focus-visible:outline-focus-ring",
@@ -404,31 +404,31 @@ export function AdminPagination({
 }
 
 export const adminInputClass =
-  "h-10 w-full border border-border-input bg-bg-input px-3 text-[12.5px] text-fg-primary placeholder:text-fg-muted/70 transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-card focus:outline-none disabled:cursor-not-allowed disabled:bg-bg-disabled disabled:text-fg-disabled disabled:opacity-70";
+  "h-10 w-full border border-border-input bg-bg-input px-3 text-[12.5px] text-fg-primary placeholder:text-fg-muted/70 transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-card focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:bg-bg-disabled disabled:text-fg-disabled disabled:opacity-70";
 
 export const adminSelectClass =
-  "h-10 w-full border border-border-input bg-bg-input px-3 text-[12.5px] text-fg-primary transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-card focus:outline-none disabled:cursor-not-allowed disabled:bg-bg-disabled disabled:text-fg-disabled disabled:opacity-70";
+  "h-10 w-full border border-border-input bg-bg-input px-3 text-[12.5px] text-fg-primary transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-card focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:bg-bg-disabled disabled:text-fg-disabled disabled:opacity-70";
 
 export const adminTextareaClass =
-  "w-full border border-border-input bg-bg-input p-3 text-[12.5px] leading-relaxed text-fg-primary placeholder:text-fg-muted/70 transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-card focus:outline-none disabled:cursor-not-allowed disabled:bg-bg-disabled disabled:text-fg-disabled disabled:opacity-70";
+  "w-full border border-border-input bg-bg-input p-3 text-[12.5px] leading-relaxed text-fg-primary placeholder:text-fg-muted/70 transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-card focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:bg-bg-disabled disabled:text-fg-disabled disabled:opacity-70";
 
 export const adminSearchInputClass =
-  "h-9 w-full border border-border-input bg-bg-card pl-9 pr-3 text-[12px] text-fg-primary placeholder:text-fg-muted/70 transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-input focus:outline-none";
+  "h-9 w-full border border-border-input bg-bg-card pl-9 pr-3 text-[12px] text-fg-primary placeholder:text-fg-muted/70 transition-colors duration-150 hover:border-border-strong focus:border-border-focus focus:bg-bg-input focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 export const adminPrimaryBtn =
-  "inline-flex h-9 items-center justify-center gap-1.5 bg-accent px-4 text-[10.5px] font-medium uppercase tracking-[0.15em] text-fg-on-accent transition-colors duration-200 hover:bg-accent-hover active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-55";
+  "inline-flex h-9 items-center justify-center gap-1.5 bg-accent px-4 text-[11px] font-medium uppercase tracking-[0.15em] text-fg-on-accent transition-colors duration-200 hover:bg-accent-hover active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-55";
 
 export const adminDarkBtn =
-  "inline-flex h-9 items-center justify-center gap-1.5 bg-fg-primary px-4 text-[10.5px] font-medium uppercase tracking-[0.15em] text-fg-inverse transition-colors duration-200 hover:bg-accent hover:text-fg-on-accent active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-55";
+  "inline-flex h-9 items-center justify-center gap-1.5 bg-fg-primary px-4 text-[11px] font-medium uppercase tracking-[0.15em] text-fg-inverse transition-colors duration-200 hover:bg-accent hover:text-fg-on-accent active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-55";
 
 export const adminSecondaryBtn =
-  "inline-flex h-9 items-center justify-center gap-1.5 border border-border-default bg-bg-card px-3.5 text-[10.5px] font-medium uppercase tracking-[0.14em] text-fg-primary transition-colors duration-200 hover:border-accent hover:bg-bg-hover active:bg-bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-55";
+  "inline-flex h-9 items-center justify-center gap-1.5 border border-border-default bg-bg-card px-3.5 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-primary transition-colors duration-200 hover:border-accent hover:bg-bg-hover active:bg-bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-55";
 
 export const adminCompactBtn =
-  "inline-flex h-7 items-center justify-center gap-1 border border-border-default bg-bg-input px-2.5 text-[10px] font-medium uppercase tracking-[0.13em] text-fg-primary transition-colors duration-200 hover:border-accent hover:bg-bg-hover active:bg-bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-7 items-center justify-center gap-1 border border-border-default bg-bg-input px-2.5 text-[11px] font-medium uppercase tracking-[0.13em] text-fg-primary transition-colors duration-200 hover:border-accent hover:bg-bg-hover active:bg-bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-50";
 
 export const adminCompactDarkBtn =
-  "inline-flex h-7 items-center justify-center gap-1 bg-fg-primary px-2.5 text-[10px] font-medium uppercase tracking-[0.13em] text-fg-inverse transition-colors duration-200 hover:bg-accent hover:text-fg-on-accent active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-7 items-center justify-center gap-1 bg-fg-primary px-2.5 text-[11px] font-medium uppercase tracking-[0.13em] text-fg-inverse transition-colors duration-200 hover:bg-accent hover:text-fg-on-accent active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-50";
 
 export const adminIconBtn =
   "inline-flex h-7 w-7 items-center justify-center border border-border-default bg-bg-input text-fg-muted transition-colors duration-200 hover:border-accent hover:bg-bg-hover hover:text-fg-primary active:bg-bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:opacity-40";
@@ -438,7 +438,7 @@ export const adminDangerIconBtn =
 
 export function adminTabClass(active: boolean): string {
   return cn(
-    "inline-flex h-8 items-center justify-center gap-1.5 border px-3.5 text-[10.5px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+    "inline-flex h-8 items-center justify-center gap-1.5 border px-3.5 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
     active
       ? "border-accent bg-accent text-fg-on-accent hover:bg-accent-hover"
       : "border-border-default bg-bg-card text-fg-secondary hover:border-border-strong hover:bg-bg-hover hover:text-fg-primary active:bg-bg-active",
@@ -447,7 +447,7 @@ export function adminTabClass(active: boolean): string {
 
 export function adminFilterPillClass(active: boolean): string {
   return cn(
-    "inline-flex h-8 items-center justify-center border px-3 text-[10px] font-medium uppercase tracking-[0.13em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+    "inline-flex h-8 items-center justify-center border px-3 text-[11px] font-medium uppercase tracking-[0.13em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
     active
       ? "border-accent bg-accent text-fg-on-accent hover:bg-accent-hover"
       : "border-border-default bg-bg-card text-fg-muted hover:border-border-strong hover:bg-bg-hover hover:text-fg-primary active:bg-bg-active",

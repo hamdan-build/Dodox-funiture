@@ -46,7 +46,7 @@ function DesktopNavLinks({ items }: { items: NavItem[] }) {
             key={item.href}
             href={item.href}
             className={cn(
-              "relative py-1 text-[10.5px] font-medium uppercase tracking-[0.15em] transition-colors",
+              "relative py-1 text-[11px] font-medium uppercase tracking-[0.15em] transition-colors",
               active
                 ? "text-fg-primary"
                 : "text-fg-secondary hover:text-fg-primary",
@@ -123,7 +123,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="py-1 text-[10.5px] font-medium uppercase tracking-[0.15em] text-fg-secondary"
+                className="py-1 text-[11px] font-medium uppercase tracking-[0.15em] text-fg-secondary"
               >
                 {item.label}
               </Link>
@@ -155,7 +155,7 @@ export function SiteHeader() {
           >
             <Heart size={18} strokeWidth={1.5} aria-hidden="true" />
             {savedCount > 0 ? (
-              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-semibold text-fg-on-accent">
+              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-fg-on-accent">
                 {savedCount}
               </span>
             ) : null}
@@ -168,11 +168,11 @@ export function SiteHeader() {
             aria-label={f(dict.nav.bagCountAria, { count })}
           >
             <ShoppingBag size={18} strokeWidth={1.5} aria-hidden="true" />
-            <span className="hidden text-[10px] font-medium uppercase tracking-[0.14em] md:inline">
+            <span className="hidden text-[11px] font-medium uppercase tracking-[0.14em] md:inline">
               {dict.nav.bagShort}
             </span>
             {count > 0 ? (
-              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-semibold text-fg-on-accent">
+              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-fg-on-accent">
                 {count}
               </span>
             ) : null}
