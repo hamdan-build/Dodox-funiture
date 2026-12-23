@@ -67,7 +67,7 @@ export async function TechnicalBlueprint({ product }: { product: Product }) {
               <h3 className="mt-4 font-display text-[20px] leading-tight text-fg-primary">
                 {card.title}
               </h3>
-              <p className="mt-2 flex-1 text-[11px] leading-relaxed text-fg-muted">
+              <p className="mt-2 flex-1 text-[12px] leading-relaxed text-fg-muted">
                 {card.description}
               </p>
               {card.id === "dimensions" ? (
@@ -75,7 +75,7 @@ export async function TechnicalBlueprint({ product }: { product: Product }) {
                   {dimensions.map((row) => (
                     <div
                       key={row.label}
-                      className="flex justify-between gap-3 text-[11px]"
+                      className="flex justify-between gap-3 text-[12px]"
                     >
                       <dt className="text-fg-muted">{row.label}</dt>
                       <dd className="text-fg-primary">{row.value}</dd>
@@ -83,7 +83,7 @@ export async function TechnicalBlueprint({ product }: { product: Product }) {
                   ))}
                 </dl>
               ) : (
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-default pt-3 text-[11px] uppercase tracking-[0.08em] text-fg-muted">
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-default pt-3 text-[12px] text-fg-muted">
                   <span>{card.metaLabel}</span>
                   <span className="text-right text-fg-primary">
                     {card.metaValue}

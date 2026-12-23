@@ -57,7 +57,7 @@ function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="mt-5 space-y-4">
       <div>
-        <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-fg-secondary">
+        <label className="mb-1.5 block text-[12px] font-medium text-fg-secondary">
           {dict.admin.auth.newPasswordLabel}
         </label>
         <input
@@ -100,7 +100,7 @@ export function ResetPasswordView() {
       </div>
 
       <div className="mx-auto my-8 w-full max-w-md border border-border-default bg-bg-card p-7 sm:p-9">
-        <p className="text-[11px] uppercase tracking-[0.24em] text-accent">
+        <p className="text-[12px] text-accent">
           {dict.admin.auth.resetEyebrow}
         </p>
         <h1 className="mt-1 font-display text-3xl text-fg-primary">

@@ -102,7 +102,7 @@ export function NewsletterForm({
           <p className="text-[12px] font-medium text-fg-primary">
             {dict.forms.newsletter.onListTitle}
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">
+          <p className="mt-1 text-[12px] leading-relaxed text-fg-muted">
             {dict.forms.newsletter.onListDesc}
           </p>
         </div>
@@ -157,7 +157,7 @@ export function NewsletterForm({
               />
               {errors.email ? (
                 <p
-                  className="mt-1.5 text-[11px] font-medium text-status-error-fg"
+                  className="mt-1.5 text-[12px] font-medium text-status-error-fg"
                   role="alert"
                 >
                   {errors.email.message}
@@ -183,7 +183,7 @@ export function NewsletterForm({
           <ArrowRight size={12} strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
-      <p className="mt-2 text-[11px] leading-relaxed text-fg-muted">
+      <p className="mt-2 text-[12px] leading-relaxed text-fg-muted">
         {dict.forms.newsletter.privacyNote}
       </p>
     </form>

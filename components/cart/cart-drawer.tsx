@@ -59,14 +59,14 @@ export function CartDrawer() {
               </div>
             ) : null}
             <div className="flex items-center justify-between border-t border-border-default pt-3">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {dict.common.total}
               </span>
               <span className="font-display text-2xl tabular-nums text-fg-primary">
                 {formatRwf(totals.total)}
               </span>
             </div>
-            <p className="text-[11px] text-fg-muted">
+            <p className="text-[12px] text-fg-muted">
               {dict.cart.drawerVatNote}
             </p>
             <Link
@@ -145,7 +145,7 @@ export function CartDrawer() {
                     <button
                       type="button"
                       onClick={() => removeItem(item.key)}
-                      className="text-[11px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-accent"
+                      className="text-[12px] text-fg-muted transition-colors hover:text-accent"
                       aria-label={f(dict.cart.drawerRemoveAria, {
                         name: item.name,
                       })}
@@ -153,7 +153,7 @@ export function CartDrawer() {
                       {dict.common.remove}
                     </button>
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-fg-muted">
+                  <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-fg-muted">
                     {variantSummary(item.selections) || item.name}
                   </p>
                   <div className="mt-2 flex items-center justify-between gap-2">
@@ -171,7 +171,7 @@ export function CartDrawer() {
                       {formatRwf(item.unitPrice * item.quantity)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[11px] uppercase tracking-[0.1em] text-fg-muted">
+                  <p className="mt-1.5 text-[12px] text-fg-muted">
                     {item.leadTime}
                   </p>
                 </div>

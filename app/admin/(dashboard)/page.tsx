@@ -1,23 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  AlertCircle,
-  ArrowRight,
-  Boxes,
-  CheckCircle2,
-  Clock,
-  Hammer,
-  Package,
-  Plus,
-  ShoppingBag,
-  Users,
-} from "lucide-react";
+import { AlertCircle, ArrowRight, Plus } from "lucide-react";
 import {
   AdminEmptyState,
   AdminPageHeader,
   adminPrimaryBtn,
   adminSecondaryBtn,
-  MetricCard,
   StatusBadge,
 } from "@/components/admin/ui";
 import { getServerI18n } from "@/lib/i18n/server";
@@ -59,100 +47,99 @@ export default async function AdminDashboardPage() {
         }
       />
 
-      {/* Primary KPI Grid — rendered only for permitted sections */}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Action rail — the queues that need a person, in working order. */}
+      <div className="grid grid-cols-2 border-l border-t border-border-default bg-bg-card sm:grid-cols-4">
         {visibility.orders ? (
-          <MetricCard
-            label={d.kpiConfirmedValue}
-            value={formatRwf(metrics.confirmedOrderValue)}
-            subtext={d.kpiConfirmedSub}
-            icon={<CheckCircle2 size={16} aria-hidden="true" />}
-            accent="bronze"
-          />
+          <Link
+            href="/admin/orders"
+            className="border-b border-r border-border-default px-4 py-4 transition-colors duration-150 ease-out hover:bg-bg-hover"
+          >
+            <p className="text-[12px] text-fg-muted">{d.stripPending}</p>
+            <p className="mt-1 font-display text-[26px] font-semibold leading-none tabular-nums text-fg-primary">
+              {metrics.pendingOrders}
+            </p>
+          </Link>
         ) : null}
         {visibility.orders ? (
-          <MetricCard
-            label={d.kpiUnpaidPipeline}
-            value={formatRwf(metrics.unpaidRequestValue)}
-            subtext={f(d.kpiUnpaidSub, {
-              count: metrics.pendingOrders,
-            })}
-            icon={<Clock size={16} aria-hidden="true" />}
-          />
+          <Link
+            href="/admin/orders"
+            className="border-b border-r border-border-default px-4 py-4 transition-colors duration-150 ease-out hover:bg-bg-hover"
+          >
+            <p className="text-[12px] text-fg-muted">{d.stripProduction}</p>
+            <p className="mt-1 font-display text-[26px] font-semibold leading-none tabular-nums text-fg-primary">
+              {metrics.inProductionOrders}
+            </p>
+          </Link>
         ) : null}
-        {visibility.orders ? (
-          <MetricCard
-            label={d.kpiTotalRequests}
-            value={metrics.totalOrders}
-            subtext={f(d.kpiTotalSub, {
-              prod: metrics.inProductionOrders,
-              ready: metrics.readyOrders,
-            })}
-            icon={<ShoppingBag size={16} aria-hidden="true" />}
-          />
+        {visibility.inventory ? (
+          <Link
+            href="/admin/inventory"
+            className="border-b border-r border-border-default px-4 py-4 transition-colors duration-150 ease-out hover:bg-bg-hover"
+          >
+            <p className="text-[12px] text-fg-muted">{d.lowStockTitle}</p>
+            <p
+              className={`mt-1 font-display text-[26px] font-semibold leading-none tabular-nums ${
+                metrics.lowStockCount > 0
+                  ? "text-status-error-fg"
+                  : "text-fg-primary"
+              }`}
+            >
+              {metrics.lowStockCount}
+            </p>
+          </Link>
         ) : null}
-        {visibility.catalog ? (
-          <MetricCard
-            label={d.kpiCatalogStock}
-            value={`${metrics.publishedProducts} / ${metrics.totalProducts}`}
-            subtext={f(d.kpiCatalogSub, {
-              low: visibility.inventory ? metrics.lowStockCount : "—",
-              out: visibility.inventory ? metrics.outOfStockCount : "—",
-              mto: visibility.inventory ? metrics.madeToOrderCount : "—",
-              clients: visibility.customers ? metrics.totalCustomers : "—",
-            })}
-            icon={<Package size={16} aria-hidden="true" />}
-            accent={
-              visibility.inventory && metrics.lowStockCount > 0
-                ? "warning"
-                : "default"
-            }
-          />
+        {visibility.enquiries ? (
+          <Link
+            href="/admin/enquiries/atelier"
+            className="border-b border-r border-border-default px-4 py-4 transition-colors duration-150 ease-out hover:bg-bg-hover"
+          >
+            <p className="text-[12px] text-fg-muted">{d.stripEnquiries}</p>
+            <p className="mt-1 font-display text-[26px] font-semibold leading-none tabular-nums text-fg-primary">
+              {metrics.pendingAtelierCount}
+            </p>
+          </Link>
         ) : null}
       </div>
 
-      {/* Operational Status Strip */}
-      <div className="mt-4 grid gap-3 sm:grid-cols-4">
+      {/* Revenue in context — one band, three figures, no card grid. */}
+      <div className="mt-5 flex flex-col gap-6 border-y border-border-default py-5 md:flex-row md:gap-14">
         {visibility.orders ? (
-        <div className="flex items-center justify-between border border-border-default bg-bg-card px-4 py-3">
-          <span className="text-[11px] text-fg-muted">{d.stripPending}</span>
-          <span className="font-display text-xl tabular-nums text-fg-primary">
-            {metrics.pendingOrders}
-          </span>
-        </div>
+          <div>
+            <p className="text-[12px] text-fg-muted">{d.kpiConfirmedValue}</p>
+            <p className="mt-1.5 font-display text-[32px] font-semibold leading-none tabular-nums text-fg-primary">
+              {formatRwf(metrics.confirmedOrderValue)}
+            </p>
+            <p className="mt-1.5 text-[12px] text-fg-muted">
+              {d.kpiConfirmedSub}
+            </p>
+          </div>
         ) : null}
         {visibility.orders ? (
-        <div className="flex items-center justify-between border border-border-default bg-bg-card px-4 py-3">
-          <span className="flex items-center gap-1.5 text-[11px] text-fg-muted">
-            <Hammer size={12} className="text-accent" aria-hidden="true" />{" "}
-            {d.stripProduction}
-          </span>
-          <span className="font-display text-xl tabular-nums text-fg-primary">
-            {metrics.inProductionOrders}
-          </span>
-        </div>
+          <div>
+            <p className="text-[12px] text-fg-muted">{d.kpiUnpaidPipeline}</p>
+            <p className="mt-1.5 font-display text-[32px] font-semibold leading-none tabular-nums text-fg-primary">
+              {formatRwf(metrics.unpaidRequestValue)}
+            </p>
+            <p className="mt-1.5 text-[12px] text-fg-muted">
+              {f(d.kpiUnpaidSub, { count: metrics.pendingOrders })}
+            </p>
+          </div>
         ) : null}
-        {visibility.orders ? (
-        <div className="flex items-center justify-between border border-border-default bg-bg-card px-4 py-3">
-          <span className="flex items-center gap-1.5 text-[11px] text-fg-muted">
-            <Boxes size={12} className="text-accent" aria-hidden="true" />{" "}
-            {d.stripReady}
-          </span>
-          <span className="font-display text-xl tabular-nums text-fg-primary">
-            {metrics.readyOrders}
-          </span>
-        </div>
-        ) : null}
-        {visibility.customers ? (
-        <div className="flex items-center justify-between border border-border-default bg-bg-card px-4 py-3">
-          <span className="flex items-center gap-1.5 text-[11px] text-fg-muted">
-            <Users size={12} className="text-accent" aria-hidden="true" />{" "}
-            {d.stripClients}
-          </span>
-          <span className="font-display text-xl tabular-nums text-fg-primary">
-            {metrics.totalCustomers}
-          </span>
-        </div>
+        {visibility.catalog ? (
+          <div>
+            <p className="text-[12px] text-fg-muted">{d.kpiCatalogStock}</p>
+            <p className="mt-1.5 font-display text-[32px] font-semibold leading-none tabular-nums text-fg-primary">
+              {metrics.publishedProducts} / {metrics.totalProducts}
+            </p>
+            <p className="mt-1.5 text-[12px] text-fg-muted">
+              {f(d.kpiCatalogSub, {
+                low: visibility.inventory ? metrics.lowStockCount : "—",
+                out: visibility.inventory ? metrics.outOfStockCount : "—",
+                mto: visibility.inventory ? metrics.madeToOrderCount : "—",
+                clients: visibility.customers ? metrics.totalCustomers : "—",
+              })}
+            </p>
+          </div>
         ) : null}
       </div>
 
@@ -178,11 +165,11 @@ export default async function AdminDashboardPage() {
               <h2 className="font-display text-2xl text-fg-primary">
                 {d.recentOrdersTitle}
               </h2>
-              <p className="text-[11px] text-fg-muted">{d.recentOrdersSub}</p>
+              <p className="text-[12px] text-fg-muted">{d.recentOrdersSub}</p>
             </div>
             <Link
               href="/admin/orders"
-              className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-accent hover:underline"
+              className="inline-flex items-center gap-1 text-[12px] text-accent hover:underline"
             >
               {d.allOrders} <ArrowRight size={11} aria-hidden="true" />
             </Link>
@@ -196,9 +183,39 @@ export default async function AdminDashboardPage() {
               />
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <ul className="divide-y divide-border-subtle sm:hidden">
+              {data.recentOrders.map((ord) => (
+                <li key={ord.id} className="px-5 py-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <Link
+                      href={`/admin/orders/${ord.id}`}
+                      className="font-medium text-fg-primary hover:text-accent"
+                    >
+                      {ord.reference}
+                    </Link>
+                    <StatusBadge status={ord.status} />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-3 text-[12px]">
+                    <span className="truncate text-fg-muted">
+                      {ord.customerName}
+                    </span>
+                    <span className="shrink-0 font-medium tabular-nums text-fg-primary">
+                      {formatRwf(ord.totalAmount)}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[12px] text-fg-muted">
+                    {formatDate(ord.createdAt, {
+                      day: "numeric",
+                      month: "short",
+                    })}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[720px] text-left text-[12px]">
-                <thead className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <thead className="border-b border-border-default bg-bg-raised/60 text-[12px] text-fg-muted">
                   <tr>
                     <th className="px-4 py-3">{d.colReference}</th>
                     <th className="px-4 py-3">{d.colClient}</th>
@@ -224,7 +241,7 @@ export default async function AdminDashboardPage() {
                       <td className="px-4 py-3">
                         <p className="text-fg-primary">{ord.customerName}</p>
                         {ord.customerEmail ? (
-                          <p className="text-[11px] text-fg-muted">
+                          <p className="text-[12px] text-fg-muted">
                             {ord.customerEmail}
                           </p>
                         ) : null}
@@ -235,7 +252,7 @@ export default async function AdminDashboardPage() {
                       <td className="px-4 py-3 text-right tabular-nums text-fg-primary">
                         {formatRwf(ord.totalAmount)}
                       </td>
-                      <td className="px-4 py-3 text-right text-[11px] text-fg-muted">
+                      <td className="px-4 py-3 text-right text-[12px] text-fg-muted">
                         {formatDate(ord.createdAt, {
                           day: "numeric",
                           month: "short",
@@ -246,6 +263,7 @@ export default async function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
 
@@ -277,7 +295,7 @@ export default async function AdminDashboardPage() {
               </div>
               <Link
                 href="/admin/inventory"
-                className="text-[11px] uppercase tracking-[0.14em] text-accent hover:underline"
+                className="text-[12px] text-accent hover:underline"
               >
                 {d.manageStock}
               </Link>
@@ -298,11 +316,11 @@ export default async function AdminDashboardPage() {
                       >
                         {item.productName}
                       </Link>
-                      <p className="text-[11px] text-fg-muted">
+                      <p className="text-[12px] text-fg-muted">
                         SKU {item.sku} · {item.threshold}
                       </p>
                     </div>
-                    <span className="shrink-0 border border-status-error-border bg-status-error-bg px-2.5 py-1 text-[11px] font-medium tabular-nums text-status-error-fg">
+                    <span className="shrink-0 border border-status-error-border bg-status-error-bg px-2.5 py-1 text-[12px] font-medium tabular-nums text-status-error-fg">
                       {f(d.availShort, {
                         count: item.available,
                       })}
@@ -326,7 +344,7 @@ export default async function AdminDashboardPage() {
               </h2>
               <Link
                 href="/admin/enquiries/atelier"
-                className="text-[11px] uppercase tracking-[0.14em] text-accent hover:underline"
+                className="text-[12px] text-accent hover:underline"
               >
                 {d.openInbox}
               </Link>
@@ -347,7 +365,7 @@ export default async function AdminDashboardPage() {
                       </Link>
                       <StatusBadge status={enq.status} />
                     </div>
-                    <p className="mt-0.5 truncate text-[11px] text-fg-muted">
+                    <p className="mt-0.5 truncate text-[12px] text-fg-muted">
                       {enq.type === "atelier" ? d.atelierPrefix : d.contactPrefix}
                       {enq.summary}
                     </p>
@@ -375,7 +393,7 @@ export default async function AdminDashboardPage() {
           <h2 className="font-display text-xl text-fg-primary">
             {d.topPiecesTitle}
           </h2>
-          <p className="mt-0.5 text-[11px] text-fg-muted">{d.topPiecesSub}</p>
+          <p className="mt-0.5 text-[12px] text-fg-muted">{d.topPiecesSub}</p>
           {data.topProducts.length === 0 ? (
             <p className="mt-5 text-[12px] text-fg-muted">
               {d.noConfirmedOrders}{" "}
@@ -395,7 +413,7 @@ export default async function AdminDashboardPage() {
                     <p className="font-medium text-fg-primary">
                       {tp.productName}
                     </p>
-                    <p className="text-[11px] text-fg-muted">
+                    <p className="text-[12px] text-fg-muted">
                       {f(d.unitsConfirmed, {
                         count: tp.unitsOrdered,
                       })}
@@ -420,7 +438,7 @@ export default async function AdminDashboardPage() {
           <h2 className="font-display text-xl text-fg-primary">
             {d.dailyActivityTitle}
           </h2>
-          <p className="mt-0.5 text-[11px] text-fg-muted">{d.dailyActivitySub}</p>
+          <p className="mt-0.5 text-[12px] text-fg-muted">{d.dailyActivitySub}</p>
           {data.salesTrends.length === 0 ? (
             <p className="mt-5 text-[12px] text-fg-muted">{d.noTrendsYet}</p>
           ) : (
@@ -469,7 +487,7 @@ export default async function AdminDashboardPage() {
                     <span className="font-medium text-fg-primary">
                       {formatRwf(day.confirmedValue)} {d.confirmedShort}
                     </span>
-                    <span className="ml-2 text-[11px] text-fg-muted">
+                    <span className="ml-2 text-[12px] text-fg-muted">
                       ({formatRwf(day.requestValue)} {d.pendingShort})
                     </span>
                   </div>

@@ -118,7 +118,7 @@ export function OrderConfirmation() {
           secondary={
             <Link
               href="/shop"
-              className="text-[11px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
+              className="text-[12px] text-accent underline decoration-border-default underline-offset-4"
             >
               {dict.checkout.confirmReturnCollection}
             </Link>
@@ -153,13 +153,13 @@ export function OrderConfirmation() {
           </p>
 
           <div className="mx-auto mt-6 flex max-w-md flex-col items-center gap-1 border border-border-default bg-bg-app px-5 py-4">
-            <span className="text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {dict.checkout.confirmRefLabel}
             </span>
-            <span className="font-display text-2xl tracking-[0.08em] text-fg-primary">
+            <span className="font-display text-2xl text-fg-primary">
               {order.reference}
             </span>
-            <span className="text-[11px] uppercase tracking-[0.1em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {f(dict.checkout.confirmPlacedOn, {
                 date: formatDate(order.createdAt),
               })}
@@ -209,7 +209,7 @@ export function OrderConfirmation() {
                     <p className="text-[12.5px] font-medium text-fg-primary">
                       {step.title}
                     </p>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-fg-muted">
+                    <p className="mt-0.5 text-[12px] leading-relaxed text-fg-muted">
                       {step.description}
                     </p>
                   </div>
@@ -244,7 +244,7 @@ export function OrderConfirmation() {
                       >
                         {line.name}
                       </Link>
-                      <p className="truncate text-[11px] text-fg-muted">
+                      <p className="truncate text-[12px] text-fg-muted">
                         {line.variantSummary} ·{" "}
                         {f(dict.checkout.qtyShort, { qty: line.quantity })}
                       </p>
@@ -277,11 +277,11 @@ export function OrderConfirmation() {
                 <br />
                 {order.customer.phone} · {order.customer.email}
               </p>
-              <p className="mt-2 text-[11px] uppercase tracking-[0.1em] text-fg-muted">
+              <p className="mt-2 text-[12px] text-fg-muted">
                 {deliveryLabel}
               </p>
               {order.customer.notes ? (
-                <p className="mt-2 border-t border-border-default pt-2 text-[11px] leading-relaxed text-fg-muted">
+                <p className="mt-2 border-t border-border-default pt-2 text-[12px] leading-relaxed text-fg-muted">
                   {f(dict.checkout.confirmNotesPrefix, {
                     notes: order.customer.notes,
                   })}
@@ -341,7 +341,7 @@ export function OrderConfirmation() {
                   </span>
                 </div>
                 <div className="flex items-end justify-between pt-1">
-                  <span className="text-[11px] uppercase tracking-[0.12em] text-fg-muted">
+                  <span className="text-[12px] text-fg-muted">
                     {dict.common.total}
                   </span>
                   <span className="font-display text-2xl tabular-nums text-fg-primary">
@@ -352,13 +352,13 @@ export function OrderConfirmation() {
             </div>
 
             <div className="border border-border-default bg-bg-raised/60 p-4">
-              <p className="text-[11px] leading-relaxed text-fg-secondary">
+              <p className="text-[12px] leading-relaxed text-fg-secondary">
                 {dict.checkout.confirmNoPaymentNote}
               </p>
             </div>
 
             <div className="border border-border-default bg-bg-input p-4">
-              <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <p className="text-[12px] text-fg-muted">
                 {dict.nav.atelierConciergeLabel}
               </p>
               <a
@@ -371,7 +371,7 @@ export function OrderConfirmation() {
                 href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex text-[11px] uppercase tracking-[0.12em] text-accent underline decoration-border-default underline-offset-4"
+                className="mt-2 inline-flex text-[12px] text-accent underline decoration-border-default underline-offset-4"
               >
                 {dict.checkout.confirmWhatsappCta}
               </a>

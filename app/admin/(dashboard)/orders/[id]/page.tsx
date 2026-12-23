@@ -216,7 +216,7 @@ export default function AdminOrderDetailPage({
         <div>
           <Link
             href="/admin/orders"
-            className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-fg-muted hover:text-fg-primary print:hidden"
+            className="inline-flex items-center gap-1.5 text-[12px] text-fg-muted hover:text-fg-primary print:hidden"
           >
             <ArrowLeft size={13} aria-hidden="true" />
             {o.backToOrders}
@@ -268,7 +268,7 @@ export default function AdminOrderDetailPage({
                     <p className="text-xs text-fg-muted">
                       SKU: {item.productSku ?? "—"} · {item.variantSummary}
                     </p>
-                    <p className="text-[11px] text-fg-muted">
+                    <p className="text-[12px] text-fg-muted">
                       {f(o.leadTimeSnapshot, {
                         leadTime: item.leadTimeAtOrder,
                       })}
@@ -335,7 +335,7 @@ export default function AdminOrderDetailPage({
             </h2>
             <div className="mt-3 grid gap-4 text-xs sm:grid-cols-2">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[12px] text-fg-muted">
                   {o.clientContact}
                 </p>
                 <p className="mt-1 font-medium text-fg-primary">
@@ -346,14 +346,14 @@ export default function AdminOrderDetailPage({
                 {order.customerId && (
                   <Link
                     href={`/admin/customers/${order.customerId}`}
-                    className="mt-2 inline-block text-[11px] uppercase tracking-[0.14em] text-accent underline print:hidden"
+                    className="mt-2 inline-block text-[12px] text-accent underline print:hidden"
                   >
                     {o.openCustomerProfile}
                   </Link>
                 )}
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[12px] text-fg-muted">
                   {dict.checkout.deliveryAddress}
                 </p>
                 {address ? (
@@ -364,7 +364,7 @@ export default function AdminOrderDetailPage({
                     {address.district}, {address.city}
                   </p>
                 ) : null}
-                <p className="mt-1.5 text-[11px] uppercase tracking-[0.12em] text-accent">
+                <p className="mt-1.5 text-[12px] text-accent">
                   {order.deliveryMethod === "kigali-white-glove"
                     ? dict.checkout.methodWhiteGloveTitle
                     : dict.checkout.confirmRegionalQuote}
@@ -373,7 +373,7 @@ export default function AdminOrderDetailPage({
             </div>
             {order.customerNotes && (
               <div className="mt-4 border-t border-border-subtle pt-3 text-xs">
-                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[12px] text-fg-muted">
                   {o.clientDeliveryNotes}
                 </p>
                 <p className="mt-1 text-fg-secondary">{order.customerNotes}</p>
@@ -394,11 +394,11 @@ export default function AdminOrderDetailPage({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <StatusBadge status={h.toStatus} />
-                      <span className="text-[11px] text-fg-muted">
+                      <span className="text-[12px] text-fg-muted">
                         {h.actorName}
                       </span>
                     </div>
-                    <span className="text-[11px] text-fg-muted">
+                    <span className="text-[12px] text-fg-muted">
                       {formatDate(h.createdAt)}
                     </span>
                   </div>
@@ -418,7 +418,7 @@ export default function AdminOrderDetailPage({
               {o.updateStatusHeading}
             </h2>
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[12px] text-fg-muted">
                 {o.nextStatusLabel}
               </label>
               <select
@@ -438,7 +438,7 @@ export default function AdminOrderDetailPage({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1 block text-[12px] text-fg-muted">
                 {o.statusNoteLabel}
               </label>
               <textarea
@@ -523,7 +523,7 @@ export default function AdminOrderDetailPage({
                   {o.paymentHeading}
                 </h2>
                 <div>
-                  <label className="mb-1 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                  <label className="mb-1 block text-[12px] text-fg-muted">
                     {o.paymentLabel}
                   </label>
                   <select
@@ -566,7 +566,7 @@ export default function AdminOrderDetailPage({
               />
               {o.internalNotesHeading}
             </h2>
-            <p className="text-[11px] text-fg-muted">{o.internalNotesHint}</p>
+            <p className="text-[12px] text-fg-muted">{o.internalNotesHint}</p>
             <form onSubmit={handleAddInternalNote} className="space-y-2.5">
               <textarea
                 rows={3}
@@ -594,7 +594,7 @@ export default function AdminOrderDetailPage({
                     <p className="whitespace-pre-wrap text-fg-primary">
                       {n.body}
                     </p>
-                    <p className="mt-1.5 text-[11px] text-fg-muted">
+                    <p className="mt-1.5 text-[12px] text-fg-muted">
                       {n.authorName} · {formatDate(n.createdAt)}
                     </p>
                   </div>

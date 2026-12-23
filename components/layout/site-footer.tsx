@@ -126,7 +126,7 @@ export function SiteFooter() {
 
           {columns.map((column) => (
             <div key={column.heading}>
-              <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-fg-muted">
+              <h3 className="text-[13px] font-medium tracking-normal text-fg-primary">
                 {column.heading}
               </h3>
               <ul className="mt-5 space-y-2.5">
@@ -150,16 +150,16 @@ export function SiteFooter() {
             <LanguageSwitcher variant="segmented" />
             <ThemeSwitcher variant="segmented" />
           </div>
-          <p className="max-w-xl text-[11px] leading-relaxed text-fg-muted">
+          <p className="max-w-xl text-[12px] leading-relaxed text-fg-muted">
             {dict.nav.footerDemoNotice}
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-border-default pt-6 text-[11px] text-fg-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-border-default pt-6 text-[12px] text-fg-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             {f(dict.nav.footerCopyright, { year, name: siteConfig.name })}
           </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] uppercase tracking-[0.16em]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[12px] tracking-normal">
             <span>
               {f(dict.nav.footerCraftedIn, {
                 city: siteConfig.contact.city,

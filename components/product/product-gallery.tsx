@@ -52,7 +52,7 @@ export function ProductGallery({
             {badges.map((badge) => (
               <span
                 key={badge}
-                className="border border-border-default bg-bg-card/90 px-2.5 py-1 text-[11px] uppercase tracking-[0.16em] text-fg-secondary backdrop-blur-sm"
+                className="border border-border-default bg-bg-card px-2.5 py-1 text-[12px] text-fg-secondary"
               >
                 {badge}
               </span>
@@ -63,13 +63,13 @@ export function ProductGallery({
         <button
           type="button"
           onClick={() => setLightbox(true)}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center border border-border-default bg-bg-card/90 text-fg-primary backdrop-blur-sm transition-colors hover:bg-bg-hover sm:right-4 sm:top-4"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center border border-border-default bg-bg-card text-fg-primary transition-colors hover:bg-bg-hover sm:right-4 sm:top-4"
           aria-label={dict.product.fullscreenAria}
         >
           <Expand size={14} strokeWidth={1.5} aria-hidden="true" />
         </button>
 
-        <div className="absolute bottom-3 left-3 bg-espresso/80 px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-cream backdrop-blur-sm">
+        <div className="absolute bottom-3 left-3 bg-espresso/90 px-2.5 py-1 text-[12px] text-cream">
           {active + 1} / {images.length}
         </div>
       </div>
@@ -103,13 +103,13 @@ export function ProductGallery({
           </button>
         ))}
         <div className="hidden aspect-square flex-col items-center justify-center gap-1 border border-border-default bg-bg-card text-center sm:flex">
-          <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+          <span className="text-[12px] text-fg-muted">
             {dict.product.ergonomic}
           </span>
-          <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+          <span className="text-[12px] text-fg-muted">
             {dict.product.schematic}
           </span>
-          <span className="text-[11px] text-fg-muted/80">
+          <span className="text-[12px] text-fg-muted/80">
             {dict.product.onRequest}
           </span>
         </div>

@@ -174,10 +174,66 @@ export default function AdminAtelierEnquiriesPage() {
         </div>
       </div>
 
-      <div className="overflow-x-auto border border-border-default bg-bg-card">
+      <>
+      <ul className="border border-border-default bg-bg-card sm:hidden">
+        {loading ? (
+          <li className="px-4 py-10 text-center text-[12px] text-fg-muted">
+            {dict.common.loading}
+          </li>
+        ) : !items.length ? (
+          <li className="p-4">
+            <AdminEmptyState title={a.emptyTitle} description={a.emptyDesc} />
+          </li>
+        ) : (
+          items.map((row) => (
+            <li
+              key={row.id}
+              className="border-b border-border-default px-4 py-3.5 last:border-b-0"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-mono text-[12px] text-accent">
+                  {row.reference}
+                </span>
+                <StatusBadge status={row.status} />
+              </div>
+              <p className="mt-1 text-[13px] font-medium text-fg-primary">
+                {row.name}
+              </p>
+              <p className="truncate text-[12px] text-fg-muted">
+                {row.email} · {row.phone}
+              </p>
+              <p className="mt-1.5 text-[12px] text-fg-primary">
+                {row.furnitureType}
+              </p>
+              <p className="text-[12px] text-fg-muted">
+                {row.materials} · {row.finish} · {row.dimensions}
+              </p>
+              <div className="mt-2 flex items-center justify-between gap-3">
+                <span className="text-[12px] text-fg-muted">
+                  {row.budget}
+                  {row.quotedAmount ? (
+                    <span className="ml-2 font-mono font-medium text-fg-primary">
+                      {formatRwf(row.quotedAmount)}
+                    </span>
+                  ) : null}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openBrief(row)}
+                  className={adminCompactBtn}
+                >
+                  <Compass size={11} aria-hidden="true" />{" "}
+                  {dict.admin.orders.manage}
+                </button>
+              </div>
+            </li>
+          ))
+        )}
+      </ul>
+      <div className="hidden overflow-x-auto border border-border-default bg-bg-card sm:block">
         <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
           <thead>
-            <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+            <tr className="border-b border-border-default bg-bg-raised/60 text-[12px] text-fg-muted">
               <th className="px-4 py-3">{dict.admin.dashboard.colReference}</th>
               <th className="px-4 py-3">{dict.admin.dashboard.colClient}</th>
               <th className="px-4 py-3">{a.colBrief}</th>
@@ -207,13 +263,13 @@ export default function AdminAtelierEnquiriesPage() {
                 <tr key={row.id} className="hover:bg-bg-hover/65">
                   <td className="px-4 py-3 font-mono text-[11.5px] text-accent">
                     {row.reference}
-                    <span className="block font-sans text-[11px] text-fg-muted">
+                    <span className="block font-sans text-[12px] text-fg-muted">
                       {formatDate(row.createdAt)}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-medium text-fg-primary">{row.name}</p>
-                    <p className="text-[11px] text-fg-muted">
+                    <p className="text-[12px] text-fg-muted">
                       {row.email} · {row.phone}
                     </p>
                   </td>
@@ -221,7 +277,7 @@ export default function AdminAtelierEnquiriesPage() {
                     <p className="font-medium text-fg-primary">
                       {row.furnitureType}
                     </p>
-                    <p className="text-[11px] text-fg-muted">
+                    <p className="text-[12px] text-fg-muted">
                       {row.materials} · {row.finish} · {row.dimensions}
                     </p>
                   </td>
@@ -252,6 +308,7 @@ export default function AdminAtelierEnquiriesPage() {
           </tbody>
         </table>
       </div>
+      </>
 
       <AdminModal
         open={Boolean(selected)}
@@ -264,13 +321,13 @@ export default function AdminAtelierEnquiriesPage() {
           <form onSubmit={handleSave} className="space-y-4">
             <div className="grid gap-3 border border-border-default bg-bg-raised/60 p-4 text-[12px] sm:grid-cols-2">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[12px] text-fg-muted">
                   {dict.forms.atelier.summarySize}
                 </p>
                 <p className="mt-0.5 text-fg-primary">{selected.dimensions}</p>
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[12px] text-fg-muted">
                   {dict.forms.atelier.summaryMaterial}
                 </p>
                 <p className="mt-0.5 text-fg-primary">
@@ -278,23 +335,23 @@ export default function AdminAtelierEnquiriesPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[12px] text-fg-muted">
                   {dict.forms.atelier.summaryBudget}
                 </p>
                 <p className="mt-0.5 text-fg-primary">{selected.budget}</p>
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[12px] text-fg-muted">
                   {dict.forms.atelier.summaryContact}
                 </p>
-                <p className="mt-0.5 uppercase text-fg-primary">
+                <p className="mt-0.5 text-fg-primary">
                   {selected.contactPreference} ({selected.phone})
                 </p>
               </div>
             </div>
 
             <div>
-              <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <p className="text-[12px] text-fg-muted">
                 {a.clientBrief}
               </p>
               <p className="mt-1 whitespace-pre-wrap border border-border-default bg-bg-input p-3 text-[12.5px] leading-relaxed text-fg-primary">
@@ -304,7 +361,7 @@ export default function AdminAtelierEnquiriesPage() {
 
             {selected.referenceImages.length > 0 ? (
               <div>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[12px] text-fg-muted">
                   {dict.forms.atelier.refImages} (
                   {selected.referenceImages.length})
                 </p>
@@ -327,7 +384,7 @@ export default function AdminAtelierEnquiriesPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <span className="text-[12px] text-fg-muted">
                   {a.workflowStage}
                 </span>
                 <select
@@ -344,7 +401,7 @@ export default function AdminAtelierEnquiriesPage() {
               </label>
 
               <label className="block">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <span className="text-[12px] text-fg-muted">
                   {a.quotationRwf}
                 </span>
                 <input
@@ -359,7 +416,7 @@ export default function AdminAtelierEnquiriesPage() {
             </div>
 
             <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {a.designerNotes}
               </span>
               <textarea

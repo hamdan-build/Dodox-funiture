@@ -233,13 +233,13 @@ export function CatalogView({
 
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-[11px] text-fg-secondary">
+              <p className="text-[12px] text-fg-secondary">
                 {f(dict.catalog.showingCount, {
                   shown: shown.length,
                   total: results.length,
                 })}
               </p>
-              <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <p className="mt-0.5 text-[12px] text-fg-muted">
                 {dict.catalog.studioDirectNote}
               </p>
             </div>
@@ -248,19 +248,19 @@ export function CatalogView({
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="flex h-10 items-center gap-2 border border-border-default bg-bg-card px-3 text-[11px] uppercase tracking-[0.12em] text-fg-primary transition-colors hover:bg-bg-hover lg:hidden"
+                className="flex h-10 items-center gap-2 border border-border-default bg-bg-card px-3 text-[12px] text-fg-primary transition-colors hover:bg-bg-hover lg:hidden"
               >
                 <SlidersHorizontal size={13} strokeWidth={1.5} aria-hidden="true" />
                 {dict.common.filters}
                 {activeCount > 0 ? (
-                  <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-fg-on-accent">
+                  <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[12px] font-semibold text-fg-on-accent">
                     {activeCount}
                   </span>
                 ) : null}
               </button>
 
               <div className="relative flex h-10 items-center gap-2 border border-border-default bg-bg-card px-3">
-                <span className="hidden text-[11px] uppercase tracking-[0.12em] text-fg-muted sm:inline">
+                <span className="hidden text-[12px] text-fg-muted sm:inline">
                   {dict.catalog.sortByLabel}
                 </span>
                 <select
@@ -269,7 +269,7 @@ export function CatalogView({
                   onChange={(event) =>
                     updateFilters({ sort: event.target.value as SortKey })
                   }
-                  className="h-full appearance-none bg-transparent pr-5 text-[11px] uppercase tracking-[0.1em] text-fg-primary focus:outline-none"
+                  className="h-full appearance-none bg-transparent pr-5 text-[12px] text-fg-primary focus:outline-none"
                 >
                   {localizedSortOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -325,7 +325,7 @@ export function CatalogView({
                   key={chip.label}
                   type="button"
                   onClick={chip.onRemove}
-                  className="inline-flex items-center gap-1.5 border border-border-default bg-bg-raised px-2.5 py-1.5 text-[11px] text-fg-secondary transition-colors hover:bg-bg-hover hover:text-fg-primary"
+                  className="inline-flex items-center gap-1.5 border border-border-default bg-bg-raised px-2.5 py-1.5 text-[12px] text-fg-secondary transition-colors hover:bg-bg-hover hover:text-fg-primary"
                 >
                   {chip.label}
                   <X
@@ -339,7 +339,7 @@ export function CatalogView({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="ml-1 text-[11px] uppercase tracking-[0.12em] text-fg-muted underline decoration-border-default underline-offset-4 hover:text-accent"
+                className="ml-1 text-[12px] text-fg-muted underline decoration-border-default underline-offset-4 hover:text-accent"
               >
                 {dict.common.clearAll}
               </button>
@@ -357,7 +357,7 @@ export function CatalogView({
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-[11px] uppercase tracking-[0.14em] text-accent underline decoration-border-default underline-offset-4"
+                  className="text-[12px] text-accent underline decoration-border-default underline-offset-4"
                 >
                   {dict.catalog.clearInPlace}
                 </button>
@@ -419,7 +419,7 @@ export function CatalogView({
                     {f(dict.catalog.loadMore, { remaining })}
                     <ArrowDown size={12} strokeWidth={1.5} aria-hidden="true" />
                   </button>
-                  <p className="text-[11px] text-fg-muted">
+                  <p className="text-[12px] text-fg-muted">
                     {f(dict.catalog.showingShort, {
                       shown: shown.length,
                       total: results.length,
@@ -427,7 +427,7 @@ export function CatalogView({
                   </p>
                 </div>
               ) : (
-                <p className="mt-8 text-center text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="mt-8 text-center text-[12px] text-fg-muted">
                   {dict.catalog.endOfCollection}
                 </p>
               )}

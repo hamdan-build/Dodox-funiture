@@ -133,7 +133,7 @@ export function SearchOverlay() {
                     key={term}
                     type="button"
                     onClick={() => setQuery(term)}
-                    className="border border-border-default bg-bg-card px-3 py-1.5 text-[11px] text-fg-secondary transition-colors hover:border-border-strong hover:bg-bg-hover hover:text-fg-primary"
+                    className="border border-border-default bg-bg-card px-3 py-1.5 text-[12px] text-fg-secondary transition-colors hover:border-border-strong hover:bg-bg-hover hover:text-fg-primary"
                   >
                     {term}
                   </button>
@@ -171,7 +171,7 @@ export function SearchOverlay() {
                   <Link
                     href={`/shop?q=${encodeURIComponent(query)}`}
                     onClick={() => setOpen(false)}
-                    className="text-[11px] uppercase tracking-[0.14em] text-accent hover:underline"
+                    className="text-[12px] text-accent hover:underline"
                   >
                     {dict.nav.viewAllResults}
                   </Link>
@@ -189,7 +189,7 @@ export function SearchOverlay() {
                   <Link
                     href="/custom-atelier"
                     onClick={() => setOpen(false)}
-                    className="mt-4 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-accent"
+                    className="mt-4 inline-flex items-center gap-2 text-[12px] text-accent"
                   >
                     {dict.nav.askAtelierLink}
                     <ArrowRight size={13} strokeWidth={1.5} aria-hidden="true" />
@@ -217,7 +217,7 @@ export function SearchOverlay() {
                       <p className="mt-2.5 font-display text-[15px] leading-snug text-fg-primary">
                         {product.name}
                       </p>
-                      <p className="mt-0.5 text-[11px] tabular-nums text-fg-muted">
+                      <p className="mt-0.5 text-[12px] tabular-nums text-fg-muted">
                         {formatRwf(product.price)}
                       </p>
                     </Link>

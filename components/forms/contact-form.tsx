@@ -198,7 +198,7 @@ export function ContactForm() {
           </>
         )}
       </button>
-      <p className="mt-2.5 text-center text-[11px] leading-relaxed text-fg-muted">
+      <p className="mt-2.5 text-center text-[12px] leading-relaxed text-fg-muted">
         {dict.forms.contact.deskHours}
       </p>
     </form>

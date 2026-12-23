@@ -345,7 +345,7 @@ export default function AdminContentPage() {
         <div className="overflow-x-auto border border-border-default bg-bg-card">
           <table className="w-full min-w-[720px] border-collapse text-left text-[12px]">
             <thead>
-              <tr className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+              <tr className="border-b border-border-default bg-bg-raised/60 text-[12px] text-fg-muted">
                 <th className="px-4 py-3">{cms.colStory}</th>
                 <th className="px-4 py-3">{cms.colCategory}</th>
                 <th className="px-4 py-3">{cms.colDate}</th>
@@ -358,7 +358,7 @@ export default function AdminContentPage() {
                 <tr key={post.id} className="hover:bg-bg-hover/65">
                   <td className="px-4 py-3">
                     <p className="font-medium text-fg-primary">{post.title}</p>
-                    <p className="line-clamp-1 max-w-md text-[11px] text-fg-muted">
+                    <p className="line-clamp-1 max-w-md text-[12px] text-fg-muted">
                       {post.excerpt}
                     </p>
                   </td>
@@ -416,7 +416,7 @@ export default function AdminContentPage() {
               <p className="font-display text-lg leading-snug text-fg-primary">
                 “{t.quote}”
               </p>
-              <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3 text-[11px] text-fg-muted">
+              <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3 text-[12px] text-fg-muted">
                 <span>
                   <strong className="text-fg-primary">{t.author}</strong> ·{" "}
                   {t.location} ({t.pieceName})
@@ -472,7 +472,7 @@ export default function AdminContentPage() {
       >
         <form onSubmit={handleSaveJournal} className="space-y-3.5">
           <label className="block">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {cms.headline} *
             </span>
             <input
@@ -485,7 +485,7 @@ export default function AdminContentPage() {
           </label>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {cms.colCategory}
               </span>
               <input
@@ -496,7 +496,7 @@ export default function AdminContentPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {cms.readTime}
               </span>
               <input
@@ -507,7 +507,7 @@ export default function AdminContentPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {dict.common.status}
               </span>
               <select
@@ -525,7 +525,7 @@ export default function AdminContentPage() {
             </label>
           </div>
           <label className="block">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {cms.coverUrl}
             </span>
             <input
@@ -537,7 +537,7 @@ export default function AdminContentPage() {
             />
           </label>
           <label className="block">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {cms.excerpt} *
             </span>
             <textarea
@@ -549,7 +549,7 @@ export default function AdminContentPage() {
             />
           </label>
           <label className="block">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {cms.articleBody}
             </span>
             <textarea
@@ -591,7 +591,7 @@ export default function AdminContentPage() {
       >
         <form onSubmit={handleSaveTestimonial} className="space-y-3.5">
           <label className="block">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {cms.quoteLabel} *
             </span>
             <textarea
@@ -604,7 +604,7 @@ export default function AdminContentPage() {
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {cms.collectorName} *
               </span>
               <input
@@ -616,7 +616,7 @@ export default function AdminContentPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <span className="text-[12px] text-fg-muted">
                 {cms.cityLabel} *
               </span>
               <input
@@ -629,7 +629,7 @@ export default function AdminContentPage() {
             </label>
           </div>
           <label className="block">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {cms.pieceCollected} *
             </span>
             <input
@@ -664,7 +664,7 @@ export default function AdminContentPage() {
       >
         <form onSubmit={handleSaveFaq} className="space-y-3.5">
           <label className="block">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {cms.questionLabel} *
             </span>
             <input
@@ -676,7 +676,7 @@ export default function AdminContentPage() {
             />
           </label>
           <label className="block">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+            <span className="text-[12px] text-fg-muted">
               {cms.answerLabel} *
             </span>
             <textarea

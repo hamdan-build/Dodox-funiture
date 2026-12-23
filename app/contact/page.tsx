@@ -53,7 +53,7 @@ export default async function ContactPage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-espresso/75 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-4">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-cream/75">
+                <p className="text-[12px] text-cream/75">
                   {p.contactShowroomSub}
                 </p>
                 <p className="mt-1 font-display text-xl text-cream">
@@ -97,7 +97,7 @@ export default async function ContactPage() {
                     <p className="mt-0.5 text-fg-muted">
                       {siteConfig.contact.showroomHours}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-fg-muted/80">
+                    <p className="mt-0.5 text-[12px] text-fg-muted/80">
                       {p.contactHoursNote}
                     </p>
                   </div>
@@ -155,16 +155,16 @@ export default async function ContactPage() {
                 />
                 {p.contactWhatsappBtn}
               </a>
-              <p className="mt-2 text-center text-[11px] text-fg-muted">
+              <p className="mt-2 text-center text-[12px] text-fg-muted">
                 {p.contactWhatsappNote}
               </p>
             </div>
 
             <div className="border border-border-default bg-bg-subtle/50 p-4">
-              <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <p className="text-[12px] text-fg-muted">
                 {p.contactConciergeLabel}
               </p>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-fg-secondary">
+              <p className="mt-1.5 text-[12px] leading-relaxed text-fg-secondary">
                 {p.contactConciergeBody}
               </p>
             </div>

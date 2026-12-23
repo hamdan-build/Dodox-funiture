@@ -274,7 +274,7 @@ export default function AdminMediaLibraryPage() {
                   alt={asset.altText || asset.filename}
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                 />
-                <span className="absolute left-2 top-2 bg-espresso/85 px-2 py-0.5 text-[11px] uppercase tracking-[0.14em] text-cream">
+                <span className="absolute left-2 top-2 bg-espresso/85 px-2 py-0.5 text-[12px] text-cream">
                   {asset.storageDriver.toUpperCase()} · {asset.folder}
                 </span>
               </div>
@@ -286,11 +286,11 @@ export default function AdminMediaLibraryPage() {
                   >
                     {asset.filename}
                   </p>
-                  <p className="mt-0.5 line-clamp-1 text-[11px] text-fg-muted">
+                  <p className="mt-0.5 line-clamp-1 text-[12px] text-fg-muted">
                     {asset.altText || m.noAltText}
                   </p>
                 </div>
-                <div className="mt-3 flex items-center justify-between border-t border-border-subtle pt-2.5 text-[11px] text-fg-muted">
+                <div className="mt-3 flex items-center justify-between border-t border-border-subtle pt-2.5 text-[12px] text-fg-muted">
                   <span>
                     {asset.sizeBytes > 0
                       ? `${Math.max(1, Math.round(asset.sizeBytes / 1024))} KB · `
@@ -357,13 +357,13 @@ export default function AdminMediaLibraryPage() {
                 <p className="truncate text-xs font-medium text-fg-primary">
                   {editing.filename}
                 </p>
-                <p className="truncate font-mono text-[11px] text-fg-muted">
+                <p className="truncate font-mono text-[12px] text-fg-muted">
                   {editing.publicUrl}
                 </p>
               </div>
             </div>
             <div>
-              <label className="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1.5 block text-[12px] text-fg-muted">
                 {m.altText}
               </label>
               <input
@@ -376,7 +376,7 @@ export default function AdminMediaLibraryPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+              <label className="mb-1.5 block text-[12px] text-fg-muted">
                 {m.folderPrefix}
               </label>
               <select

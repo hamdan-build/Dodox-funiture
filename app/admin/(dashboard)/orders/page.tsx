@@ -144,9 +144,61 @@ export default function AdminOrdersPage() {
       ) : orders.length === 0 ? (
         <AdminEmptyState title={o.emptyTitle} description={o.emptyDesc} />
       ) : (
-        <div className="overflow-x-auto border border-border-default bg-bg-card">
+        <>
+        <ul className="border border-border-default bg-bg-card sm:hidden">
+          {orders.map((order) => (
+            <li
+              key={order.id}
+              className="border-b border-border-default px-4 py-3.5 last:border-b-0"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <Link
+                  href={`/admin/orders/${order.id}`}
+                  className="font-mono font-medium text-fg-primary hover:text-accent"
+                >
+                  {order.reference}
+                </Link>
+                <span className="shrink-0 text-[12px] text-fg-muted">
+                  {formatDate(order.createdAt)}
+                </span>
+              </div>
+              <p className="mt-1 text-[13px] font-medium text-fg-primary">
+                {order.customerFirstName} {order.customerLastName}
+              </p>
+              <p className="truncate text-[12px] text-fg-muted">
+                {order.customerEmail} · {order.customerPhone}
+              </p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <StatusBadge status={order.status} />
+                <StatusBadge
+                  status={order.paymentStatus}
+                  label={
+                    order.paymentStatus === "confirmed_offline"
+                      ? o.confirmedOffline
+                      : o.unpaidRequest
+                  }
+                />
+                <span className="ml-auto font-medium tabular-nums text-fg-primary">
+                  {formatRwf(order.totalAmount)}
+                </span>
+              </div>
+              <div className="mt-2.5 flex items-center justify-between gap-3">
+                <span className="text-[12px] text-fg-muted">
+                  {f(order.itemCount === 1 ? o.piecesSingular : o.piecesPlural, {
+                    count: order.itemCount,
+                  })}
+                </span>
+                <Link href={`/admin/orders/${order.id}`} className={adminCompactBtn}>
+                  <Eye size={12} aria-hidden="true" />
+                  {o.manage}
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto border border-border-default bg-bg-card sm:block">
           <table className="w-full min-w-[720px] text-left text-xs">
-            <thead className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+            <thead className="border-b border-border-default bg-bg-raised/60 text-[12px] text-fg-muted">
               <tr>
                 <th className="px-4 py-3">{dict.admin.dashboard.colReference}</th>
                 <th className="px-4 py-3">{dict.admin.dashboard.colClient}</th>
@@ -172,7 +224,7 @@ export default function AdminOrdersPage() {
                     <p className="font-medium text-fg-primary">
                       {order.customerFirstName} {order.customerLastName}
                     </p>
-                    <p className="text-[11px] text-fg-muted">
+                    <p className="text-[12px] text-fg-muted">
                       {order.customerEmail} · {order.customerPhone}
                     </p>
                   </td>
@@ -183,7 +235,7 @@ export default function AdminOrdersPage() {
                     <p className="font-medium text-fg-primary">
                       {formatRwf(order.totalAmount)}
                     </p>
-                    <p className="text-[11px] text-fg-muted">
+                    <p className="text-[12px] text-fg-muted">
                       {f(
                         order.itemCount === 1
                           ? o.piecesSingular
@@ -219,6 +271,7 @@ export default function AdminOrdersPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

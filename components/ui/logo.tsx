@@ -68,7 +68,7 @@ export function Logo({
     >
       <span
         className={cn(
-          "font-display font-medium tracking-[0.22em] text-fg-primary transition-colors group-hover:text-accent",
+          "font-display font-medium text-fg-primary transition-colors group-hover:text-accent",
           variant === "stacked" && "text-center",
           isSmall ? "text-[19px]" : "text-[26px] sm:text-[30px]",
         )}
@@ -78,7 +78,7 @@ export function Logo({
       {!isSmall && (
         <span
           className={cn(
-            "mt-1.5 font-sans text-[11px] font-medium uppercase leading-none tracking-[0.34em] text-fg-muted",
+            "mt-1.5 font-sans text-[12px] font-medium leading-none text-fg-muted",
             variant === "stacked" ? "pl-0 text-center" : "pl-[2px]",
           )}
         >

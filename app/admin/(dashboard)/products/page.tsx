@@ -227,9 +227,99 @@ export default function AdminProductsPage() {
           }
         />
       ) : (
-        <div className="overflow-x-auto border border-border-default bg-bg-card">
+        <>
+        <ul className="border border-border-default bg-bg-card sm:hidden">
+          {products.map((product) => (
+            <li
+              key={product.id}
+              className="border-b border-border-default px-4 py-3.5 last:border-b-0"
+            >
+              <div className="flex items-start gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={product.images[0]?.src}
+                  alt={product.name}
+                  className="h-14 w-14 shrink-0 border border-border-default object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/admin/products/${product.id}`}
+                    className="font-medium text-fg-primary hover:text-accent"
+                  >
+                    {product.name}
+                  </Link>
+                  <p className="mt-0.5 font-mono text-[12px] text-fg-muted">
+                    {product.sku}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <StatusBadge status={product.availability} />
+                    <span className="font-medium tabular-nums text-fg-primary">
+                      {formatRwf(product.price)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <select
+                  value={product.status ?? "published"}
+                  onChange={(e) =>
+                    toggleQuickStatus(
+                      product,
+                      e.target.value as "draft" | "published" | "archived",
+                    )
+                  }
+                  aria-label={`${dict.common.status}: ${product.name}`}
+                  className="border border-border-input bg-bg-input px-2 py-1.5 text-[12px] text-fg-primary transition-colors hover:border-border-strong focus:border-border-focus focus:outline-none"
+                >
+                  <option value="published">
+                    {translateStatus(dict, "published")}
+                  </option>
+                  <option value="draft">
+                    {translateStatus(dict, "draft")}
+                  </option>
+                  <option value="archived">
+                    {translateStatus(dict, "archived")}
+                  </option>
+                </select>
+                <div className="flex items-center gap-1.5">
+                  {product.status === "published" && (
+                    <Link
+                      href={`/shop/${product.slug}`}
+                      target="_blank"
+                      title={p.viewOnStorefront}
+                      aria-label={`${p.viewOnStorefront}: ${product.name}`}
+                      className={adminIconBtn}
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  )}
+                  <Link
+                    href={`/admin/products/${product.id}`}
+                    title={p.editPiece}
+                    aria-label={`${p.editPiece}: ${product.name}`}
+                    className={adminIconBtn}
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfirmTarget({ product, mode: "archive" })
+                    }
+                    title={p.archivePiece}
+                    aria-label={`${p.archivePiece}: ${product.name}`}
+                    className={adminIconBtn}
+                  >
+                    <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto border border-border-default bg-bg-card sm:block">
           <table className="w-full min-w-[720px] text-left text-xs">
-            <thead className="border-b border-border-default bg-bg-raised/60 text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+            <thead className="border-b border-border-default bg-bg-raised/60 text-[12px] text-fg-muted">
               <tr>
                 <th className="px-4 py-3">{p.colPiece}</th>
                 <th className="px-4 py-3">{p.colSku}</th>
@@ -260,9 +350,9 @@ export default function AdminProductsPage() {
                         >
                           {product.name}
                         </Link>
-                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-fg-muted">
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-fg-muted">
                           {product.featured && (
-                            <span className="border border-accent/35 bg-bg-raised px-1.5 py-0.5 text-[11px] uppercase tracking-[0.12em] text-fg-primary">
+                            <span className="border border-accent/35 bg-bg-raised px-1.5 py-0.5 text-[12px] text-fg-primary">
                               {p.featuredBadge}
                             </span>
                           )}
@@ -288,14 +378,14 @@ export default function AdminProductsPage() {
                       {formatRwf(product.price)}
                     </p>
                     {product.compareAtPrice && (
-                      <p className="text-[11px] text-fg-muted line-through">
+                      <p className="text-[12px] text-fg-muted line-through">
                         {formatRwf(product.compareAtPrice)}
                       </p>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={product.availability} />
-                    <p className="mt-1 text-[11px] text-fg-muted">
+                    <p className="mt-1 text-[12px] text-fg-muted">
                       {f(p.availStockSummary, {
                         stock: product.stockQuantity ?? 0,
                         groups: product.variants.length,
@@ -312,7 +402,7 @@ export default function AdminProductsPage() {
                         )
                       }
                       aria-label={`${dict.common.status}: ${product.name}`}
-                      className="border border-border-input bg-bg-input px-2 py-1 text-[11px] text-fg-primary transition-colors hover:border-border-strong focus:border-border-focus focus:outline-none"
+                      className="border border-border-input bg-bg-input px-2 py-1 text-[12px] text-fg-primary transition-colors hover:border-border-strong focus:border-border-focus focus:outline-none"
                     >
                       <option value="published">
                         {translateStatus(dict, "published")}
@@ -375,6 +465,7 @@ export default function AdminProductsPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       <ConfirmDialog

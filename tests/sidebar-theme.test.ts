@@ -51,25 +51,25 @@ describe("Admin Sidebar — Light, Dark & System Theme Architecture & Accessibil
     const darkBlock = extractBlock(globalsCss, "html.dark");
     const themeInlineBlock = extractBlock(globalsCss, "@theme inline");
 
-    // Light mode must use Xirel parchment/ivory surfaces, dark timber ink text, oak accents & warm dividers
-    // (ivory reconciled to brand #f3efe5, ink to brand timber #292820 — see DESIGN.md)
-    expect(getVar(lightBlock, "--surface-sidebar")).toBe("#fbf8f1");
-    expect(getVar(lightBlock, "--surface-sidebar-footer")).toBe("#f3efe5");
-    expect(getVar(lightBlock, "--surface-sidebar-hover")).toBe("#efe6d5");
-    expect(getVar(lightBlock, "--surface-sidebar-active")).toBe("#f1e4d3");
-    expect(getVar(lightBlock, "--fg-sidebar")).toBe("#292820");
-    expect(getVar(lightBlock, "--fg-sidebar-secondary")).toBe("#4c443a");
-    expect(getVar(lightBlock, "--fg-sidebar-muted")).toBe("#6e5539");
-    expect(getVar(lightBlock, "--fg-sidebar-icon")).toBe("#6e5539");
-    expect(getVar(lightBlock, "--border-sidebar")).toBe("#ded2be");
+    // Light mode uses the Atelier Index graphite operational shell (dark
+    // sidebar + paper content) — see DESIGN.md / docs/REDESIGN-RESEARCH.md.
+    expect(getVar(lightBlock, "--surface-sidebar")).toBe("#211f1a");
+    expect(getVar(lightBlock, "--surface-sidebar-footer")).toBe("#1b1a16");
+    expect(getVar(lightBlock, "--surface-sidebar-hover")).toBe("#2b2924");
+    expect(getVar(lightBlock, "--surface-sidebar-active")).toBe("#33312b");
+    expect(getVar(lightBlock, "--fg-sidebar")).toBe("#f2f0e8");
+    expect(getVar(lightBlock, "--fg-sidebar-secondary")).toBe("#c9c5b8");
+    expect(getVar(lightBlock, "--fg-sidebar-muted")).toBe("#a39d89");
+    expect(getVar(lightBlock, "--fg-sidebar-icon")).toBe("#a39d89");
+    expect(getVar(lightBlock, "--border-sidebar")).toBe("#3a3830");
 
-    // Dark mode must preserve exact charcoal palette (#1D1A16, #F4EEE4, #C9BDAB, #A99B87, #C49A68, #514638)
-    expect(getVar(darkBlock, "--surface-sidebar")).toBe("#1d1a16");
-    expect(getVar(darkBlock, "--fg-sidebar")).toBe("#f4eee4");
-    expect(getVar(darkBlock, "--fg-sidebar-secondary")).toBe("#c9bdab");
-    expect(getVar(darkBlock, "--fg-sidebar-muted")).toBe("#a99b87");
-    expect(getVar(darkBlock, "--accent-sidebar")).toBe("#c49a68");
-    expect(getVar(darkBlock, "--border-sidebar")).toBe("#514638");
+    // Dark mode keeps the graphite sidebar on the Atelier Index dark palette
+    expect(getVar(darkBlock, "--surface-sidebar")).toBe("#1a1914");
+    expect(getVar(darkBlock, "--fg-sidebar")).toBe("#f1efe7");
+    expect(getVar(darkBlock, "--fg-sidebar-secondary")).toBe("#c6c2b4");
+    expect(getVar(darkBlock, "--fg-sidebar-muted")).toBe("#9d9784");
+    expect(getVar(darkBlock, "--accent-sidebar")).toBe("#9dbfa8");
+    expect(getVar(darkBlock, "--border-sidebar")).toBe("#38362e");
 
     // Every Tailwind v4 utility referenced by AdminShell must be registered in @theme inline
     const requiredThemeMappings = [

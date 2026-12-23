@@ -46,7 +46,7 @@ function FieldShell({
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId} className="mt-1.5 text-[11px] text-fg-muted">
+        <p id={hintId} className="mt-1.5 text-[12px] text-fg-muted">
           {hint}
         </p>
       ) : null}
@@ -261,7 +261,7 @@ export function SwitchControl({
       <div>
         <p className="text-[13px] font-medium text-fg-primary">{label}</p>
         {description ? (
-          <p className="mt-0.5 text-[11px] text-fg-muted">{description}</p>
+          <p className="mt-0.5 text-[12px] text-fg-muted">{description}</p>
         ) : null}
       </div>
       <button

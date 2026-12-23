@@ -134,7 +134,7 @@ export default async function AboutPage() {
                 />
               </div>
               <div className="border border-border-default bg-bg-card p-4">
-                <p className="text-[11px] uppercase tracking-[0.14em] text-fg-muted">
+                <p className="text-[12px] text-fg-muted">
                   {p.aboutMaterialLibrary}
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
@@ -144,7 +144,7 @@ export default async function AboutPage() {
                         className="block h-6 w-full border border-border-strong/20"
                         style={{ backgroundColor: swatch.hex }}
                       />
-                      <p className="mt-1 text-[11px] uppercase tracking-[0.06em] text-fg-secondary">
+                      <p className="mt-1 text-[12px] text-fg-secondary">
                         {swatch.name}
                       </p>
                     </div>
@@ -192,7 +192,7 @@ export default async function AboutPage() {
       >
         <div className="container-shell grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-cream/65">
+            <p className="text-[12px] text-cream/65">
               {p.aboutWgEyebrow}
             </p>
             <h2 className="mt-3 font-display text-[32px] leading-tight text-cream sm:text-[40px]">
@@ -201,7 +201,7 @@ export default async function AboutPage() {
             <p className="mt-4 max-w-lg text-[13px] leading-relaxed text-cream/75">
               {p.aboutWgDesc}
             </p>
-            <p className="mt-3 max-w-lg text-[11px] leading-relaxed text-cream/50">
+            <p className="mt-3 max-w-lg text-[12px] leading-relaxed text-cream/50">
               {p.aboutWgNote}
             </p>
           </div>
@@ -209,10 +209,10 @@ export default async function AboutPage() {
             {wgCards.map(([title, copy]) => (
               <div
                 key={title}
-                className="border border-cream/20 bg-cream/5 p-4 backdrop-blur-sm"
+                className="border border-cream/25 bg-ink/70 p-4"
               >
                 <p className="text-[11.5px] font-medium text-cream">{title}</p>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-cream/65">
+                <p className="mt-1.5 text-[12px] leading-relaxed text-cream/65">
                   {copy}
                 </p>
               </div>
@@ -234,7 +234,7 @@ export default async function AboutPage() {
             </p>
           </div>
           <div className="border border-border-default bg-bg-card p-5">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-fg-muted">
+            <p className="text-[12px] text-fg-muted">
               {p.aboutCommitmentsLabel}
             </p>
             <ul className="mt-3 space-y-3 text-[12px] leading-relaxed text-fg-secondary">
@@ -257,7 +257,7 @@ export default async function AboutPage() {
                 — {p.aboutCommit3Body}
               </li>
             </ul>
-            <p className="mt-4 text-[11px] leading-relaxed text-fg-muted">
+            <p className="mt-4 text-[12px] leading-relaxed text-fg-muted">
               {p.aboutCommitDisclaimer}
             </p>
           </div>

@@ -23,13 +23,13 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label={dict.nav.mobileQuickAria}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border-default bg-bg-header/95 backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border-default bg-bg-header lg:hidden"
     >
       <div className="grid grid-cols-5">
         <Link
           href="/"
           className={cn(
-            "flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] uppercase tracking-[0.12em]",
+            "flex flex-col items-center justify-center gap-1 py-2.5 text-[12px]",
             pathname === "/" ? "text-accent" : "text-fg-secondary",
           )}
         >
@@ -39,7 +39,7 @@ export function MobileTabBar() {
         <Link
           href="/shop"
           className={cn(
-            "flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] uppercase tracking-[0.12em]",
+            "flex flex-col items-center justify-center gap-1 py-2.5 text-[12px]",
             pathname.startsWith("/shop") ? "text-accent" : "text-fg-secondary",
           )}
         >
@@ -49,7 +49,7 @@ export function MobileTabBar() {
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
-          className="flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] uppercase tracking-[0.12em] text-fg-secondary"
+          className="flex flex-col items-center justify-center gap-1 py-2.5 text-[12px] text-fg-secondary"
         >
           <Search size={16} strokeWidth={1.5} aria-hidden="true" />
           {dict.nav.search}
@@ -57,11 +57,11 @@ export function MobileTabBar() {
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="relative flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] uppercase tracking-[0.12em] text-fg-secondary"
+          className="relative flex flex-col items-center justify-center gap-1 py-2.5 text-[12px] text-fg-secondary"
         >
           <ShoppingBag size={16} strokeWidth={1.5} aria-hidden="true" />
           {visibleCount > 0 ? (
-            <span className="absolute right-4 top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-fg-on-accent">
+            <span className="absolute right-4 top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-accent px-1 text-[12px] font-semibold text-fg-on-accent">
               {visibleCount}
             </span>
           ) : null}
@@ -70,7 +70,7 @@ export function MobileTabBar() {
         <Link
           href="/track-order"
           className={cn(
-            "flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] uppercase tracking-[0.12em]",
+            "flex flex-col items-center justify-center gap-1 py-2.5 text-[12px]",
             pathname.startsWith("/track-order")
               ? "text-accent"
               : "text-fg-secondary",
