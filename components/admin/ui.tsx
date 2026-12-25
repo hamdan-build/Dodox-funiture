@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { AlertTriangle, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { CountUp } from "@/components/admin/count-up";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { translateStatus } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -120,12 +121,19 @@ export function StatusBadge({
 export function MetricCard({
   label,
   value,
+  numeric,
+  format = "int",
+  locale,
   subtext,
   icon,
   accent = "default",
 }: {
   label: string;
   value: string | number;
+  /** When set, the figure counts up once on entry (reference motion C). */
+  numeric?: number;
+  format?: "int" | "rwf";
+  locale?: import("@/lib/i18n/config").Locale;
   subtext?: string;
   icon?: React.ReactNode;
   accent?: "default" | "bronze" | "forest" | "warning";
@@ -161,8 +169,12 @@ export function MetricCard({
           </span>
         ) : null}
       </div>
-      <p className="mt-2.5 font-display text-[28px] leading-none tabular-nums text-fg-primary sm:text-[32px]">
-        {value}
+      <p className="mt-2.5 font-display text-[28px] leading-none text-fg-primary sm:text-[32px]">
+        {numeric !== undefined ? (
+          <CountUp value={numeric} format={format} locale={locale} />
+        ) : (
+          <span className="tabular-nums">{value}</span>
+        )}
       </p>
       {subtext ? (
         <p className="mt-2 text-[12px] leading-snug text-fg-muted">{subtext}</p>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BarChart3,
   Bell,
@@ -363,6 +363,42 @@ export function AdminShell({
     return pathname.startsWith(href);
   };
 
+  // Reference motion (A): a single indicator that slides between nav items —
+  // position leads, height settles after (lead/trail feel), CSS only.
+  const navRef = useRef<HTMLElement | null>(null);
+  const itemRefs = useRef(new Map<string, HTMLAnchorElement>());
+  const [navPill, setNavPill] = useState({ top: 0, height: 0, show: false });
+
+  useEffect(() => {
+    const measure = () => {
+      const nav = navRef.current;
+      if (!nav) return;
+      const activeHref = navGroups
+        .flatMap((group) => group.items)
+        .find((item) => isActiveLink(item.href))?.href;
+      const el = activeHref ? itemRefs.current.get(activeHref) : undefined;
+      if (!el) {
+        setNavPill((prev) => ({ ...prev, show: false }));
+        return;
+      }
+      const navRect = nav.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+      setNavPill({
+        top: elRect.top - navRect.top + nav.scrollTop,
+        height: elRect.height,
+        show: true,
+      });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+    fonts?.ready.then(measure).catch(() => undefined);
+    return () => window.removeEventListener("resize", measure);
+    // Re-measure only when the route or drawer changes; navGroups/isActiveLink
+    // are stable for a given pathname (same derived items).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, mobileOpen]);
+
   const segments = pathname.split("/").filter(Boolean);
   const primaryRoleLabel = admin.roles[0]
     ? translateRole(dict, admin.roles[0])
@@ -394,16 +430,29 @@ export function AdminShell({
       </div>
 
       <nav
+        ref={navRef}
         aria-label={dict.admin.shell.subtitle}
-        className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-5"
+        className="relative flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-5"
       >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute left-3 right-3 top-0 z-0 rounded-md bg-bg-sidebar-active",
+            "transition-[transform,height] duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+          )}
+          style={{
+            transform: `translateY(${navPill.top}px)`,
+            height: navPill.height,
+            opacity: navPill.show ? 1 : 0,
+          }}
+        />
         {navGroups.map((group) => {
           const visibleItems = group.items.filter((item) =>
             canAccess(item.permission),
           );
           if (visibleItems.length === 0) return null;
           return (
-            <div key={group.title}>
+            <div key={group.title} className="relative z-10">
               <p className="mb-1.5 px-2.5 text-[12px] font-semibold text-fg-sidebar-muted">
                 {group.title}
               </p>
@@ -414,13 +463,17 @@ export function AdminShell({
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        ref={(el) => {
+                          if (el) itemRefs.current.set(item.href, el);
+                          else itemRefs.current.delete(item.href);
+                        }}
                         onClick={() => setMobileOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "group flex items-center gap-2.5 border-l-2 px-2.5 py-2 text-[12.5px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-accent",
+                          "group relative z-10 flex items-center gap-2.5 px-2.5 py-2 text-[12.5px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-accent",
                           active
-                            ? "border-sidebar-accent bg-bg-sidebar-active font-medium text-fg-sidebar"
-                            : "border-transparent text-fg-sidebar-secondary hover:bg-bg-sidebar-hover hover:text-fg-sidebar",
+                            ? "bg-transparent font-medium text-fg-sidebar"
+                            : "text-fg-sidebar-secondary hover:bg-bg-sidebar-hover hover:text-fg-sidebar",
                         )}
                       >
                         <item.icon

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertCircle, ArrowRight, Plus } from "lucide-react";
+import { CountUp } from "@/components/admin/count-up";
 import {
   AdminEmptyState,
   AdminPageHeader,
@@ -19,7 +20,7 @@ export default async function AdminDashboardPage() {
   if (!admin) {
     redirect("/admin/login");
   }
-  const [{ dict, f, formatRwf, formatDate }, data] = await Promise.all([
+  const [{ dict, f, locale, formatRwf, formatDate }, data] = await Promise.all([
     getServerI18n(),
     // Authorization: sections are scoped to this staff member's granular
     // permissions inside the service (never hidden-only in the UI).
@@ -56,7 +57,7 @@ export default async function AdminDashboardPage() {
           >
             <p className="text-[12px] text-fg-muted">{d.stripPending}</p>
             <p className="mt-1 font-display text-[26px] font-semibold leading-none tabular-nums text-fg-primary">
-              {metrics.pendingOrders}
+              <CountUp value={metrics.pendingOrders} locale={locale} />
             </p>
           </Link>
         ) : null}
@@ -67,7 +68,7 @@ export default async function AdminDashboardPage() {
           >
             <p className="text-[12px] text-fg-muted">{d.stripProduction}</p>
             <p className="mt-1 font-display text-[26px] font-semibold leading-none tabular-nums text-fg-primary">
-              {metrics.inProductionOrders}
+              <CountUp value={metrics.inProductionOrders} locale={locale} />
             </p>
           </Link>
         ) : null}
@@ -84,7 +85,7 @@ export default async function AdminDashboardPage() {
                   : "text-fg-primary"
               }`}
             >
-              {metrics.lowStockCount}
+              <CountUp value={metrics.lowStockCount} locale={locale} />
             </p>
           </Link>
         ) : null}
@@ -95,7 +96,7 @@ export default async function AdminDashboardPage() {
           >
             <p className="text-[12px] text-fg-muted">{d.stripEnquiries}</p>
             <p className="mt-1 font-display text-[26px] font-semibold leading-none tabular-nums text-fg-primary">
-              {metrics.pendingAtelierCount}
+              <CountUp value={metrics.pendingAtelierCount} locale={locale} />
             </p>
           </Link>
         ) : null}
@@ -106,8 +107,8 @@ export default async function AdminDashboardPage() {
         {visibility.orders ? (
           <div>
             <p className="text-[12px] text-fg-muted">{d.kpiConfirmedValue}</p>
-            <p className="mt-1.5 font-display text-[32px] font-semibold leading-none tabular-nums text-fg-primary">
-              {formatRwf(metrics.confirmedOrderValue)}
+            <p className="mt-1.5 font-display text-[32px] font-semibold leading-none text-fg-primary">
+              <CountUp value={metrics.confirmedOrderValue} format="rwf" locale={locale} />
             </p>
             <p className="mt-1.5 text-[12px] text-fg-muted">
               {d.kpiConfirmedSub}
@@ -117,8 +118,8 @@ export default async function AdminDashboardPage() {
         {visibility.orders ? (
           <div>
             <p className="text-[12px] text-fg-muted">{d.kpiUnpaidPipeline}</p>
-            <p className="mt-1.5 font-display text-[32px] font-semibold leading-none tabular-nums text-fg-primary">
-              {formatRwf(metrics.unpaidRequestValue)}
+            <p className="mt-1.5 font-display text-[32px] font-semibold leading-none text-fg-primary">
+              <CountUp value={metrics.unpaidRequestValue} format="rwf" locale={locale} />
             </p>
             <p className="mt-1.5 text-[12px] text-fg-muted">
               {f(d.kpiUnpaidSub, { count: metrics.pendingOrders })}
@@ -128,8 +129,9 @@ export default async function AdminDashboardPage() {
         {visibility.catalog ? (
           <div>
             <p className="text-[12px] text-fg-muted">{d.kpiCatalogStock}</p>
-            <p className="mt-1.5 font-display text-[32px] font-semibold leading-none tabular-nums text-fg-primary">
-              {metrics.publishedProducts} / {metrics.totalProducts}
+            <p className="mt-1.5 font-display text-[32px] font-semibold leading-none text-fg-primary">
+              <CountUp value={metrics.publishedProducts} locale={locale} /> /{" "}
+              <CountUp value={metrics.totalProducts} locale={locale} />
             </p>
             <p className="mt-1.5 text-[12px] text-fg-muted">
               {f(d.kpiCatalogSub, {
@@ -449,24 +451,33 @@ export default async function AdminDashboardPage() {
                 aria-label={d.dailyActivityTitle}
               >
                 {(() => {
+                  // Confirmed vs pending, both real series: the subtitle
+                  // promises the comparison and pending is where the seed
+                  // data actually lives (0 confirmed would render a void).
                   const maxValue = Math.max(
-                    ...data.salesTrends.map((t) => t.confirmedValue),
+                    ...data.salesTrends.map((t) =>
+                      Math.max(t.confirmedValue, t.requestValue),
+                    ),
                     1,
                   );
-                  return data.salesTrends.map((day) => {
-                    const heightPct =
-                      day.confirmedValue > 0
-                        ? Math.max((day.confirmedValue / maxValue) * 100, 3)
-                        : 0;
-                    return (
+                  const pct = (value: number) =>
+                    value > 0 ? Math.max((value / maxValue) * 100, 3) : 0;
+                  return data.salesTrends.map((day) => (
+                    <div
+                      key={`bar-${day.date}`}
+                      title={`${day.date} · ${formatRwf(day.requestValue)} pending · ${formatRwf(day.confirmedValue)} confirmed`}
+                      className="flex min-w-0 flex-1 items-end gap-px"
+                    >
                       <div
-                        key={`bar-${day.date}`}
-                        title={`${day.date} · ${formatRwf(day.confirmedValue)}`}
-                        className="min-w-0 flex-1 bg-chart-1"
-                        style={{ height: `${heightPct}%` }}
+                        className="grow-bar min-h-0 flex-1 bg-chart-2/60"
+                        style={{ height: `${pct(day.requestValue)}%` }}
                       />
-                    );
-                  });
+                      <div
+                        className="grow-bar grow-bar-delayed min-h-0 flex-1 bg-chart-1"
+                        style={{ height: `${pct(day.confirmedValue)}%` }}
+                      />
+                    </div>
+                  ));
                 })()}
               </div>
               <div className="mt-4 space-y-2.5">

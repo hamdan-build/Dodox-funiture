@@ -152,7 +152,7 @@ export default async function ProductPage({
       </div>
 
       <div className="container-shell pb-10 pt-5 sm:pt-7">
-        <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 xl:gap-14">
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-10 xl:gap-14">
           <div>
             <ProductGallery
               images={product.images}

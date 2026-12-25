@@ -51,17 +51,17 @@ describe("Admin Sidebar — Light, Dark & System Theme Architecture & Accessibil
     const darkBlock = extractBlock(globalsCss, "html.dark");
     const themeInlineBlock = extractBlock(globalsCss, "@theme inline");
 
-    // Light mode uses the Atelier Index graphite operational shell (dark
-    // sidebar + paper content) — see DESIGN.md / docs/REDESIGN-RESEARCH.md.
-    expect(getVar(lightBlock, "--surface-sidebar")).toBe("#211f1a");
-    expect(getVar(lightBlock, "--surface-sidebar-footer")).toBe("#1b1a16");
-    expect(getVar(lightBlock, "--surface-sidebar-hover")).toBe("#2b2924");
-    expect(getVar(lightBlock, "--surface-sidebar-active")).toBe("#33312b");
-    expect(getVar(lightBlock, "--fg-sidebar")).toBe("#f2f0e8");
-    expect(getVar(lightBlock, "--fg-sidebar-secondary")).toBe("#c9c5b8");
-    expect(getVar(lightBlock, "--fg-sidebar-muted")).toBe("#a39d89");
-    expect(getVar(lightBlock, "--fg-sidebar-icon")).toBe("#a39d89");
-    expect(getVar(lightBlock, "--border-sidebar")).toBe("#3a3830");
+    // Light mode uses the reference light operational shell (white sidebar +
+    // paper content) — see docs/design-reference-audit.md.
+    expect(getVar(lightBlock, "--surface-sidebar")).toBe("#ffffff");
+    expect(getVar(lightBlock, "--surface-sidebar-footer")).toBe("#f3f1ea");
+    expect(getVar(lightBlock, "--surface-sidebar-hover")).toBe("#f1efe7");
+    expect(getVar(lightBlock, "--surface-sidebar-active")).toBe("#e7e3d8");
+    expect(getVar(lightBlock, "--fg-sidebar")).toBe("#211f1a");
+    expect(getVar(lightBlock, "--fg-sidebar-secondary")).toBe("#45423a");
+    expect(getVar(lightBlock, "--fg-sidebar-muted")).toBe("#6f6a5c");
+    expect(getVar(lightBlock, "--fg-sidebar-icon")).toBe("#6f6a5c");
+    expect(getVar(lightBlock, "--border-sidebar")).toBe("#e3dfd4");
 
     // Dark mode keeps the graphite sidebar on the Atelier Index dark palette
     expect(getVar(darkBlock, "--surface-sidebar")).toBe("#1a1914");

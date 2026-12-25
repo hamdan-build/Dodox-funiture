@@ -5,7 +5,6 @@ import { CuratedSpaces } from "@/components/home/curated-spaces";
 import { FeaturedProducts } from "@/components/home/featured-products";
 import { Hero } from "@/components/home/hero";
 import { JournalPreview } from "@/components/home/journal-preview";
-import { ServiceRule } from "@/components/home/service-rule";
 import { Showroom } from "@/components/home/showroom";
 import { siteConfig } from "@/data/site";
 import { buildMetadata } from "@/lib/seo";
@@ -18,13 +17,17 @@ export const metadata: Metadata = buildMetadata({
   path: "/",
 });
 
+/**
+ * Reference-led editorial sequence: photographic hero → category rail →
+ * bordered best-seller grid → materials/editorial → dark commission band →
+ * journal cards → showroom visit band. Every section changes composition.
+ */
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <ServiceRule />
-      <FeaturedProducts />
       <CuratedSpaces />
+      <FeaturedProducts />
       <Craftsmanship />
       <AtelierPromo />
       <JournalPreview />

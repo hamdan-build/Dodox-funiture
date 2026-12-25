@@ -18,15 +18,16 @@ function Availability({
   product: Product;
 }) {
   return (
-    <p className="mt-1 text-[12px] text-fg-muted">
+    <p className="text-[12px] text-fg-muted">
       {translateAvailability(dict, product.availability)}
     </p>
   );
 }
 
 /**
- * Editorial composition: one large piece beside an index of three —
- * not a uniform card grid.
+ * Reference best-sellers block: shared-hairline bordered cells (table-like
+ * grid), light image zone, name + price + availability stacked below-left.
+ * No badges, no floating cards.
  */
 export async function FeaturedProducts({
   products,
@@ -35,11 +36,13 @@ export async function FeaturedProducts({
 }) {
   const [{ dict }, featured] = await Promise.all([
     getServerI18n(),
-    products ? Promise.resolve(products) : getFeaturedProductsFromDb(4),
+    products ? Promise.resolve(products) : getFeaturedProductsFromDb(6),
   ]);
-  const [lead, ...rest] = featured;
+  // A single composed row: cap at four so the grid never leaves orphan cells
+  // (four columns at lg, two at sm — 2×2 on tablet).
+  const items = featured.slice(0, 4);
 
-  if (!lead) return null;
+  if (!items.length) return null;
 
   return (
     <section className="container-shell py-14 sm:py-16 lg:py-20">
@@ -53,77 +56,48 @@ export async function FeaturedProducts({
         }
       />
 
-      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-7">
+      <div className="mt-8 grid grid-cols-1 border-l border-t border-border-default sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((product, index) => (
           <Link
-            href={`/shop/${lead.slug}`}
-            className="group block"
-            aria-label={lead.name}
+            key={product.slug}
+            href={`/shop/${product.slug}`}
+            className="group data-reveal border-b border-r border-border-default p-3 transition-colors duration-200 ease-out hover:bg-bg-subtle/60 sm:p-4"
+            style={{ transitionDelay: `${Math.min(index, 5) * 0.06}s` }}
+            aria-label={product.name}
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-bg-raised">
+            <div className="relative aspect-square w-full overflow-hidden bg-bg-subtle">
               <Image
-                src={lead.images[0].src}
-                alt={lead.images[0].alt}
+                src={product.images[0].src}
+                alt={product.images[0].alt}
                 fill
-                priority
-                unoptimized={isDynamicMediaSrc(lead.images[0].src)}
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                unoptimized={isDynamicMediaSrc(product.images[0].src)}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
             </div>
-            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <div>
-                <h3 className="font-display text-[22px] font-semibold tracking-[-0.01em] text-fg-primary sm:text-[26px]">
-                  {lead.name}
-                </h3>
-                <p className="mt-1 text-[13px] text-fg-muted">
-                  {lead.subtitle}
-                </p>
-              </div>
-              <div className="text-right">
-                <Price value={lead.price} size="md" />
-                <Availability dict={dict} product={lead} />
-              </div>
-            </div>
-          </Link>
-        </div>
-
-        <div className="divide-y divide-border-default border-y border-border-default lg:col-span-5 lg:border-y-0">
-          {rest.map((product) => (
-            <Link
-              key={product.slug}
-              href={`/shop/${product.slug}`}
-              className="group flex items-center gap-4 py-4 lg:py-5"
-            >
-              <div className="relative aspect-square w-20 shrink-0 overflow-hidden bg-bg-raised sm:w-24">
-                <Image
-                  src={product.images[0].src}
-                  alt={product.images[0].alt}
-                  fill
-                  unoptimized={isDynamicMediaSrc(product.images[0].src)}
-                  sizes="96px"
-                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="truncate font-display text-[17px] font-semibold tracking-[-0.01em] text-fg-primary">
+            <div className="mt-4 flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h3 className="line-clamp-2 text-[14px] font-medium leading-snug text-fg-primary sm:text-[15px]">
                   {product.name}
                 </h3>
-                <p className="truncate text-[13px] text-fg-muted">
+                <p className="mt-0.5 truncate text-[12px] text-fg-muted">
                   {product.subtitle}
                 </p>
-                <Availability dict={dict} product={product} />
               </div>
               <div className="shrink-0 text-right">
                 <Price value={product.price} size="sm" />
               </div>
-            </Link>
-          ))}
-          <p className="py-4 text-[12px] text-fg-muted lg:py-5">
-            {dict.home.featuredPricesNote}
-          </p>
-        </div>
+            </div>
+            <div className="mt-2.5">
+              <Availability dict={dict} product={product} />
+            </div>
+          </Link>
+        ))}
       </div>
+
+      <p className="mt-4 text-[12px] text-fg-muted">
+        {dict.home.featuredPricesNote}
+      </p>
     </section>
   );
 }

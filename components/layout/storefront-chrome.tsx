@@ -2,7 +2,35 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { useI18n } from "@/components/providers/i18n-provider";
+
+/** One-shot viewport reveals for [data-reveal] sections (reference motion). */
+function useSectionReveals(pathname: string) {
+  useEffect(() => {
+    const nodes = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-reveal]"),
+    );
+    if (!nodes.length) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      nodes.forEach((node) => node.setAttribute("data-revealed", ""));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute("data-revealed", "");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [pathname]);
+}
 
 /**
  * Conditionally wraps public storefront chrome (announcement bar, header, footer,
@@ -26,6 +54,7 @@ export function StorefrontChrome({
   const pathname = usePathname();
   const { dict } = useI18n();
   const isAdminRoute = pathname?.startsWith("/admin");
+  useSectionReveals(pathname ?? "");
 
   if (isAdminRoute) {
     return <>{children}</>;
