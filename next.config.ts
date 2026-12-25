@@ -6,6 +6,11 @@ initOpenNextCloudflareForDev({ remoteBindings: false });
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Reference motion (B): short exit/enter cross-fade between routes
+  // (see globals.css ::view-transition rules). Reduced-motion disables them.
+  experimental: {
+    viewTransition: true,
+  },
   allowedDevOrigins: ["*.e2b.app", "localhost", "127.0.0.1"],
   images: {
     formats: ["image/avif", "image/webp"],

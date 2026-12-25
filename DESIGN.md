@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Xirel Furniture
-description: "Atelier Index system for Xirel Furniture — paper-and-ink editorial retail: warm white canvas, near-black ink, one deep-forest action accent, Archivo display over Inter body, hairline structure instead of cards."
+description: "Reference-led editorial retail system for Xirel Furniture — warm paper canvas, near-black ink, deep-forest action accent, Archivo display over Inter body; hairline structure, bordered catalogue cells, full-bleed photographic stages, and a light operational admin shell."
 colors:
   paper: "#faf9f5"
   surface: "#ffffff"
@@ -19,7 +19,7 @@ colors:
   accent-subtle: "#e7ede8"
   accent-ink: "#24382b"
   band: "#1c231d"
-  sidebar: "#211f1a"
+  sidebar: "#ffffff"
   error: "#8a2d1e"
   error-bg: "#fbeae6"
   success: "#1f542b"
@@ -112,7 +112,7 @@ Photography is the primary surface material: warm natural-light interiors and ho
 
 ## Colors
 
-The canvas is warm white paper; panels lift to white; primary text is near-black ink. `primary` is the single action accent — a deep forest green used for links, buttons, focus, and active states. Inverted editorial bands use `band`/`ink` with paper text. The admin shell uses a graphite `sidebar` against paper content — an operational tool, not storefront dark mode. Every status color pairs its background and border tokens from `@app/globals.css` with the foreground listed here.
+The canvas is warm white paper; panels lift to white; primary text is near-black ink. `primary` is the single action accent — a deep forest green used for links, buttons, focus, and active states. Inverted editorial bands use `band`/`ink` with paper text. The admin shell uses a white `sidebar` against paper content — the reference light operational tool, not storefront decoration; the active nav item is marked by a moving `sand` pill (motion `nav-indicator` below). Every status color pairs its background and border tokens from `@app/globals.css` with the foreground listed here.
 
 One accent per view: if an accent-filled control is present, other controls on that screen use outline, light, ghost, or link treatments. Gold, bronze, and beige fills are not part of this system.
 
@@ -145,7 +145,7 @@ Dark mode preserves the same hierarchy — warm charcoal, never blue-black — a
 
 Display type is Archivo Variable (`display`, `display-lg`): expanded, semibold, tight — signage for page titles, section leads, and editorial moments. Everything functional — navigation, body, prices, forms, tables, admin — is Inter (`sans`). Two families maximum; hierarchy comes from scale, weight, and width, not extra faces.
 
-No text renders below `meta` (12px). Labels are sentence case; tracked uppercase labels are not part of this system. Numerals that align in columns — prices, quantities, order IDs — use tabular figures. Headings use balance wrapping; body copy uses pretty wrapping.
+No text renders below `meta` (12px). Body labels are sentence case; tracked uppercase is reserved for navigation links, eyebrows, marquee items, and micro-labels at 10–12px with 0.14–0.18em tracking (observed in both references). Numerals that align in columns — prices, quantities, order IDs — use tabular figures. Headings use balance wrapping; body copy uses pretty wrapping.
 
 ## Layout
 
@@ -163,7 +163,7 @@ Controls use the near-square radius scale (`sm` 2px → `xl` 4px); media and sec
 
 ## Motion & Micro-interaction
 
-Motion explains state only. Interaction feedback is 150ms ease-out on compositor properties (transform, opacity); entrances are a single 500ms ease-out reveal where a section introduces itself. No scroll-linked animation, no parallax, no perpetual motion, no spring on ordinary state changes. `prefers-reduced-motion` renders final states immediately.
+Motion explains state only, on compositor properties (transform, opacity). Interaction feedback is 150ms ease-out. Entrances are a single 500ms `cubic-bezier(0.22, 1, 0.36, 1)` reveal; homepage sections reveal one-shot via IntersectionObserver (`[data-reveal]`); the hero stages image → wordmark → copy with animation-delay; report bars grow from the axis (`grow-bar`, scaleX); KPI figures count up once on viewport entry (`CountUp`, ease-out, skipped under reduced motion); the admin nav indicator slides between items with a lead position / trailing height settle; routes cross-fade with a 150ms exit lift and 240ms enter (`::view-transition-*`, `experimental.viewTransition`). The announcement marquee loops linearly (38s) and freezes under `prefers-reduced-motion`, which also renders all final states immediately. No scroll-jacking, no parallax, no spring on ordinary state changes.
 
 Liquid Glass is used only where it drives a real interaction (the checkout slide-to-confirm); decorative glass overlays are not part of this system.
 
@@ -173,13 +173,13 @@ Copy is specific to the business: real materials, real delivery areas, real show
 
 ## Components
 
-Buttons are sentence-case labels on the `primary` (forest) or `ink` treatments; icon-only buttons carry accessible names. Inputs are white with `border-input`, focus via `border-input-focus` and the global focus ring; labels are `field-label` (13px, sentence case) and errors render inline with `role="alert"`. Product tiles are borderless — image, name, price, real availability — with the add action persistent, never hover-only. Badges use the `badge-*` status pairs or the accent-subtle pair; they mark real status, not decoration. Status is communicated by text first, color second.
+Buttons are sentence-case labels on the `primary` (forest) or `ink` treatments; icon-only buttons carry accessible names. Inputs are white with `border-input`, focus via `border-input-focus` and the global focus ring; labels are `field-label` (13px, sentence case) and errors render inline with `role="alert"`. Product tiles are bordered catalogue cells (hairline box, inset image zone, quiet type: category line, name, subtitle, price, real availability) with the add action persistent, never hover-only; category rails use the same bordered portrait cells on a snap track. The storefront header is a borderless 64px bar (transparent over the home hero until scroll) with tracked uppercase links and an underline active state. The footer is dark in both themes (`.footer-inverse` token scope) with an oversized wordmark. Badges use the `badge-*` status pairs or the accent-subtle pair; they mark real status, not decoration. Status is communicated by text first, color second.
 
 ## Do's and Don'ts
 
-- Do separate sections with hairline rules and type; don't wrap every block in a bordered card.
-- Do keep one forest accent per view; don't add gold, bronze, or gradient accents.
-- Do set labels and meta at 12px+ sentence case; don't use tracked uppercase micro-labels.
+- Do separate sections with hairline rules, type, and full-bleed photo/dark bands; borders belong to catalogue cells, tables, and genuinely framed tools — not to every block.
+- Do keep one forest accent per view; chart tints (`chart-1`, `chart-2`) are the only data colors; don't add gold, bronze, or gradient accents.
+- Do set body labels at 12px+ sentence case; use tracked uppercase only for nav, eyebrows, and micro-labels at 10–12px; don't track arbitrary headings.
 - Do show only verifiable proof (real availability, real prices, real contact facts); don't display sample reviews, star ratings, or testimonials as authentic.
-- Do keep motion ≤150ms for interaction and reduce-motion safe; don't add scroll theater.
+- Do keep motion ≤150ms for interaction, entrances ≤500ms, and everything reduce-motion safe; don't add scroll-jacking or parallax.
 - Do preserve the approved four-piece symbol and its temporary-status documentation; don't redesign the logo.

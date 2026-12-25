@@ -14,6 +14,11 @@ import { useCartStore } from "@/store/cart";
 import { useUiStore } from "@/store/ui";
 import type { Product } from "@/types";
 
+/**
+ * Catalogue-entry card: bordered reference cell with an inset image zone,
+ * quiet type hierarchy, price + availability, and the existing quick-add /
+ * wishlist / secondary-image behaviour intact.
+ */
 export function ProductCard({
   product,
   className,
@@ -50,11 +55,11 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "group relative flex flex-col",
+        "group relative flex flex-col border border-border-default bg-bg-card p-2.5 transition-colors duration-200 ease-out hover:border-fg-primary/40 sm:p-3",
         className,
       )}
     >
-      <div className="relative overflow-hidden bg-bg-raised">
+      <div className="relative overflow-hidden bg-bg-subtle">
         <Link
           href={`/shop/${product.slug}`}
           className="relative block aspect-[4/5] w-full"
@@ -68,7 +73,7 @@ export function ProductCard({
             unoptimized={isDynamicMediaSrc(product.images[0].src)}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className={cn(
-              "object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]",
+              "object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]",
               secondary && "group-hover:opacity-0",
             )}
           />
@@ -86,29 +91,28 @@ export function ProductCard({
         </Link>
 
         {isOutOfStock ? (
-          <div className="absolute left-3 top-3">
+          <div className="absolute left-2.5 top-2.5">
             <Badge tone="error">{dict.catalog.availOutOfStock}</Badge>
           </div>
         ) : null}
 
         <WishlistButton
           item={toWishlistItem(product)}
-          className="absolute right-3 top-3"
+          className="absolute right-2.5 top-2.5"
         />
-
       </div>
 
       <div
         className={cn(
-          "flex flex-1 flex-col px-3.5 pb-4 pt-4 sm:px-4",
+          "flex flex-1 flex-col px-1 pb-1 pt-3.5",
           compact && "pt-3",
         )}
       >
-        <p className="truncate text-[12px] text-fg-muted">
+        <p className="truncate text-[11px] uppercase tracking-[0.1em] text-fg-muted">
           {product.collection ?? product.materials[0]}
         </p>
 
-        <h3 className="mt-2 font-display text-[17px] font-semibold leading-snug tracking-[-0.01em] text-fg-primary sm:text-[19px]">
+        <h3 className="mt-1.5 text-[14px] font-medium leading-snug text-fg-primary sm:text-[15px]">
           <Link
             href={`/shop/${product.slug}`}
             className="transition-colors hover:text-accent"
@@ -117,7 +121,7 @@ export function ProductCard({
           </Link>
         </h3>
 
-        <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-fg-muted">
+        <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-fg-muted">
           {product.subtitle}
         </p>
 
@@ -137,9 +141,9 @@ export function ProductCard({
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <div className="min-w-0">
-            <p className="text-[12px] text-fg-muted">{dict.catalog.cardFrom}</p>
+            <p className="text-[11px] text-fg-muted">{dict.catalog.cardFrom}</p>
             <Price value={product.price} size="sm" className="mt-0.5" />
-            <p className="mt-1 text-[12px] text-fg-muted">
+            <p className="mt-1 text-[11px] text-fg-muted">
               {translateAvailability(dict, product.availability)}
             </p>
           </div>
@@ -147,7 +151,7 @@ export function ProductCard({
             type="button"
             disabled={isOutOfStock}
             onClick={handleQuickAdd}
-            className="inline-flex shrink-0 items-center gap-1 border border-border-default bg-bg-card px-3 py-2 text-[13px] font-medium text-fg-primary transition-colors duration-150 ease-out hover:border-accent hover:bg-accent hover:text-fg-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex shrink-0 items-center gap-1 border border-border-default px-2.5 py-1.5 text-[12px] font-medium text-fg-primary transition-colors duration-150 ease-out hover:border-fg-primary hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-50"
             aria-label={f(dict.catalog.cardAddBagAria, { name: product.name })}
           >
             <Plus size={12} strokeWidth={1.8} aria-hidden="true" />

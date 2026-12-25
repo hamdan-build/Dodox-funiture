@@ -70,7 +70,7 @@ interface AnalyticsPayload {
 }
 
 export default function AdminReportsPage() {
-  const { dict, f, formatRwf } = useI18n();
+  const { dict, f, locale, formatRwf } = useI18n();
   const r = dict.admin.reports;
   const pushToast = useUiStore((s) => s.pushToast);
   const [days, setDays] = useState(90);
@@ -139,6 +139,9 @@ export default function AdminReportsPage() {
             <MetricCard
               label={r.kpiConfirmed}
               value={formatRwf(data.commerce.confirmedRevenueRwf)}
+              numeric={data.commerce.confirmedRevenueRwf}
+              format="rwf"
+              locale={locale}
               subtext={f(r.kpiConfirmedSub, {
                 count: data.commerce.confirmedOrdersCount,
                 pct: data.commerce.conversionRatePercent,
@@ -149,6 +152,9 @@ export default function AdminReportsPage() {
             <MetricCard
               label={r.kpiRequested}
               value={formatRwf(data.commerce.requestedValueRwf)}
+              numeric={data.commerce.requestedValueRwf}
+              format="rwf"
+              locale={locale}
               subtext={f(r.kpiRequestedSub, {
                 count: data.commerce.totalOrderRequests,
                 days,
@@ -159,6 +165,9 @@ export default function AdminReportsPage() {
             <MetricCard
               label={r.kpiStockValue}
               value={formatRwf(data.inventoryValuation.onHandRetailValueRwf)}
+              numeric={data.inventoryValuation.onHandRetailValueRwf}
+              format="rwf"
+              locale={locale}
               subtext={f(r.kpiStockSub, {
                 reserved: formatRwf(
                   data.inventoryValuation.reservedRetailValueRwf,
@@ -171,6 +180,9 @@ export default function AdminReportsPage() {
             <MetricCard
               label={r.kpiAtelier}
               value={formatRwf(data.conciergeFunnel.atelierQuotedValueRwf)}
+              numeric={data.conciergeFunnel.atelierQuotedValueRwf}
+              format="rwf"
+              locale={locale}
               subtext={f(r.kpiAtelierSub, {
                 quoted: data.conciergeFunnel.atelierQuotedCount,
                 total: data.conciergeFunnel.atelierCommissionsTotal,
@@ -202,7 +214,7 @@ export default function AdminReportsPage() {
                       >
                         <span
                           aria-hidden="true"
-                          className="absolute inset-y-0 left-0 bg-chart-2/20"
+                          className="grow-bar grow-bar-delayed absolute inset-y-0 left-0 bg-chart-2/20"
                           style={{
                             width: `${(st.count / maxCount) * 100}%`,
                           }}
@@ -247,7 +259,7 @@ export default function AdminReportsPage() {
                       >
                         <span
                           aria-hidden="true"
-                          className="absolute inset-y-0 left-0 bg-chart-1/20"
+                          className="grow-bar absolute inset-y-0 left-0 bg-chart-1/20"
                           style={{
                             width: `${(p.revenue / maxRevenue) * 100}%`,
                           }}

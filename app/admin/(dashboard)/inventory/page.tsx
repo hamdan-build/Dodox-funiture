@@ -119,7 +119,7 @@ interface InventoryPayload {
 }
 
 export default function AdminInventoryPage() {
-  const { dict, f, formatRwf, formatDateTime } = useI18n();
+  const { dict, f, locale, formatRwf, formatDateTime } = useI18n();
   const inv = dict.admin.inventory;
   const pushToast = useUiStore((s) => s.pushToast);
   const [data, setData] = useState<InventoryPayload | null>(null);
@@ -379,18 +379,24 @@ export default function AdminInventoryPage() {
           <MetricCard
             label={inv.kpiSkus}
             value={data.summary.totalSkus}
+            numeric={data.summary.totalSkus}
+            locale={locale}
             subtext={inv.kpiSkusSub}
             icon={<Boxes size={16} aria-hidden="true" />}
           />
           <MetricCard
             label={inv.kpiOnHand}
             value={data.summary.totalOnHand}
+            numeric={data.summary.totalOnHand}
+            locale={locale}
             subtext={inv.kpiOnHandSub}
             accent="forest"
           />
           <MetricCard
             label={inv.kpiReserved}
             value={data.summary.totalReserved}
+            numeric={data.summary.totalReserved}
+            locale={locale}
             subtext={inv.kpiReservedSub}
             accent="bronze"
           />

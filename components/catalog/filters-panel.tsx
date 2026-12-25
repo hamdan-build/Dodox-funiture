@@ -101,6 +101,11 @@ export function FiltersPanel({
       max: Math.max(...prices),
     };
   }, [products]);
+  // The range input must use a step-aligned ceiling: a controlled `value`
+  // that Chrome clamps to the nearest step fires React's onChange on mount
+  // and silently applies a price filter (shows a phantom "Custom price" chip).
+  const priceStep = 50000;
+  const priceCeiling = Math.ceil(priceBounds.max / priceStep) * priceStep;
 
   const materialFacets = useMemo(() => {
     const set = new Set<string>();
@@ -222,9 +227,9 @@ export function FiltersPanel({
         <input
           type="range"
           min={0}
-          max={priceBounds.max}
-          step={50000}
-          value={filters.maxPrice || priceBounds.max}
+          max={priceCeiling}
+          step={priceStep}
+          value={filters.maxPrice || priceCeiling}
           onChange={(event) => onChange({ maxPrice: Number(event.target.value) })}
           className="w-full accent-[var(--accent-primary)]"
           aria-label={dict.catalog.filterMaxPriceAria}

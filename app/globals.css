@@ -60,10 +60,10 @@
   /* Semantic surface tokens */
   --surface-app: #faf9f5;
   --surface-admin-app: #faf9f5;
-  --surface-sidebar: #211f1a; /* graphite operational shell */
-  --surface-sidebar-footer: #1b1a16;
-  --surface-sidebar-hover: #2b2924;
-  --surface-sidebar-active: #33312b;
+  --surface-sidebar: #ffffff; /* light operational shell (reference) */
+  --surface-sidebar-footer: #f3f1ea;
+  --surface-sidebar-hover: #f1efe7;
+  --surface-sidebar-active: #e7e3d8;
   --surface-header: #faf9f5;
   --surface-admin-header: #ffffff;
   --surface-card: #ffffff;
@@ -79,12 +79,12 @@
   --surface-overlay: rgba(25, 24, 19, 0.55);
 
   /* Sidebar foreground & border (graphite — light & dark themes) */
-  --fg-sidebar: #f2f0e8;
-  --fg-sidebar-secondary: #c9c5b8;
-  --fg-sidebar-muted: #a39d89;
-  --fg-sidebar-icon: #a39d89;
-  --accent-sidebar: #9dbfa8;
-  --border-sidebar: #3a3830;
+  --fg-sidebar: #211f1a;
+  --fg-sidebar-secondary: #45423a;
+  --fg-sidebar-muted: #6f6a5c;
+  --fg-sidebar-icon: #6f6a5c;
+  --accent-sidebar: #2e4636;
+  --border-sidebar: #e3dfd4;
 
   /* Foreground & text tokens */
   --fg-primary: #191813;
@@ -416,6 +416,51 @@ html.dark {
       transform: translateX(0);
     }
   }
+
+  /* Announcement marquee: continuous horizontal ticker (reference: promo bar). */
+  --animate-marquee: marquee 38s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Reference motion (B): route exit fades and lifts slightly; the next page
+     enters from just below. Short by design — never blocks input. */
+  @keyframes view-exit {
+    to {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes view-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+::view-transition-old(root) {
+  animation: view-exit 0.15s ease-out both;
+}
+
+::view-transition-new(root) {
+  animation: view-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @layer base {
@@ -479,6 +524,63 @@ html.dark {
     letter-spacing: 0.01em;
     text-transform: none;
     color: var(--fg-muted);
+  }
+
+  /*
+   * Inverse scope: dark reference surfaces (footer, promo bands) that stay
+   * dark in both themes. Re-points the semantic tokens to the dark values so
+   * every child component (forms, links, icons) follows without overrides.
+   */
+  /* Reference motion: sections reveal as they enter the viewport (one-shot). */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-reveal][data-revealed] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Reference motion (D): report bars grow from the axis once on entry. */
+  .grow-bar {
+    transform-origin: left center;
+    animation: grow-x 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .grow-bar-delayed {
+    animation-delay: 0.12s;
+  }
+
+  .footer-inverse {
+    color: #f1efe7;
+    --surface-app: #15140f;
+    --surface-card: #1e1d17;
+    --surface-elevated: #26251e;
+    --surface-raised: #26251e;
+    --surface-subtle: #26251e;
+    --surface-hover: #24231d;
+    --surface-active: #2c2b24;
+    --surface-input: #1a1914;
+    --surface-header: #1a1914;
+    --fg-primary: #f1efe7;
+    --fg-secondary: #c6c2b4;
+    --fg-muted: #9d9784;
+    --fg-subtle: #87816f;
+    --fg-inverse: #15140f;
+    --fg-on-accent: #15140f;
+    --fg-link: #9dbfa8;
+    --fg-link-hover: #b5d2be;
+    --border-subtle: #2b2a23;
+    --border-default: #33312a;
+    --border-strong: #47443a;
+    --border-input: #3b3931;
+    --border-input-focus: #9dbfa8;
+    --accent-primary: #9dbfa8;
+    --accent-hover: #b5d2be;
   }
 
   /* Display roles — Archivo expanded semibold, tight, sentence case */
@@ -613,5 +715,17 @@ html.dark {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* View transitions are motion too — freeze them to instant swaps. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
