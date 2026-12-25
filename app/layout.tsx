@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { MobileNav } from "@/components/layout/mobile-nav";
-import { Marquee } from "@/components/home/marquee";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { SearchOverlay } from "@/components/layout/search-overlay";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -113,7 +112,7 @@ export default async function RootLayout({
         <ThemeProvider initialTheme={themePreference}>
           <I18nProvider initialLocale={locale}>
             <StorefrontChrome
-              announcement={<Marquee />}
+              announcement={null}
               header={<SiteHeader />}
               footer={<SiteFooter />}
               overlays={

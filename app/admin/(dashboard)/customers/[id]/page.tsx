@@ -208,7 +208,7 @@ export default function AdminCustomerDetailPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <div className="border border-border-default bg-bg-card p-5">
-            <h2 className="font-display text-2xl text-fg-primary">
+            <h2 className="text-[14px] font-semibold text-fg-primary">
               {c.orderRequestsHeading}
             </h2>
             {!data.orders.length ? (
@@ -250,7 +250,7 @@ export default function AdminCustomerDetailPage() {
           </div>
 
           <div className="border border-border-default bg-bg-card p-5">
-            <h2 className="font-display text-2xl text-fg-primary">
+            <h2 className="text-[14px] font-semibold text-fg-primary">
               {c.savedAddressesHeading}
             </h2>
             {!data.addresses.length ? (
@@ -288,7 +288,7 @@ export default function AdminCustomerDetailPage() {
           </div>
 
           <div className="border border-border-default bg-bg-card p-5">
-            <h2 className="font-display text-2xl text-fg-primary">
+            <h2 className="text-[14px] font-semibold text-fg-primary">
               {c.conciergeNotesHeading}
             </h2>
             <form
@@ -329,7 +329,7 @@ export default function AdminCustomerDetailPage() {
         </div>
 
         <div className="border border-border-default bg-bg-card p-5">
-          <h2 className="font-display text-2xl text-fg-primary">
+          <h2 className="text-[14px] font-semibold text-fg-primary">
             {c.editClientDetails}
           </h2>
           <form onSubmit={handleSaveProfile} className="mt-4 space-y-3.5">

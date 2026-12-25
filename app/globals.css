@@ -59,11 +59,11 @@
 
   /* Semantic surface tokens */
   --surface-app: #faf9f5;
-  --surface-admin-app: #faf9f5;
+  --surface-admin-app: #f6f7f8; /* neutral light-gray content canvas (reference: STOQO) */
   --surface-sidebar: #ffffff; /* light operational shell (reference) */
-  --surface-sidebar-footer: #f3f1ea;
-  --surface-sidebar-hover: #f1efe7;
-  --surface-sidebar-active: #e7e3d8;
+  --surface-sidebar-footer: #f7f7f8;
+  --surface-sidebar-hover: #f4f4f5;
+  --surface-sidebar-active: #ececee;
   --surface-header: #faf9f5;
   --surface-admin-header: #ffffff;
   --surface-card: #ffffff;
@@ -79,12 +79,12 @@
   --surface-overlay: rgba(25, 24, 19, 0.55);
 
   /* Sidebar foreground & border (graphite — light & dark themes) */
-  --fg-sidebar: #211f1a;
-  --fg-sidebar-secondary: #45423a;
-  --fg-sidebar-muted: #6f6a5c;
-  --fg-sidebar-icon: #6f6a5c;
-  --accent-sidebar: #2e4636;
-  --border-sidebar: #e3dfd4;
+  --fg-sidebar: #1c1d1f;
+  --fg-sidebar-secondary: #3f3f46;
+  --fg-sidebar-muted: #6a6e76;
+  --fg-sidebar-icon: #6a6e76;
+  --accent-sidebar: #1c1d1f;
+  --border-sidebar: #e8e8ea;
 
   /* Foreground & text tokens */
   --fg-primary: #191813;
@@ -132,7 +132,7 @@
   --status-info-border: #9dbad4;
 
   /* Chart tokens — forest family + clay */
-  --chart-1: #2e4636;
+  --chart-1: #6d5bd0; /* data accent (reference: purple series) */
   --chart-2: #7d9b86;
   --chart-3: #a6532a;
   --chart-4: #6e6a5f;
@@ -143,6 +143,47 @@
   --shadow-card: none;
   --shadow-elevated: 0 18px 50px -24px rgba(25, 24, 19, 0.28);
   --shadow-modal: 0 24px 80px -20px rgba(25, 24, 19, 0.36);
+}
+
+
+/* ── Admin scope: neutral light operational shell (reference video) ─────────
+   The admin shell wraps its subtree in .admin-scope so back-office surfaces
+   use the reference's neutral gray canvas, hairlines and text — while the
+   storefront keeps the warm Atelier paper palette. Applied unconditionally:
+   the reference admin surface is light in both site themes. */
+.admin-scope {
+  --surface-app: #f6f7f8;
+  --fg-primary: #1c1d1f;
+  --fg-secondary: #4a4d55;
+  --fg-muted: #6a6e76;
+  --fg-subtle: #85888f;
+  --fg-disabled: #a1a4ab;
+  --border-default: #e8e9ec;
+  --border-strong: #d7d9de;
+  --border-input: #dcdee3;
+  --surface-subtle: #f6f7f8;
+  --surface-raised: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-hover: #f1f2f4;
+  --surface-active: #e9eaee;
+  --surface-selected: #eef0f3;
+  --surface-disabled: #eeeef0;
+  --surface-input: #ffffff;
+}
+
+
+/* Dark editorial band (featured best-sellers): re-points semantic tokens so
+   light-surface components (cards, prices) read correctly on espresso. */
+.band-dark {
+  --fg-primary: #f7f5f0;
+  --fg-secondary: #d6d1c4;
+  --fg-muted: #a9a496;
+  --fg-subtle: #8d887b;
+  --border-default: rgba(247, 245, 240, 0.16);
+  --border-strong: rgba(247, 245, 240, 0.3);
+  --surface-card: transparent;
+  --surface-subtle: rgba(247, 245, 240, 0.06);
+  --surface-hover: rgba(247, 245, 240, 0.1);
 }
 
 html.dark {
@@ -532,17 +573,27 @@ html.dark {
    * every child component (forms, links, icons) follows without overrides.
    */
   /* Reference motion: sections reveal as they enter the viewport (one-shot). */
-  [data-reveal] {
+  /*
+   * Reveal contract: content is visible by default (no-JS, hydration failure
+   * and reduced-motion all stay readable). The script marks off-screen
+   * sections as "armed" and then reveals them on entry.
+   */
+  [data-reveal][data-reveal-armed] {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(18px);
+    filter: blur(6px);
     transition:
-      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    /* Reference card entrance: stagger .045s, ease power3.out. */
+    transition-delay: var(--reveal-delay, 0ms);
   }
 
-  [data-reveal][data-revealed] {
+  [data-reveal][data-reveal-armed][data-revealed] {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 
   /* Reference motion (D): report bars grow from the axis once on entry. */

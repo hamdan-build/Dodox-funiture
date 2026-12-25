@@ -47,7 +47,7 @@ function DesktopNavLinks({
             key={item.href}
             href={item.href}
             className={cn(
-              "relative py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-150 ease-out",
+              "relative whitespace-nowrap py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-150 ease-out",
               overHero
                 ? active
                   ? "text-cream"
@@ -160,14 +160,14 @@ export function SiteHeader() {
 
         <nav
           aria-label={dict.nav.primaryNavAria}
-          className="hidden items-center gap-6 xl:flex"
+          className="hidden items-center gap-4 xl:flex 2xl:gap-6"
         >
           <Suspense
             fallback={navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-fg-secondary"
+                className="whitespace-nowrap py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-fg-secondary"
               >
                 {item.label}
               </Link>

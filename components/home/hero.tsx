@@ -50,14 +50,8 @@ export async function Hero() {
       <div className="relative z-10 mt-auto flex w-full items-end pb-12 pt-24 sm:pb-14 sm:pt-40 lg:pb-16">
         <div className="container-shell w-full">
           <div className="max-w-2xl">
-            <span
-              className="animate-fade-up inline-flex items-center rounded-full border border-cream/35 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-cream/85"
-              style={{ animationDelay: "0.3s" }}
-            >
-              {dict.home.heroMeta}
-            </span>
             <h1
-              className="animate-fade-up mt-5 font-display text-[42px] font-semibold leading-[1.0] tracking-[-0.03em] text-cream sm:text-[60px] lg:text-[72px]"
+              className="animate-fade-up font-display text-[42px] font-semibold leading-[1.0] tracking-[-0.03em] text-cream sm:text-[60px] lg:text-[72px]"
               style={{ animationDelay: "0.42s", fontStretch: "112%" }}
             >
               {dict.home.heroTitle1}
@@ -77,16 +71,6 @@ export async function Hero() {
               <Link href="/shop" className={buttonStyles({ size: "lg" })}>
                 {dict.home.heroExploreCta}
                 <ArrowRight size={14} strokeWidth={1.5} aria-hidden="true" />
-              </Link>
-              <Link
-                href="/custom-atelier"
-                className={buttonStyles({
-                  variant: "outline",
-                  size: "lg",
-                  className: "border-cream/50 bg-transparent text-cream hover:border-cream hover:bg-cream hover:text-espresso",
-                })}
-              >
-                {dict.home.heroAtelierCta}
               </Link>
             </div>
           </div>

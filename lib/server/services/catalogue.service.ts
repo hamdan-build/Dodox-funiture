@@ -1,10 +1,11 @@
-import { asc, count, eq, inArray } from "drizzle-orm";
+import { asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, type DbClient } from "@/lib/server/db/client";
 import {
   categories,
   collections,
   inventory,
   orderItems,
+  orders,
   productCategories,
   productColors,
   productImages,
@@ -30,6 +31,7 @@ import type {
   ProductUpsertInput,
 } from "@/lib/server/validation/catalogue";
 import type { Availability, Category, Product } from "@/types";
+import { CONFIRMED_ORDER_STATUSES } from "@/lib/server/services/dashboard.service";
 
 async function hydrateProducts(
   db: DbClient,
@@ -219,6 +221,50 @@ export async function getFeaturedProductsFromDb(limit = 8): Promise<Product[]> {
   const all = await getPublishedProductsFromDb();
   const featured = all.filter((p) => p.featured);
   return (featured.length > 0 ? featured : all).slice(0, limit);
+}
+
+/**
+ * Most-requested products from real confirmed order lines (units ordered,
+ * desc). Powers the storefront best-sellers band; returns [] when no
+ * confirmed orders exist yet so the caller can fall back honestly.
+ */
+export async function getMostRequestedProductsFromDb(
+  limit = 4,
+): Promise<{ product: Product; units: number }[]> {
+  const db = await getDb();
+  await ensureSeeded(db);
+
+  const confirmed = await db
+    .select({ id: orders.id })
+    .from(orders)
+    .where(inArray(orders.status, CONFIRMED_ORDER_STATUSES));
+  if (confirmed.length === 0) return [];
+
+  const ranked = await db
+    .select({
+      productSlug: orderItems.productSlug,
+      units: sql<number>`sum(${orderItems.quantity})`,
+    })
+    .from(orderItems)
+    .where(
+      inArray(
+        orderItems.orderId,
+        confirmed.map((row) => row.id),
+      ),
+    )
+    .groupBy(orderItems.productSlug)
+    .orderBy(desc(sql`sum(${orderItems.quantity})`))
+    .limit(limit);
+  if (ranked.length === 0) return [];
+
+  const published = await getPublishedProductsFromDb();
+  const bySlug = new Map(published.map((product) => [product.slug, product]));
+  const out: { product: Product; units: number }[] = [];
+  for (const row of ranked) {
+    const product = bySlug.get(row.productSlug);
+    if (product) out.push({ product, units: Number(row.units ?? 0) });
+  }
+  return out;
 }
 
 export async function getPublishedProductBySlugFromDb(

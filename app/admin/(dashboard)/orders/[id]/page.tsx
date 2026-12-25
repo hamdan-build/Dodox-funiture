@@ -249,7 +249,7 @@ export default function AdminOrderDetailPage({
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <section className="border border-border-default bg-bg-card p-5">
-            <h2 className="font-display text-xl text-fg-primary">
+            <h2 className="text-[14px] font-semibold text-fg-primary">
               {f(o.requestedPiecesHeading, { count: order.itemCount })}
             </h2>
             <div className="mt-4 divide-y divide-border-subtle">
@@ -382,7 +382,7 @@ export default function AdminOrderDetailPage({
           </section>
 
           <section className="border border-border-default bg-bg-card p-5">
-            <h2 className="font-display text-xl text-fg-primary">
+            <h2 className="text-[14px] font-semibold text-fg-primary">
               {o.auditTrailHeading}
             </h2>
             <ol className="mt-4 space-y-3 text-xs">
@@ -414,7 +414,7 @@ export default function AdminOrderDetailPage({
             onSubmit={handleStatusUpdate}
             className="space-y-4 border border-border-default bg-bg-card p-5"
           >
-            <h2 className="font-display text-xl text-fg-primary">
+            <h2 className="text-[14px] font-semibold text-fg-primary">
               {o.updateStatusHeading}
             </h2>
             <div>
@@ -519,7 +519,7 @@ export default function AdminOrderDetailPage({
                 }}
                 className="space-y-4 border border-border-default bg-bg-card p-5"
               >
-                <h2 className="font-display text-xl text-fg-primary">
+                <h2 className="text-[14px] font-semibold text-fg-primary">
                   {o.paymentHeading}
                 </h2>
                 <div>

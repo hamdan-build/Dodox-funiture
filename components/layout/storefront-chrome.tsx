@@ -8,27 +8,60 @@ import { useI18n } from "@/components/providers/i18n-provider";
 /** One-shot viewport reveals for [data-reveal] sections (reference motion). */
 function useSectionReveals(pathname: string) {
   useEffect(() => {
-    const nodes = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-reveal]"),
-    );
-    if (!nodes.length) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      nodes.forEach((node) => node.setAttribute("data-revealed", ""));
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.setAttribute("data-revealed", "");
-            observer.unobserve(entry.target);
-          }
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    const reveal = (node: Element) => {
+      node.setAttribute("data-revealed", "");
+    };
+
+    // Elements already on screen are never hidden — only sections below the
+    // fold get armed, so a hydration re-render or a failed observer can never
+    // leave visible content invisible.
+    const viewportBottom = () => window.innerHeight * 0.92;
+
+    const observer = prefersReducedMotion
+      ? null
+      : new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                reveal(entry.target);
+                observer?.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+        );
+
+    const bind = () => {
+      const nodes = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          "[data-reveal]:not([data-reveal-bound])",
+        ),
+      );
+      for (const node of nodes) {
+        node.setAttribute("data-reveal-bound", "");
+        if (!observer || node.getBoundingClientRect().top < viewportBottom()) {
+          reveal(node);
+          continue;
         }
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
-    );
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+        node.setAttribute("data-reveal-armed", "");
+        observer.observe(node);
+      }
+    };
+
+    bind();
+    // Hydration repairs (and client-rendered lists) mount new nodes late;
+    // keep binding them so nothing is stranded unobserved.
+    const mutations = new MutationObserver(() => bind());
+    mutations.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      observer?.disconnect();
+      mutations.disconnect();
+    };
   }, [pathname]);
 }
 
