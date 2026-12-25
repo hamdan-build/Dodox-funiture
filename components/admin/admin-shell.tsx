@@ -110,6 +110,21 @@ export function AdminShell({
     null,
   );
   const [loggingOut, setLoggingOut] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Reference behaviour: ⌘K / Ctrl+K focuses the global search from anywhere
+  // in the admin. The visible kbd hint advertises exactly this shortcut.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const isSuper = admin.roles.includes("super_admin");
   const canAccess = (perm?: PermissionKey) =>
@@ -368,6 +383,14 @@ export function AdminShell({
   const navRef = useRef<HTMLElement | null>(null);
   const itemRefs = useRef(new Map<string, HTMLAnchorElement>());
   const [navPill, setNavPill] = useState({ top: 0, height: 0, show: false });
+  // The pill must land instantly on first paint (no slide from the top of the
+  // nav on a slow hydration) and only animate for subsequent route changes.
+  const [pillAnimated, setPillAnimated] = useState(false);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setPillAnimated(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   useEffect(() => {
     const measure = () => {
@@ -383,6 +406,9 @@ export function AdminShell({
       }
       const navRect = nav.getBoundingClientRect();
       const elRect = el.getBoundingClientRect();
+      // Ignore a measurement taken before the nav has its final metrics —
+      // a half-styled row would park a hairline pill on the wrong item.
+      if (elRect.height < 20) return;
       setNavPill({
         top: elRect.top - navRect.top + nav.scrollTop,
         height: elRect.height,
@@ -390,10 +416,25 @@ export function AdminShell({
       });
     };
     measure();
+    // Re-measure across the hydration/font window so the pill can never keep
+    // an early, pre-layout position.
+    const raf = requestAnimationFrame(measure);
+    const timers = [setTimeout(measure, 250), setTimeout(measure, 900)];
     window.addEventListener("resize", measure);
     const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
     fonts?.ready.then(measure).catch(() => undefined);
-    return () => window.removeEventListener("resize", measure);
+    // Re-measure whenever the nav reflows (fonts, sidebar copy, drawer).
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => measure());
+    if (observer && navRef.current) observer.observe(navRef.current);
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach((timer) => clearTimeout(timer));
+      window.removeEventListener("resize", measure);
+      observer?.disconnect();
+    };
     // Re-measure only when the route or drawer changes; navGroups/isActiveLink
     // are stable for a given pathname (same derived items).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -438,7 +479,8 @@ export function AdminShell({
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute left-3 right-3 top-0 z-0 rounded-md bg-bg-sidebar-active",
-            "transition-[transform,height] duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+            pillAnimated &&
+              "transition-[transform,height] duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
           )}
           style={{
             transform: `translateY(${navPill.top}px)`,
@@ -535,8 +577,10 @@ export function AdminShell({
     </div>
   );
 
+  // .admin-scope neutralizes the admin palette to the reference light shell
+  // (docs/reference-specification.md §D.0); storefront keeps warm paper.
   return (
-    <div className="min-h-dvh bg-bg-app text-fg-primary">
+    <div className="admin-scope min-h-dvh bg-[var(--surface-app)] text-[var(--fg-primary)]">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block">
         {renderSidebarContent()}
       </aside>
@@ -626,6 +670,7 @@ export function AdminShell({
                   aria-hidden="true"
                 />
                 <input
+                  ref={searchInputRef}
                   type="search"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -648,7 +693,14 @@ export function AdminShell({
                   >
                     <X size={12} aria-hidden="true" />
                   </button>
-                ) : null}
+                ) : (
+                  <kbd
+                    aria-hidden="true"
+                    className="ml-auto hidden shrink-0 items-center rounded-[3px] border border-border-default bg-bg-raised px-1.5 py-0.5 font-sans text-[10px] font-medium leading-4 text-fg-muted sm:inline-flex"
+                  >
+                    {dict.admin.shell.searchKbd}
+                  </kbd>
+                )}
               </div>
 
               {searchOpen && searchResults ? (

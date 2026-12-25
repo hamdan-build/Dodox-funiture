@@ -351,7 +351,7 @@ export default function AdminCategoriesAndCollectionsPage() {
               <div className="flex flex-1 flex-col justify-between p-4">
                 <div>
                   <div className="flex items-center justify-between">
-                    <h3 className="font-display text-xl text-fg-primary">
+                    <h3 className="text-[14px] font-semibold text-fg-primary">
                       {cat.name}
                     </h3>
                     <span className="font-mono text-[12px] text-fg-muted">
@@ -428,7 +428,7 @@ export default function AdminCategoriesAndCollectionsPage() {
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-2xl text-fg-primary">
+                  <h3 className="text-[14px] font-semibold text-fg-primary">
                     {col.name}
                   </h3>
                   <div className="flex items-center gap-1.5">

@@ -4,6 +4,8 @@ import { Craftsmanship } from "@/components/home/craftsmanship";
 import { CuratedSpaces } from "@/components/home/curated-spaces";
 import { FeaturedProducts } from "@/components/home/featured-products";
 import { Hero } from "@/components/home/hero";
+import { Marquee } from "@/components/home/marquee";
+import { ProofStrip } from "@/components/home/proof-strip";
 import { JournalPreview } from "@/components/home/journal-preview";
 import { Showroom } from "@/components/home/showroom";
 import { siteConfig } from "@/data/site";
@@ -26,11 +28,14 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      {/* Reference: the promo marquee sits immediately below the hero. */}
+      <Marquee />
       <CuratedSpaces />
       <FeaturedProducts />
       <Craftsmanship />
       <AtelierPromo />
       <JournalPreview />
+      <ProofStrip />
       <Showroom />
     </>
   );

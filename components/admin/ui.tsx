@@ -127,9 +127,11 @@ export function MetricCard({
   subtext,
   icon,
   accent = "default",
+  delta,
+  revealDelayMs,
 }: {
   label: string;
-  value: string | number;
+  value?: React.ReactNode;
   /** When set, the figure counts up once on entry (reference motion C). */
   numeric?: number;
   format?: "int" | "rwf";
@@ -137,47 +139,61 @@ export function MetricCard({
   subtext?: string;
   icon?: React.ReactNode;
   accent?: "default" | "bronze" | "forest" | "warning";
+  /** Real period-over-period chip, e.g. +12% vs previous 7 days. */
+  delta?: React.ReactNode;
+  /** Entrance delay in ms — reference staggers KPI cards by 45ms. */
+  revealDelayMs?: number;
 }) {
+  // Reference KPI anatomy: label + tinted icon chip on one line, the figure
+  // below, then a delta/subtext row. Hairline border, white surface, no
+  // gradient — the colour lives in the icon chip only.
   return (
     <div
-      className={cn(
-        "border bg-bg-card p-4 shadow-[var(--shadow-card)] sm:p-5",
-        accent === "bronze"
-          ? "border-accent/45"
-          : accent === "warning"
-            ? "border-status-warning-border"
-            : accent === "forest"
-              ? "border-status-success-border"
-              : "border-border-default",
-      )}
+      className="border border-border-default bg-bg-card p-4 shadow-[var(--shadow-card)]"
+      data-reveal={revealDelayMs === undefined ? undefined : ""}
+      style={
+        revealDelayMs === undefined
+          ? undefined
+          : ({ "--reveal-delay": `${revealDelayMs}ms` } as React.CSSProperties)
+      }
     >
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-[12px] font-medium text-fg-muted">
+      <div className="flex items-start justify-between gap-3">
+        <p className="pt-1 text-[12px] font-medium leading-snug text-fg-secondary">
           {label}
         </p>
         {icon ? (
           <span
             className={cn(
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px]",
               accent === "warning"
-                ? "text-status-warning-fg"
+                ? "bg-status-warning-bg text-status-warning-fg"
                 : accent === "forest"
-                  ? "text-status-success-fg"
-                  : "text-accent",
+                  ? "bg-status-success-bg text-status-success-fg"
+                  : accent === "bronze"
+                    ? "bg-peach text-peach-ink"
+                    : "bg-bg-raised text-fg-secondary",
             )}
           >
             {icon}
           </span>
         ) : null}
       </div>
-      <p className="mt-2.5 font-display text-[28px] leading-none text-fg-primary sm:text-[32px]">
+      <p className="mt-3 font-display text-[26px] leading-none tabular-nums text-fg-primary">
         {numeric !== undefined ? (
           <CountUp value={numeric} format={format} locale={locale} />
-        ) : (
+        ) : typeof value === "string" || typeof value === "number" ? (
           <span className="tabular-nums">{value}</span>
+        ) : (
+          (value ?? null)
         )}
       </p>
-      {subtext ? (
-        <p className="mt-2 text-[12px] leading-snug text-fg-muted">{subtext}</p>
+      {delta || subtext ? (
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+          {delta}
+          {subtext ? (
+            <p className="text-[12px] leading-snug text-fg-muted">{subtext}</p>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
@@ -195,18 +211,18 @@ export function AdminPageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 border-b border-border-default pb-5 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+    <div className="mb-5 flex flex-col gap-3 border-b border-border-default pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
         {eyebrow ? (
-          <p className="text-[12px] font-medium text-accent">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-fg-muted">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="mt-1 font-display text-[28px] leading-tight text-fg-primary sm:text-[34px]">
+        <h1 className="mt-1 font-display text-[24px] leading-tight text-fg-primary sm:text-[27px]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-fg-muted">
+          <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-fg-muted">
             {description}
           </p>
         ) : null}
@@ -229,7 +245,7 @@ export function AdminEmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center border border-dashed border-border-default bg-bg-card/80 px-6 py-12 text-center">
-      <p className="font-display text-2xl text-fg-primary">{title}</p>
+      <p className="font-display text-xl text-fg-primary">{title}</p>
       <p className="mt-2 max-w-md text-[12px] leading-relaxed text-fg-muted">
         {description}
       </p>
@@ -450,18 +466,18 @@ export const adminDangerIconBtn =
 
 export function adminTabClass(active: boolean): string {
   return cn(
-    "inline-flex h-8 items-center justify-center gap-1.5 border px-3.5 text-[12px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+    "inline-flex h-8 items-center justify-center gap-1.5 border px-3.5 text-[12px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
     active
-      ? "border-accent bg-accent text-fg-on-accent hover:bg-accent-hover"
+      ? "border-fg-primary bg-fg-primary text-bg-card"
       : "border-border-default bg-bg-card text-fg-secondary hover:border-border-strong hover:bg-bg-hover hover:text-fg-primary active:bg-bg-active",
   );
 }
 
 export function adminFilterPillClass(active: boolean): string {
   return cn(
-    "inline-flex h-8 items-center justify-center border px-3 text-[12px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+    "inline-flex h-8 items-center justify-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
     active
-      ? "border-accent bg-accent text-fg-on-accent hover:bg-accent-hover"
-      : "border-border-default bg-bg-card text-fg-muted hover:border-border-strong hover:bg-bg-hover hover:text-fg-primary active:bg-bg-active",
+      ? "border-fg-primary bg-fg-primary text-bg-card"
+      : "border-border-default bg-bg-card text-fg-secondary hover:border-border-strong hover:bg-bg-hover hover:text-fg-primary active:bg-bg-active",
   );
 }

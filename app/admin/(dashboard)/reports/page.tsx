@@ -193,7 +193,7 @@ export default function AdminReportsPage() {
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="border border-border-default bg-bg-card p-5">
-              <h2 className="font-display text-2xl text-fg-primary">
+              <h2 className="text-[14px] font-semibold text-fg-primary">
                 {r.pipelineBreakdown}
               </h2>
               {!data.statusBreakdown.length ? (
@@ -238,7 +238,7 @@ export default function AdminReportsPage() {
             </div>
 
             <div className="border border-border-default bg-bg-card p-5">
-              <h2 className="font-display text-2xl text-fg-primary">
+              <h2 className="text-[14px] font-semibold text-fg-primary">
                 {r.topRequestedPieces}
               </h2>
               {!data.topPieces.length ? (
@@ -285,7 +285,7 @@ export default function AdminReportsPage() {
 
           <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
             <div className="border border-border-default bg-bg-card p-5">
-              <h2 className="font-display text-2xl text-fg-primary">
+              <h2 className="text-[14px] font-semibold text-fg-primary">
                 {r.conciergeReach}
               </h2>
               <dl className="mt-4 grid grid-cols-2 gap-4 text-[12px]">
@@ -325,7 +325,7 @@ export default function AdminReportsPage() {
             </div>
 
             <div className="border border-border-default bg-bg-card p-5">
-              <h2 className="font-display text-2xl text-fg-primary">
+              <h2 className="text-[14px] font-semibold text-fg-primary">
                 {dict.admin.dashboard.lowStockTitle}
               </h2>
               {!data.inventoryValuation.lowStockItems.length ? (
@@ -355,7 +355,7 @@ export default function AdminReportsPage() {
             </div>
 
             <div className="border border-border-default bg-bg-card p-5">
-              <h2 className="font-display text-2xl text-fg-primary">
+              <h2 className="text-[14px] font-semibold text-fg-primary">
                 {dict.product.outOfStockShort}
               </h2>
               {!data.inventoryValuation.outOfStockItems.length ? (

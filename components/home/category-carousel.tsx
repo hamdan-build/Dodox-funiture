@@ -12,6 +12,8 @@ export interface CarouselItem {
   tagline: string;
   image: string;
   alt: string;
+  /** Real min–max price range for this category, when products exist. */
+  priceRange?: string;
 }
 
 /**
@@ -69,7 +71,7 @@ export function CategoryCarousel({
               href={`/shop?category=${item.slug}`}
               role="listitem"
               data-carousel-card
-              className="group w-[72%] shrink-0 snap-start border border-border-default bg-bg-card p-2.5 transition-colors duration-200 ease-out hover:border-fg-primary/45 sm:w-[44%] lg:w-[calc((100%-3rem)/4)]"
+              className="group w-[72%] shrink-0 snap-start sm:w-[44%] lg:w-[calc((100%-3rem)/4)]"
               style={{ transitionDelay: `${0.08 * index}s` }}
             >
               <div className="relative aspect-[3/4] w-full overflow-hidden bg-bg-raised">
@@ -89,6 +91,11 @@ export function CategoryCarousel({
                 <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-fg-muted">
                   {item.tagline}
                 </p>
+                {item.priceRange ? (
+                  <p className="mt-1.5 text-[12px] font-medium text-fg-primary">
+                    {item.priceRange}
+                  </p>
+                ) : null}
               </div>
             </Link>
           ))}

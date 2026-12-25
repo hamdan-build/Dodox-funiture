@@ -7,6 +7,7 @@ import { adminFetch } from "@/components/admin/api-client";
 import {
   adminDangerIconBtn,
   adminDarkBtn,
+  adminFilterPillClass,
   AdminEmptyState,
   adminIconBtn,
   adminInputClass,
@@ -51,6 +52,10 @@ export default function AdminProductsPage() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [availabilityFilter, setAvailabilityFilter] = useState("all");
   const [query, setQuery] = useState("");
+  // Real totals per publish state for the status chips (unfiltered snapshot).
+  const [statusCounts, setStatusCounts] = useState<Record<string, number> | null>(
+    null,
+  );
 
   const [confirmTarget, setConfirmTarget] = useState<{
     product: Product;
@@ -148,6 +153,30 @@ export default function AdminProductsPage() {
     }
   };
 
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await adminFetch<{ products: Product[] }>(
+          "/api/admin/products",
+        );
+        if (cancelled) return;
+        const next: Record<string, number> = { all: res.products.length };
+        for (const state of ["published", "draft", "archived"]) next[state] = 0;
+        for (const product of res.products) {
+          const state = product.status ?? "published";
+          next[state] = (next[state] ?? 0) + 1;
+        }
+        setStatusCounts(next);
+      } catch {
+        setStatusCounts(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className="space-y-6">
       <AdminPageHeader
@@ -162,8 +191,44 @@ export default function AdminProductsPage() {
         }
       />
 
+      {/* Publish-state chips with real counts (reference list filter). */}
+      <div
+        role="tablist"
+        aria-label={p.allPublishStates}
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        {(["all", "published", "draft", "archived"] as const).map((tab) => {
+          const active = statusFilter === tab;
+          const count = statusCounts?.[tab];
+          return (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setStatusFilter(tab)}
+              className={adminFilterPillClass(active)}
+            >
+              {tab === "all" ? p.allPublishStates : translateStatus(dict, tab)}
+              {count !== undefined ? (
+                <span
+                  className={
+                    "rounded-full px-1.5 py-0.5 text-[10.5px] font-medium tabular-nums " +
+                    (active
+                      ? "bg-bg-card/15 text-bg-card"
+                      : "bg-bg-raised text-fg-muted")
+                  }
+                >
+                  {count}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Filter Bar */}
-      <div className="grid gap-3 border border-border-default bg-bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 border border-border-default bg-bg-card p-4 sm:grid-cols-2 lg:grid-cols-3">
         <input
           type="search"
           value={query}
@@ -201,16 +266,6 @@ export default function AdminProductsPage() {
           <option value="out-of-stock">
             {translateAvailability(dict, "out-of-stock")}
           </option>
-        </select>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className={adminSelectClass}
-        >
-          <option value="all">{p.allPublishStates}</option>
-          <option value="published">{translateStatus(dict, "published")}</option>
-          <option value="draft">{translateStatus(dict, "draft")}</option>
-          <option value="archived">{translateStatus(dict, "archived")}</option>
         </select>
       </div>
 
